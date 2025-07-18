@@ -108,18 +108,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // KPI routes
   app.get("/api/kpi", authenticateToken, async (req, res) => {
     try {
-      const { site, program, date_from, date_to } = req.query;
+      const { site, program, date_from, date_to, category } = req.query;
       
       const filters: any = {};
       if (site) filters.siteId = parseInt(site as string);
       if (program) filters.programId = parseInt(program as string);
       if (date_from) filters.dateFrom = new Date(date_from as string);
       if (date_to) filters.dateTo = new Date(date_to as string);
+      if (category) filters.category = category as "Finance" | "Production" | "RH";
 
       const kpiData = await storage.getKpiData(filters);
       res.json(kpiData);
     } catch (error) {
       res.status(500).json({ message: 'Failed to fetch KPI data' });
+    }
+  });
+
+  // KPI by category route
+  app.get("/api/kpi/category/:category", authenticateToken, async (req, res) => {
+    try {
+      const { category } = req.params;
+      const { site, program } = req.query;
+      
+      if (!["Finance", "Production", "RH"].includes(category)) {
+        return res.status(400).json({ message: 'Invalid category. Must be Finance, Production, or RH' });
+      }
+
+      const siteId = site ? parseInt(site as string) : undefined;
+      const programId = program ? parseInt(program as string) : undefined;
+
+      const kpiData = await storage.getKpiByCategory(category as "Finance" | "Production" | "RH", siteId, programId);
+      res.json(kpiData);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch KPI data by category' });
     }
   });
 

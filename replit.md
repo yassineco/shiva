@@ -2,7 +2,13 @@
 
 ## Overview
 
-SHIVA is a comprehensive BPO (Business Process Outsourcing) operations dashboard that centralizes KPI monitoring, provides real-time alerts, and delivers actionable insights for multi-site customer service management. The system tracks performance across three operational sites (Palmier, Marina, and Maarif) and six operational programs, monitoring key metrics like AHT, Occupancy, QA Score, Cost per Contact, Margin, and CSAT.
+SHIVA is a comprehensive BPO (Business Process Outsourcing) operations dashboard that centralizes KPI monitoring, provides real-time alerts, and delivers actionable insights for multi-site customer service management. The system tracks performance across three operational sites (Palmier, Marina, and Maarif) and six operational programs, monitoring key metrics organized into three KPI families:
+
+- **Finance**: Revenue, Cost per Contact, Margin
+- **Production**: AHT (Average Handle Time), Occupancy, QA Score  
+- **RH (Human Resources)**: Turnover Rate, Absenteeism, Headcount
+
+The application now supports categorized KPI analysis with 30 days of historical data for each site/program/category combination.
 
 ## User Preferences
 
@@ -44,7 +50,9 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Users**: Admin authentication system
 - **Sites**: Three operational locations (Palmier, Marina, Maarif)
 - **Programs**: Six operational programs for different service types
-- **KPI Data**: Time-series data for performance metrics
+- **KPI Data**: Time-series data with categorization (Finance, Production, RH) including:
+  - Category-specific fields (category, kpiName, value, unit)
+  - Legacy fields for backward compatibility (aht, occupancy, qaScore, etc.)
 - **Alert System**: Configurable rules and triggered alerts with acknowledgment
 
 ## Data Flow
@@ -93,7 +101,8 @@ The system follows a monorepo structure with clear separation of concerns:
 - Single command development with `npm run dev`
 - Vite handles frontend development server with HMR
 - Express server runs with TypeScript compilation
-- In-memory storage for rapid development iteration
+- PostgreSQL database with Drizzle ORM for production-ready data persistence
+- Automated data seeding with `tsx scripts/seed-data.ts` generating 30 days of realistic KPI data
 
 ### Production Considerations
 - **Database**: Ready for PostgreSQL integration with Drizzle migrations
@@ -107,4 +116,23 @@ The system follows a monorepo structure with clear separation of concerns:
 - **API Structure**: RESTful design supports load balancing and caching
 - **Type Safety**: Full TypeScript coverage prevents runtime errors in production
 
-The application is designed as an MVP with a clear path to production deployment, emphasizing developer experience, type safety, and real-time capabilities essential for operational dashboards.
+## Recent Changes (July 18, 2025)
+
+✓ **KPI Categorization Implementation**
+- Added three KPI families: Finance, Production, RH
+- Updated database schema with category enum and flexible value fields
+- Generated 4,860 KPI data records across 3 sites × 6 programs × 3 categories × 30 days
+- Maintained backward compatibility with legacy KPI fields
+
+✓ **Database Migration to PostgreSQL**
+- Migrated from in-memory storage to PostgreSQL with Drizzle ORM
+- Implemented comprehensive storage interface with category support
+- Added new API endpoints for category-specific KPI retrieval
+
+✓ **Data Generation & Seeding**
+- Created automated seeding script with realistic KPI ranges
+- Finance KPIs: Revenue ($50K-$200K), Cost per Contact ($5.50-$12.00), Margin (15-35%)
+- Production KPIs: AHT (180-400s), Occupancy (70-95%), QA Score (75-98%)
+- RH KPIs: Turnover Rate (8-25%), Absenteeism (2-15%), Headcount (45-120)
+
+The application is now production-ready with authentic data persistence, categorized analytics, and scalable architecture for operational dashboards.

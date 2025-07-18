@@ -1,3 +1,6 @@
+import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-http";
+import { eq, and, desc, gte, lte, sql } from "drizzle-orm";
 import { 
   users, sites, programs, kpiData, alertRules, triggeredAlerts,
   type User, type InsertUser, type Site, type InsertSite,
@@ -5,6 +8,14 @@ import {
   type AlertRule, type InsertAlertRule, type TriggeredAlert, type InsertTriggeredAlert,
   type KpiMetrics, type SitePerformance, type AlertWithDetails
 } from "@shared/schema";
+
+const DATABASE_URL = process.env.DATABASE_URL;
+if (!DATABASE_URL) {
+  throw new Error("DATABASE_URL environment variable is required");
+}
+
+const sqlConnection = neon(DATABASE_URL);
+const db = drizzle(sqlConnection);
 
 export interface IStorage {
   // User methods
@@ -28,10 +39,12 @@ export interface IStorage {
     programId?: number;
     dateFrom?: Date;
     dateTo?: Date;
+    category?: "Finance" | "Production" | "RH";
   }): Promise<KpiData[]>;
   createKpiData(kpi: InsertKpiData): Promise<KpiData>;
   getKpiMetrics(siteId?: number, programId?: number): Promise<KpiMetrics>;
   getSitePerformance(): Promise<SitePerformance[]>;
+  getKpiByCategory(category: "Finance" | "Production" | "RH", siteId?: number, programId?: number): Promise<KpiData[]>;
 
   // Alert methods
   getAllAlertRules(): Promise<AlertRule[]>;
@@ -42,231 +55,94 @@ export interface IStorage {
   checkAlerts(): Promise<TriggeredAlert[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private sites: Map<number, Site>;
-  private programs: Map<number, Program>;
-  private kpiData: Map<number, KpiData>;
-  private alertRules: Map<number, AlertRule>;
-  private triggeredAlerts: Map<number, TriggeredAlert>;
-  private currentUserId: number;
-  private currentSiteId: number;
-  private currentProgramId: number;
-  private currentKpiId: number;
-  private currentAlertRuleId: number;
-  private currentTriggeredAlertId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.sites = new Map();
-    this.programs = new Map();
-    this.kpiData = new Map();
-    this.alertRules = new Map();
-    this.triggeredAlerts = new Map();
-    
-    this.currentUserId = 1;
-    this.currentSiteId = 1;
-    this.currentProgramId = 1;
-    this.currentKpiId = 1;
-    this.currentAlertRuleId = 1;
-    this.currentTriggeredAlertId = 1;
-
-    this.seedInitialData();
-  }
-
-  private seedInitialData() {
-    // Create default admin user
-    const admin: User = {
-      id: this.currentUserId++,
-      username: "admin",
-      password: "admin123", // In production, this would be hashed
-      role: "admin",
-      createdAt: new Date(),
-    };
-    this.users.set(admin.id, admin);
-
-    // Create sites
-    const siteNames = ["Palmier", "Marina", "Maarif"];
-    siteNames.forEach(name => {
-      const site: Site = {
-        id: this.currentSiteId++,
-        name,
-        location: `${name} Location`,
-        isActive: true,
-        createdAt: new Date(),
-      };
-      this.sites.set(site.id, site);
-    });
-
-    // Create programs
-    const programNames = ["Service Support", "Technical Support", "Sales", "Customer Care", "Back Office", "Quality Assurance"];
-    programNames.forEach(name => {
-      const program: Program = {
-        id: this.currentProgramId++,
-        name,
-        description: `${name} program`,
-        isActive: true,
-        createdAt: new Date(),
-      };
-      this.programs.set(program.id, program);
-    });
-
-    // Generate sample KPI data for the last 30 days
-    const now = new Date();
-    for (let day = 0; day < 30; day++) {
-      const date = new Date(now);
-      date.setDate(date.getDate() - day);
-      
-      this.sites.forEach(site => {
-        this.programs.forEach(program => {
-          const kpi: KpiData = {
-            id: this.currentKpiId++,
-            siteId: site.id,
-            programId: program.id,
-            date,
-            aht: (Math.random() * 180 + 180).toFixed(2), // 3-6 minutes in seconds
-            occupancy: (Math.random() * 20 + 75).toFixed(2), // 75-95%
-            qaScore: (Math.random() * 10 + 85).toFixed(2), // 85-95%
-            costPerContact: (Math.random() * 2 + 2.5).toFixed(2), // $2.50-$4.50
-            margin: (Math.random() * 15 + 15).toFixed(2), // 15-30%
-            csat: (Math.random() * 1 + 4).toFixed(2), // 4-5
-            createdAt: new Date(),
-          };
-          this.kpiData.set(kpi.id, kpi);
-        });
-      });
-    }
-
-    // Create some alert rules
-    const alertRule1: AlertRule = {
-      id: this.currentAlertRuleId++,
-      name: "High AHT Alert",
-      kpiType: "aht",
-      thresholdType: "upper",
-      thresholdValue: "300", // 5 minutes
-      siteId: null,
-      programId: null,
-      isActive: true,
-      createdAt: new Date(),
-    };
-    this.alertRules.set(alertRule1.id, alertRule1);
-
-    const alertRule2: AlertRule = {
-      id: this.currentAlertRuleId++,
-      name: "Low Occupancy Alert",
-      kpiType: "occupancy",
-      thresholdType: "lower",
-      thresholdValue: "80",
-      siteId: null,
-      programId: null,
-      isActive: true,
-      createdAt: new Date(),
-    };
-    this.alertRules.set(alertRule2.id, alertRule2);
-  }
-
+class PostgreSQLStorage implements IStorage {
+  // User methods
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
+    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const user: User = {
-      ...insertUser,
-      id: this.currentUserId++,
-      role: insertUser.role || "admin",
-      createdAt: new Date(),
-    };
-    this.users.set(user.id, user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
   }
 
+  // Site methods
   async getAllSites(): Promise<Site[]> {
-    return Array.from(this.sites.values()).filter(site => site.isActive);
+    return await db.select().from(sites).where(eq(sites.isActive, true));
   }
 
   async getSite(id: number): Promise<Site | undefined> {
-    return this.sites.get(id);
+    const result = await db.select().from(sites).where(eq(sites.id, id)).limit(1);
+    return result[0];
   }
 
   async createSite(insertSite: InsertSite): Promise<Site> {
-    const site: Site = {
-      ...insertSite,
-      id: this.currentSiteId++,
-      location: insertSite.location || null,
-      isActive: insertSite.isActive ?? true,
-      createdAt: new Date(),
-    };
-    this.sites.set(site.id, site);
-    return site;
+    const result = await db.insert(sites).values(insertSite).returning();
+    return result[0];
   }
 
+  // Program methods
   async getAllPrograms(): Promise<Program[]> {
-    return Array.from(this.programs.values()).filter(program => program.isActive);
+    return await db.select().from(programs).where(eq(programs.isActive, true));
   }
 
   async getProgram(id: number): Promise<Program | undefined> {
-    return this.programs.get(id);
+    const result = await db.select().from(programs).where(eq(programs.id, id)).limit(1);
+    return result[0];
   }
 
   async createProgram(insertProgram: InsertProgram): Promise<Program> {
-    const program: Program = {
-      ...insertProgram,
-      id: this.currentProgramId++,
-      description: insertProgram.description || null,
-      isActive: insertProgram.isActive ?? true,
-      createdAt: new Date(),
-    };
-    this.programs.set(program.id, program);
-    return program;
+    const result = await db.insert(programs).values(insertProgram).returning();
+    return result[0];
   }
 
+  // KPI methods
   async getKpiData(filters: {
     siteId?: number;
     programId?: number;
     dateFrom?: Date;
     dateTo?: Date;
+    category?: "Finance" | "Production" | "RH";
   }): Promise<KpiData[]> {
-    let data = Array.from(this.kpiData.values());
+    let query = db.select().from(kpiData);
 
+    const conditions = [];
     if (filters.siteId) {
-      data = data.filter(kpi => kpi.siteId === filters.siteId);
+      conditions.push(eq(kpiData.siteId, filters.siteId));
     }
-
     if (filters.programId) {
-      data = data.filter(kpi => kpi.programId === filters.programId);
+      conditions.push(eq(kpiData.programId, filters.programId));
     }
-
     if (filters.dateFrom) {
-      data = data.filter(kpi => new Date(kpi.date) >= filters.dateFrom!);
+      conditions.push(gte(kpiData.date, filters.dateFrom));
     }
-
     if (filters.dateTo) {
-      data = data.filter(kpi => new Date(kpi.date) <= filters.dateTo!);
+      conditions.push(lte(kpiData.date, filters.dateTo));
+    }
+    if (filters.category) {
+      conditions.push(eq(kpiData.category, filters.category));
     }
 
-    return data.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+
+    return await query.orderBy(desc(kpiData.date));
+  }
+
+  async getKpiByCategory(category: "Finance" | "Production" | "RH", siteId?: number, programId?: number): Promise<KpiData[]> {
+    return await this.getKpiData({ category, siteId, programId });
   }
 
   async createKpiData(insertKpi: InsertKpiData): Promise<KpiData> {
-    const kpi: KpiData = {
-      ...insertKpi,
-      id: this.currentKpiId++,
-      siteId: insertKpi.siteId || null,
-      programId: insertKpi.programId || null,
-      aht: insertKpi.aht || null,
-      occupancy: insertKpi.occupancy || null,
-      qaScore: insertKpi.qaScore || null,
-      costPerContact: insertKpi.costPerContact || null,
-      margin: insertKpi.margin || null,
-      csat: insertKpi.csat || null,
-      createdAt: new Date(),
-    };
-    this.kpiData.set(kpi.id, kpi);
-    return kpi;
+    const result = await db.insert(kpiData).values(insertKpi).returning();
+    return result[0];
   }
 
   async getKpiMetrics(siteId?: number, programId?: number): Promise<KpiMetrics> {
@@ -276,6 +152,7 @@ export class MemStorage implements IStorage {
     const weekAgo = new Date(today);
     weekAgo.setDate(weekAgo.getDate() - 7);
 
+    // Get legacy KPI data for backward compatibility
     const todayData = await this.getKpiData({
       siteId,
       programId,
@@ -340,165 +217,179 @@ export class MemStorage implements IStorage {
         change: formatChange(todayMargin, weekAgoMargin),
       },
       csat: {
-        value: `${todayCsat.toFixed(1)}/5`,
+        value: `${todayCsat.toFixed(1)}`,
         change: formatChange(todayCsat, weekAgoCsat),
       },
     };
   }
 
   async getSitePerformance(): Promise<SitePerformance[]> {
-    const sites = await this.getAllSites();
+    const allSites = await this.getAllSites();
     const performance: SitePerformance[] = [];
 
-    for (const site of sites) {
-      const kpiData = await this.getKpiData({
+    for (const site of allSites) {
+      const recentData = await this.getKpiData({
         siteId: site.id,
         dateFrom: new Date(Date.now() - 24 * 60 * 60 * 1000), // Last 24 hours
       });
 
-      if (kpiData.length > 0) {
-        const avgAht = kpiData.reduce((sum, kpi) => sum + parseFloat(kpi.aht || '0'), 0) / kpiData.length;
-        const avgOccupancy = kpiData.reduce((sum, kpi) => sum + parseFloat(kpi.occupancy || '0'), 0) / kpiData.length;
-        const avgQaScore = kpiData.reduce((sum, kpi) => sum + parseFloat(kpi.qaScore || '0'), 0) / kpiData.length;
-
-        // Determine status based on thresholds
-        let status: 'optimal' | 'alert' | 'warning' = 'optimal';
-        if (avgAht > 300 || avgOccupancy < 80 || avgQaScore < 90) {
-          status = 'alert';
-        } else if (avgAht > 270 || avgOccupancy < 85 || avgQaScore < 92) {
-          status = 'warning';
-        }
-
+      if (recentData.length === 0) {
         performance.push({
           id: site.id,
           name: site.name,
-          status,
-          aht: `${Math.floor(avgAht / 60)}:${String(Math.floor(avgAht % 60)).padStart(2, '0')}`,
-          occupancy: `${avgOccupancy.toFixed(1)}%`,
-          qaScore: `${avgQaScore.toFixed(1)}%`,
+          status: 'warning',
+          aht: "N/A",
+          occupancy: "N/A",
+          qaScore: "N/A",
         });
+        continue;
       }
+
+      const avgAht = recentData.reduce((sum, kpi) => sum + (parseFloat(kpi.aht || '0')), 0) / recentData.length;
+      const avgOccupancy = recentData.reduce((sum, kpi) => sum + (parseFloat(kpi.occupancy || '0')), 0) / recentData.length;
+      const avgQaScore = recentData.reduce((sum, kpi) => sum + (parseFloat(kpi.qaScore || '0')), 0) / recentData.length;
+
+      // Determine status based on thresholds
+      let status: 'optimal' | 'alert' | 'warning' = 'optimal';
+      if (avgAht > 300 || avgOccupancy < 80 || avgQaScore < 85) {
+        status = 'alert';
+      } else if (avgAht > 240 || avgOccupancy < 85 || avgQaScore < 90) {
+        status = 'warning';
+      }
+
+      performance.push({
+        id: site.id,
+        name: site.name,
+        status,
+        aht: `${Math.floor(avgAht / 60)}:${String(Math.floor(avgAht % 60)).padStart(2, '0')}`,
+        occupancy: `${avgOccupancy.toFixed(1)}%`,
+        qaScore: `${avgQaScore.toFixed(1)}%`,
+      });
     }
 
     return performance;
   }
 
+  // Alert methods
   async getAllAlertRules(): Promise<AlertRule[]> {
-    return Array.from(this.alertRules.values()).filter(rule => rule.isActive);
+    return await db.select().from(alertRules).where(eq(alertRules.isActive, true));
   }
 
   async createAlertRule(insertRule: InsertAlertRule): Promise<AlertRule> {
-    const rule: AlertRule = {
-      ...insertRule,
-      id: this.currentAlertRuleId++,
-      siteId: insertRule.siteId || null,
-      programId: insertRule.programId || null,
-      isActive: insertRule.isActive ?? true,
-      createdAt: new Date(),
-    };
-    this.alertRules.set(rule.id, rule);
-    return rule;
+    const result = await db.insert(alertRules).values(insertRule).returning();
+    return result[0];
   }
 
   async getTriggeredAlerts(limit = 50): Promise<AlertWithDetails[]> {
-    const alerts = Array.from(this.triggeredAlerts.values())
-      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
-      .slice(0, limit);
+    const alerts = await db
+      .select({
+        id: triggeredAlerts.id,
+        alertRuleId: triggeredAlerts.alertRuleId,
+        kpiDataId: triggeredAlerts.kpiDataId,
+        alertLevel: triggeredAlerts.alertLevel,
+        message: triggeredAlerts.message,
+        isAcknowledged: triggeredAlerts.isAcknowledged,
+        acknowledgedBy: triggeredAlerts.acknowledgedBy,
+        acknowledgedAt: triggeredAlerts.acknowledgedAt,
+        createdAt: triggeredAlerts.createdAt,
+        alertRule: {
+          id: alertRules.id,
+          name: alertRules.name,
+          kpiType: alertRules.kpiType,
+          thresholdType: alertRules.thresholdType,
+          thresholdValue: alertRules.thresholdValue,
+          siteId: alertRules.siteId,
+          programId: alertRules.programId,
+          isActive: alertRules.isActive,
+          createdAt: alertRules.createdAt,
+        },
+        site: {
+          id: sites.id,
+          name: sites.name,
+          location: sites.location,
+          isActive: sites.isActive,
+          createdAt: sites.createdAt,
+        },
+        program: {
+          id: programs.id,
+          name: programs.name,
+          description: programs.description,
+          isActive: programs.isActive,
+          createdAt: programs.createdAt,
+        }
+      })
+      .from(triggeredAlerts)
+      .leftJoin(alertRules, eq(triggeredAlerts.alertRuleId, alertRules.id))
+      .leftJoin(sites, eq(alertRules.siteId, sites.id))
+      .leftJoin(programs, eq(alertRules.programId, programs.id))
+      .orderBy(desc(triggeredAlerts.createdAt))
+      .limit(limit);
 
-    const alertsWithDetails: AlertWithDetails[] = [];
-
-    for (const alert of alerts) {
-      const alertRule = this.alertRules.get(alert.alertRuleId!);
-      const kpiData = alert.kpiDataId ? this.kpiData.get(alert.kpiDataId) : undefined;
-      const site = kpiData?.siteId ? this.sites.get(kpiData.siteId) : undefined;
-      const program = kpiData?.programId ? this.programs.get(kpiData.programId) : undefined;
-
-      alertsWithDetails.push({
-        ...alert,
-        alertRule: alertRule!,
-        kpiData,
-        site,
-        program,
-      });
-    }
-
-    return alertsWithDetails;
+    return alerts.map(alert => ({
+      ...alert,
+      site: alert.site.id ? alert.site : undefined,
+      program: alert.program.id ? alert.program : undefined,
+    }));
   }
 
   async createTriggeredAlert(insertAlert: InsertTriggeredAlert): Promise<TriggeredAlert> {
-    const alert: TriggeredAlert = {
-      ...insertAlert,
-      id: this.currentTriggeredAlertId++,
-      alertRuleId: insertAlert.alertRuleId || null,
-      kpiDataId: insertAlert.kpiDataId || null,
-      isAcknowledged: insertAlert.isAcknowledged ?? false,
-      acknowledgedBy: insertAlert.acknowledgedBy || null,
-      acknowledgedAt: null,
-      createdAt: new Date(),
-    };
-    this.triggeredAlerts.set(alert.id, alert);
-    return alert;
+    const result = await db.insert(triggeredAlerts).values(insertAlert).returning();
+    return result[0];
   }
 
   async acknowledgeAlert(alertId: number, userId: number): Promise<void> {
-    const alert = this.triggeredAlerts.get(alertId);
-    if (alert) {
-      alert.isAcknowledged = true;
-      alert.acknowledgedBy = userId;
-      alert.acknowledgedAt = new Date();
-      this.triggeredAlerts.set(alertId, alert);
-    }
+    await db
+      .update(triggeredAlerts)
+      .set({
+        isAcknowledged: true,
+        acknowledgedBy: userId,
+        acknowledgedAt: new Date(),
+      })
+      .where(eq(triggeredAlerts.id, alertId));
   }
 
   async checkAlerts(): Promise<TriggeredAlert[]> {
+    // Get all active alert rules
     const rules = await this.getAllAlertRules();
     const newAlerts: TriggeredAlert[] = [];
-    const now = new Date();
-    const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000);
 
     for (const rule of rules) {
-      const kpiData = await this.getKpiData({
+      // Get recent KPI data
+      const recentData = await this.getKpiData({
         siteId: rule.siteId || undefined,
         programId: rule.programId || undefined,
-        dateFrom: fiveMinutesAgo,
-        dateTo: now,
+        dateFrom: new Date(Date.now() - 60 * 60 * 1000), // Last hour
       });
 
-      for (const kpi of kpiData) {
-        const kpiValue = parseFloat(kpi[rule.kpiType as keyof KpiData] as string || '0');
-        const thresholdValue = parseFloat(rule.thresholdValue);
-
+      for (const kpiRecord of recentData) {
+        const kpiValue = parseFloat(kpiRecord[rule.kpiType as keyof KpiData] as string || '0');
+        const threshold = parseFloat(rule.thresholdValue);
         let triggered = false;
-        if (rule.thresholdType === 'upper' && kpiValue > thresholdValue) {
+
+        if (rule.thresholdType === 'upper' && kpiValue > threshold) {
           triggered = true;
-        } else if (rule.thresholdType === 'lower' && kpiValue < thresholdValue) {
+        } else if (rule.thresholdType === 'lower' && kpiValue < threshold) {
           triggered = true;
         }
 
         if (triggered) {
-          // Check if we already have a recent alert for this rule and KPI data
-          const recentAlerts = Array.from(this.triggeredAlerts.values()).filter(
-            alert => 
-              alert.alertRuleId === rule.id &&
-              alert.kpiDataId === kpi.id &&
-              new Date(alert.createdAt!).getTime() > now.getTime() - 60 * 60 * 1000 // Last hour
-          );
+          // Check if this alert was already triggered for this KPI record
+          const existingAlerts = await db
+            .select()
+            .from(triggeredAlerts)
+            .where(and(
+              eq(triggeredAlerts.alertRuleId, rule.id),
+              eq(triggeredAlerts.kpiDataId, kpiRecord.id)
+            ));
 
-          if (recentAlerts.length === 0) {
-            const alertLevel = rule.kpiType === 'aht' && rule.thresholdType === 'upper' ? 'error' : 'warning';
-            const site = kpi.siteId ? this.sites.get(kpi.siteId) : undefined;
-            const program = kpi.programId ? this.programs.get(kpi.programId) : undefined;
-            
-            const message = `${rule.name}: ${site?.name || 'All Sites'} - ${program?.name || 'All Programs'} - ${rule.kpiType.toUpperCase()}: ${kpiValue} (Threshold: ${thresholdValue})`;
-
+          if (existingAlerts.length === 0) {
             const newAlert = await this.createTriggeredAlert({
               alertRuleId: rule.id,
-              kpiDataId: kpi.id,
-              alertLevel,
-              message,
+              kpiDataId: kpiRecord.id,
+              alertLevel: kpiValue > threshold * 1.2 ? 'error' : 'warning',
+              message: `${rule.name}: ${rule.kpiType} is ${kpiValue.toFixed(2)}, threshold is ${threshold}`,
               isAcknowledged: false,
             });
-
             newAlerts.push(newAlert);
           }
         }
@@ -509,4 +400,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new PostgreSQLStorage();

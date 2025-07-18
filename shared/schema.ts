@@ -1,6 +1,9 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, pgEnum } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Enum for KPI categories
+export const kpiCategoryEnum = pgEnum("kpi_category", ["Finance", "Production", "RH"]);
 
 // Users table for authentication
 export const users = pgTable("users", {
@@ -29,18 +32,25 @@ export const programs = pgTable("programs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// KPI data table
+// KPI data table with categories
 export const kpiData = pgTable("kpi_data", {
   id: serial("id").primaryKey(),
   siteId: integer("site_id").references(() => sites.id),
   programId: integer("program_id").references(() => programs.id),
   date: timestamp("date").notNull(),
+  category: kpiCategoryEnum("category").notNull(),
+  kpiName: text("kpi_name").notNull(), // Specific KPI name (e.g., "AHT", "revenue", "turnover_rate")
+  value: decimal("value", { precision: 10, scale: 4 }).notNull(), // Unified value field
+  unit: text("unit"), // e.g., "seconds", "percentage", "dollars", "count"
+  
+  // Legacy fields for backward compatibility - will be deprecated
   aht: decimal("aht", { precision: 8, scale: 2 }), // Average Handle Time in seconds
   occupancy: decimal("occupancy", { precision: 5, scale: 2 }), // Percentage
   qaScore: decimal("qa_score", { precision: 5, scale: 2 }), // Percentage
   costPerContact: decimal("cost_per_contact", { precision: 8, scale: 2 }), // Dollars
   margin: decimal("margin", { precision: 5, scale: 2 }), // Percentage
   csat: decimal("csat", { precision: 3, scale: 2 }), // Rating out of 5
+  
   createdAt: timestamp("created_at").defaultNow(),
 });
 
