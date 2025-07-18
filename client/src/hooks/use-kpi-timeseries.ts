@@ -66,14 +66,23 @@ export function useKpiTimeseries(
 
       // Validate each data point
       return data.map((item, index) => {
-        if (!item.date || !item.kpiName || typeof item.value !== 'number' || !item.unit) {
+        if (!item.date || !item.kpiName || (item.value === null || item.value === undefined) || !item.unit) {
+          console.error(`Invalid data point at index ${index}:`, item);
           throw new Error(`Invalid data point at index ${index}: missing required fields`);
+        }
+        
+        // Convert value to number if it's a string
+        const numericValue = typeof item.value === 'string' ? parseFloat(item.value) : item.value;
+        
+        if (isNaN(numericValue)) {
+          console.error(`Invalid numeric value at index ${index}:`, item.value);
+          throw new Error(`Invalid data point at index ${index}: value is not numeric`);
         }
         
         return {
           date: item.date,
           kpiName: item.kpiName,
-          value: parseFloat(item.value), // Ensure numeric value
+          value: numericValue,
           unit: item.unit
         };
       });
