@@ -144,6 +144,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // KPI aggregate endpoint
+  app.get("/api/kpi/aggregate", authenticateToken, async (req, res) => {
+    try {
+      const { category, stat, date_from, date_to, site, program } = req.query;
+      
+      if (!category) {
+        return res.status(400).json({ message: 'Category parameter is required' });
+      }
+
+      if (!["Finance", "Production", "RH"].includes(category as string)) {
+        return res.status(400).json({ message: 'Invalid category. Must be Finance, Production, or RH' });
+      }
+
+      const validStats = ['avg', 'sum', 'min', 'max'];
+      if (stat && !validStats.includes(stat as string)) {
+        return res.status(400).json({ message: 'Invalid stat. Must be avg, sum, min, or max' });
+      }
+
+      const filters: any = {
+        category: category as "Finance" | "Production" | "RH"
+      };
+      
+      if (site) filters.siteId = parseInt(site as string);
+      if (program) filters.programId = parseInt(program as string);
+      if (date_from) filters.dateFrom = new Date(date_from as string);
+      if (date_to) filters.dateTo = new Date(date_to as string);
+
+      const aggregatedData = await storage.getKpiAggregated(filters, stat as string || 'avg');
+      res.json(aggregatedData);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch aggregated KPI data' });
+    }
+  });
+
+  // KPI timeseries endpoint
+  app.get("/api/kpi/timeseries", authenticateToken, async (req, res) => {
+    try {
+      const { category, site, program, interval } = req.query;
+      
+      if (!category) {
+        return res.status(400).json({ message: 'Category parameter is required' });
+      }
+
+      if (!["Finance", "Production", "RH"].includes(category as string)) {
+        return res.status(400).json({ message: 'Invalid category. Must be Finance, Production, or RH' });
+      }
+
+      const validIntervals = ['day', 'week', 'month'];
+      if (interval && !validIntervals.includes(interval as string)) {
+        return res.status(400).json({ message: 'Invalid interval. Must be day, week, or month' });
+      }
+
+      const filters: any = {
+        category: category as "Finance" | "Production" | "RH"
+      };
+      
+      if (site) filters.siteId = parseInt(site as string);
+      if (program) filters.programId = parseInt(program as string);
+
+      const timeseriesData = await storage.getKpiTimeseries(filters, interval as string || 'day');
+      res.json(timeseriesData);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch timeseries KPI data' });
+    }
+  });
+
   app.get("/api/kpi/metrics", authenticateToken, async (req, res) => {
     try {
       const { site, program } = req.query;

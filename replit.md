@@ -129,10 +129,23 @@ The system follows a monorepo structure with clear separation of concerns:
 - Implemented comprehensive storage interface with category support
 - Added new API endpoints for category-specific KPI retrieval
 
+✓ **Advanced Reporting Endpoints**
+- **GET /api/kpi/aggregate**: KPI aggregation with statistical functions (avg, sum, min, max)
+  - Required parameter: category (Finance, Production, RH)
+  - Optional filters: stat, date_from, date_to, site, program
+  - Returns aggregated values grouped by KPI name with units
+- **GET /api/kpi/timeseries**: Time series analysis with configurable intervals
+  - Required parameter: category (Finance, Production, RH) 
+  - Optional filters: site, program, interval (day, week, month)
+  - Returns chronological data points for trend analysis over 30-day periods
+- Full SQL-based implementation with parameterized queries for optimal performance
+- Comprehensive parameter validation and error handling
+- Test suite covering all functionality and edge cases
+
 ✓ **Data Generation & Seeding**
 - Created automated seeding script with realistic KPI ranges
 - Finance KPIs: Revenue ($50K-$200K), Cost per Contact ($5.50-$12.00), Margin (15-35%)
 - Production KPIs: AHT (180-400s), Occupancy (70-95%), QA Score (75-98%)
 - RH KPIs: Turnover Rate (8-25%), Absenteeism (2-15%), Headcount (45-120)
 
-The application is now production-ready with authentic data persistence, categorized analytics, and scalable architecture for operational dashboards.
+The application now provides enterprise-grade reporting capabilities with authentic data persistence, advanced analytics, and scalable architecture for comprehensive operational insights.

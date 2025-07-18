@@ -45,6 +45,18 @@ export interface IStorage {
   getKpiMetrics(siteId?: number, programId?: number): Promise<KpiMetrics>;
   getSitePerformance(): Promise<SitePerformance[]>;
   getKpiByCategory(category: "Finance" | "Production" | "RH", siteId?: number, programId?: number): Promise<KpiData[]>;
+  getKpiAggregated(filters: {
+    category: "Finance" | "Production" | "RH";
+    siteId?: number;
+    programId?: number;
+    dateFrom?: Date;
+    dateTo?: Date;
+  }, stat: string): Promise<{ kpiName: string; value: number; unit: string }[]>;
+  getKpiTimeseries(filters: {
+    category: "Finance" | "Production" | "RH";
+    siteId?: number;
+    programId?: number;
+  }, interval: string): Promise<{ date: string; kpiName: string; value: number; unit: string }[]>;
 
   // Alert methods
   getAllAlertRules(): Promise<AlertRule[]>;
@@ -138,6 +150,113 @@ class PostgreSQLStorage implements IStorage {
 
   async getKpiByCategory(category: "Finance" | "Production" | "RH", siteId?: number, programId?: number): Promise<KpiData[]> {
     return await this.getKpiData({ category, siteId, programId });
+  }
+
+  async getKpiAggregated(filters: {
+    category: "Finance" | "Production" | "RH";
+    siteId?: number;
+    programId?: number;
+    dateFrom?: Date;
+    dateTo?: Date;
+  }, stat: string): Promise<{ kpiName: string; value: number; unit: string }[]> {
+    let query = `
+      SELECT 
+        kpi_name as "kpiName",
+        unit,
+        ${this.getAggregationFunction(stat)}(CAST(value AS DECIMAL)) as value
+      FROM kpi_data 
+      WHERE category = $1
+    `;
+    
+    const params: any[] = [filters.category];
+    let paramIndex = 2;
+
+    if (filters.siteId) {
+      query += ` AND site_id = $${paramIndex}`;
+      params.push(filters.siteId);
+      paramIndex++;
+    }
+
+    if (filters.programId) {
+      query += ` AND program_id = $${paramIndex}`;
+      params.push(filters.programId);
+      paramIndex++;
+    }
+
+    if (filters.dateFrom) {
+      query += ` AND date >= $${paramIndex}`;
+      params.push(filters.dateFrom);
+      paramIndex++;
+    }
+
+    if (filters.dateTo) {
+      query += ` AND date <= $${paramIndex}`;
+      params.push(filters.dateTo);
+      paramIndex++;
+    }
+
+    query += ` GROUP BY kpi_name, unit ORDER BY kpi_name`;
+
+    const result = await sqlConnection(query, params);
+    return result as { kpiName: string; value: number; unit: string }[];
+  }
+
+  async getKpiTimeseries(filters: {
+    category: "Finance" | "Production" | "RH";
+    siteId?: number;
+    programId?: number;
+  }, interval: string): Promise<{ date: string; kpiName: string; value: number; unit: string }[]> {
+    const dateFormat = this.getDateFormat(interval);
+    let query = `
+      SELECT 
+        ${dateFormat} as date,
+        kpi_name as "kpiName",
+        unit,
+        AVG(CAST(value AS DECIMAL)) as value
+      FROM kpi_data 
+      WHERE category = $1
+    `;
+    
+    const params: any[] = [filters.category];
+    let paramIndex = 2;
+
+    if (filters.siteId) {
+      query += ` AND site_id = $${paramIndex}`;
+      params.push(filters.siteId);
+      paramIndex++;
+    }
+
+    if (filters.programId) {
+      query += ` AND program_id = $${paramIndex}`;
+      params.push(filters.programId);
+      paramIndex++;
+    }
+
+    // Add date range for last 30 days
+    query += ` AND date >= NOW() - INTERVAL '30 days'`;
+    query += ` GROUP BY ${dateFormat}, kpi_name, unit ORDER BY date, kpi_name`;
+
+    const result = await sqlConnection(query, params);
+    return result as { date: string; kpiName: string; value: number; unit: string }[];
+  }
+
+  private getAggregationFunction(stat: string): string {
+    switch (stat.toLowerCase()) {
+      case 'avg': return 'AVG';
+      case 'sum': return 'SUM';
+      case 'min': return 'MIN';
+      case 'max': return 'MAX';
+      default: return 'AVG';
+    }
+  }
+
+  private getDateFormat(interval: string): string {
+    switch (interval.toLowerCase()) {
+      case 'day': return "DATE_TRUNC('day', date)";
+      case 'week': return "DATE_TRUNC('week', date)";
+      case 'month': return "DATE_TRUNC('month', date)";
+      default: return "DATE_TRUNC('day', date)";
+    }
   }
 
   async createKpiData(insertKpi: InsertKpiData): Promise<KpiData> {
