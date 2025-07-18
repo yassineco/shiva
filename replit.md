@@ -170,4 +170,21 @@ The system follows a monorepo structure with clear separation of concerns:
 - Production KPIs: AHT (180-400s), Occupancy (70-95%), QA Score (75-98%)
 - RH KPIs: Turnover Rate (8-25%), Absenteeism (2-15%), Headcount (45-120)
 
-The application now provides enterprise-grade reporting capabilities with authentic data persistence, advanced analytics, and scalable architecture for comprehensive operational insights.
+✓ **Specialized Dashboard Pages**
+- **Dashboard Finance** (/dashboard/finance): Revenue tracking, cost analysis, margin monitoring
+  - Real-time KPI cards with trend indicators and percentage changes
+  - Interactive filters: site selection, interval (day/week/month), date range picker
+  - Specialized charts: revenue evolution, cost per contact trends, margin analysis
+  - Combined financial overview with multi-series visualization
+- **Dashboard Production** (/dashboard/production): AHT monitoring, occupancy tracking, quality scores
+  - Performance metrics with time formatting for AHT and percentage displays
+  - Production-specific trend calculations (lower AHT = better performance)
+  - Interactive charts for operational efficiency analysis
+- **Dashboard RH** (/dashboard/hr): Turnover rates, absenteeism tracking, headcount management
+  - HR-specific KPI formatting and trend interpretations
+  - Comprehensive workforce analytics with retention metrics
+  - Enhanced sidebar navigation with specialized dashboard sections
+- All pages feature responsive design, loading states, error handling, and breadcrumb navigation
+- Integrated with useKpiTimeseries hook for real-time data fetching and TanStack Query caching
+
+The application now provides enterprise-grade reporting capabilities with authentic data persistence, advanced analytics, specialized dashboards for each operational domain, and scalable architecture for comprehensive operational insights.

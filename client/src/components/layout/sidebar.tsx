@@ -33,6 +33,24 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
     },
   ];
 
+  const dashboardItems = [
+    {
+      path: "/dashboard/finance",
+      label: "Finance",
+      icon: "fas fa-dollar-sign",
+    },
+    {
+      path: "/dashboard/production",
+      label: "Production",
+      icon: "fas fa-users",
+    },
+    {
+      path: "/dashboard/hr",
+      label: "Ressources Humaines",
+      icon: "fas fa-user-friends",
+    },
+  ];
+
   const isActive = (path: string, exact = false) => {
     if (exact) {
       return location === path;
@@ -68,6 +86,31 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
                 <a
                   className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                     isActive(item.path, item.exact)
+                      ? "bg-primary text-white"
+                      : "text-gray-600 hover:bg-gray-100"
+                  }`}
+                >
+                  <i className={`${item.icon} mr-3`}></i>
+                  {item.label}
+                </a>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="px-6 mt-8 mb-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            DASHBOARDS SPÉCIALISÉS
+          </h3>
+        </div>
+        
+        <ul className="space-y-1 px-3">
+          {dashboardItems.map((item) => (
+            <li key={item.path}>
+              <Link href={item.path}>
+                <a
+                  className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                    isActive(item.path)
                       ? "bg-primary text-white"
                       : "text-gray-600 hover:bg-gray-100"
                   }`}

@@ -9,6 +9,9 @@ import Dashboard from "@/pages/dashboard";
 import SiteDetails from "@/pages/site-details";
 import Alerts from "@/pages/alerts";
 import Analytics from "@/pages/analytics";
+import DashboardFinance from "@/pages/dashboard-finance";
+import DashboardProduction from "@/pages/dashboard-production";
+import DashboardHR from "@/pages/dashboard-hr";
 import { Sidebar } from "@/components/layout/sidebar";
 import { AuthUser } from "./types";
 
@@ -98,6 +101,9 @@ function Router() {
           <Route path="/sites" component={SiteDetails} />
           <Route path="/alerts" component={Alerts} />
           <Route path="/analytics" component={Analytics} />
+          <Route path="/dashboard/finance" component={DashboardFinance} />
+          <Route path="/dashboard/production" component={DashboardProduction} />
+          <Route path="/dashboard/hr" component={DashboardHR} />
           <Route component={NotFound} />
         </Switch>
       </main>
