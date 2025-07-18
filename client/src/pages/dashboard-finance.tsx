@@ -55,7 +55,9 @@ export default function DashboardFinancePage() {
   };
 
   const formatPercentage = (value: number) => {
-    return `${value.toFixed(1)}%`;
+    // Ensure the value is reasonable for a percentage (0-100)
+    const clampedValue = Math.max(0, Math.min(100, value));
+    return `${clampedValue.toFixed(1)}%`;
   };
 
   if (error) {
@@ -326,6 +328,8 @@ export default function DashboardFinancePage() {
               formatTooltip={(value, name) => {
                 if (name === 'revenue' || name === 'cost_per_contact') {
                   return [`${formatCurrency(value)}`, name];
+                } else if (name === 'margin') {
+                  return [`${formatPercentage(value)}`, 'Marge'];
                 } else {
                   return [`${formatPercentage(value)}`, name];
                 }

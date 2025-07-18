@@ -52,7 +52,9 @@ export default function DashboardProductionPage() {
   };
 
   const formatPercentage = (value: number) => {
-    return `${value.toFixed(1)}%`;
+    // Ensure the value is reasonable for a percentage (0-100)
+    const clampedValue = Math.max(0, Math.min(100, value));
+    return `${clampedValue.toFixed(1)}%`;
   };
 
   if (error) {
