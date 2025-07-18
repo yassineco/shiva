@@ -26,6 +26,11 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
       label: "Alerts",
       icon: "fas fa-bell",
     },
+    {
+      path: "/analytics",
+      label: "Analytics",
+      icon: "fas fa-chart-bar",
+    },
   ];
 
   const isActive = (path: string, exact = false) => {

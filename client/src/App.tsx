@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import SiteDetails from "@/pages/site-details";
 import Alerts from "@/pages/alerts";
+import Analytics from "@/pages/analytics";
 import { Sidebar } from "@/components/layout/sidebar";
 import { AuthUser } from "./types";
 
@@ -96,6 +97,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/sites" component={SiteDetails} />
           <Route path="/alerts" component={Alerts} />
+          <Route path="/analytics" component={Analytics} />
           <Route component={NotFound} />
         </Switch>
       </main>
