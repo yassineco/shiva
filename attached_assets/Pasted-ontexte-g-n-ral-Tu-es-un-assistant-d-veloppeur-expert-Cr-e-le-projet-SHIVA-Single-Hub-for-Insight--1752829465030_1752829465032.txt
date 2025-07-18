@@ -1,0 +1,97 @@
+ontexte général
+Tu es un assistant-développeur expert. Crée le projet SHIVA (Single Hub for Insight, Value & Action), une plateforme interne qui centralise nos KPI opérationnels (Service Client BPO) et fournit des tableaux de bord, des alertes intelligentes et un cockpit financier.
+
+1. Stack & architecture souhaitées
+
+Backend : FastAPI (Python 3.11), organisation en paquets (app/, api/, models/, services/, core/), dépendances gérées par Poetry.
+
+Base de données : PostgreSQL (via asyncpg + SQLModel ou SQLAlchemy 2.0), migrations avec Alembic.
+
+Frontend : React 18 + TypeScript + Vite + Tailwind CSS. Utiliser react-router, TanStack Query, Recharts pour les graphiques, shadcn/ui pour les composants.
+
+Auth : JWT simple (auth d’admin) côté API ; stocker le token en httpOnly cookie.
+
+Tests : pytest côté backend, vitest côté frontend, config CI GitHub Actions.
+
+Conteneurisation : fichier docker-compose.yml qui lance backend, frontend, db (Postgres) et un service pgadmin.
+
+2. Fonctionnalités MVP
+
+Collecte de données simulées :
+
+Script seed_data.py qui génère des KPI factices pour 3 sites (Palmier, Marina, Maarif) et 6 programmes (ex. Service, Tech, Ventes, etc.).
+
+KPI stockés : AHT, Occupancy, QA_score, Cost_per_contact, Margin, CSAT.
+
+API REST (under /api/v1) :
+
+GET /kpi?site=&program=&date_from=&date_to= → retourne les KPI filtrés.
+
+POST /alerts → crée une règle d’alerte (seuil sur un KPI, type = upper / lower).
+
+GET /alerts/triggered → liste des alertes déclenchées.
+
+Dashboard :
+
+Page Global Overview (agrégat multi-site) : cartes KPI + graphique tendance 30 jours.
+
+Page Site Detail : sélection site → tableaux et graphes par programme.
+
+Page Alerts : liste temps réel des alertes + action recommandée affichée.
+
+Alertes intelligentes :
+
+Job alerts_runner.py (cron toutes les 10 min) → compare KPI vs règles, insère en table triggered_alerts.
+
+WebSocket (/ws/alerts) : pousse les nouvelles alertes au frontend.
+
+3. Arborescence cible
+
+arduino
+Copier
+Modifier
+shiva/
+├─ backend/
+│  ├─ app/
+│  │  ├─ core/     (config, security, settings)
+│  │  ├─ models/   (SQLModel)
+│  │  ├─ api/      (routers)
+│  │  ├─ services/ (alert engine, kpi fetch)
+│  │  └─ main.py   (FastAPI init + WS)
+│  ├─ tests/
+│  └─ pyproject.toml
+├─ frontend/
+│  ├─ src/
+│  │  ├─ components/
+│  │  ├─ pages/
+│  │  ├─ hooks/
+│  │  └─ App.tsx
+│  ├─ tailwind.config.ts
+│  └─ vite.config.ts
+├─ docker-compose.yml
+└─ README.md
+4. Qualité & DX
+
+ESLint + Prettier côté React, ruff + black côté Python.
+
+Scripts NPM : dev, build, lint, test.
+
+Script make setup : initialise env, installe deps Poetry, lance migrations, seed et démarre tout.
+
+5. Livrables Replit
+
+Génère tous les fichiers dans l’arborescence ci-dessus.
+
+Ajoute un README markdown avec : description, instructions locales & Docker, endpoints, et commande de seed.
+
+Termine en me montrant un résumé des commands importantes (make dev, npm run dev, docker compose up).
+
+IMPORTANT :
+
+Ne simplifie pas les structures de dossiers.
+
+Utilise des données factices réalistes (dates, valeurs, seuils).
+
+N’exécute pas le code ; limite-toi à générer les fichiers et le contenu.
+
+Question finale : « CONFIRMER : as-tu bien créé tous les fichiers listés ? Si oui, réponds uniquement OK. »
