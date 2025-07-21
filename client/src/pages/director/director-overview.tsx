@@ -247,17 +247,17 @@ export default function DirectorOverview() {
                         </div>
                         <div className="space-y-2">
                           <div className="flex justify-between">
-                            <span className="text-xs text-gray-600">Marge</span>
+                            <span className="text-xs text-gray-600">Marge Réalisée</span>
                             <span className={`font-medium text-sm ${activity.margin >= activity.target ? 'text-green-600' : 'text-orange-500'}`}>
                               {activity.margin}%
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-xs text-gray-600">Volume</span>
+                            <span className="text-xs text-gray-600">Volume Contacts</span>
                             <span className="font-medium text-sm">{activity.volume}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-xs text-gray-600">Target</span>
+                            <span className="text-xs text-gray-600">Objectif Marge</span>
                             <span className="text-sm text-gray-500">{activity.target}%</span>
                           </div>
                           <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
@@ -265,8 +265,11 @@ export default function DirectorOverview() {
                               className={`h-2 rounded-full transition-all duration-500 ${
                                 activity.margin >= activity.target ? 'bg-green-500' : 'bg-orange-500'
                               }`}
-                              style={{ width: `${Math.min(100, (activity.margin / 40) * 100)}%` }}
+                              style={{ width: `${Math.min(100, (activity.margin / activity.target) * 100)}%` }}
                             />
+                          </div>
+                          <div className="text-xs text-center mt-1 text-gray-500">
+                            Complétude: {Math.round((activity.margin / activity.target) * 100)}%
                           </div>
                         </div>
                       </CardContent>

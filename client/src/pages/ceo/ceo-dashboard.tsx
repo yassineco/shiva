@@ -250,18 +250,25 @@ export default function CeoDashboard() {
                         </div>
                         <div className="space-y-2">
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">Performance</span>
+                            <span className="text-sm text-gray-600">Complétude Budget</span>
                             <span className="font-medium">{site.performance}%</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-sm text-gray-600">CA</span>
+                            <span className="text-sm text-gray-600">CA Réalisé</span>
                             <span className="font-medium">{(site.revenue / 1000000).toFixed(1)}M€</span>
                           </div>
-                          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mt-2">
                             <div 
-                              className="bg-blue-600 h-2 rounded-full transition-all duration-500"
-                              style={{ width: `${site.performance}%` }}
+                              className={`h-2 rounded-full transition-all duration-500 ${
+                                site.performance >= 100 ? 'bg-green-500' : 
+                                site.performance >= 80 ? 'bg-blue-600' : 'bg-orange-500'
+                              }`}
+                              style={{ width: `${Math.min(100, site.performance)}%` }}
                             />
+                          </div>
+                          <div className="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>Budget: {((site.revenue / 1000000) / (site.performance / 100)).toFixed(1)}M€</span>
+                            <span>{site.performance >= 100 ? 'Objectif atteint' : `${(100 - site.performance).toFixed(1)}% restant`}</span>
                           </div>
                         </div>
                       </CardContent>

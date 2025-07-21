@@ -118,6 +118,20 @@ The system follows a monorepo structure with clear separation of concerns:
 
 ## Recent Changes (July 21, 2025)
 
+✓ **Chatbot IA Contextuel Intégré et Optimisé**
+- **SmartAiAssistant** : Interface drawer moderne avec bouton flottant
+- **Analyse KPI en temps réel** : Récupération automatique des données selon le rôle
+- **Réponses métier spécialisées** : Prompts adaptés CEO/Directeur avec insights BPO
+- **Interface améliorée** : Correction bugs saisie multiple et affichage tronqué
+- **Suggestions intelligentes** : Questions prédéfinies selon le niveau hiérarchique
+- **API OpenAI intégrée** : Analyses contextuelles avec historique conversationnel
+
+✓ **Amélioration Interface KPI**
+- **Libellés clarifiés** : "Complétude Budget" au lieu de "Performance" pour CEO
+- **Indicateurs visuels** : Couleurs progressives (vert/bleu/orange) selon atteinte objectifs
+- **Métriques détaillées** : Budget total, CA réalisé, pourcentage restant
+- **Barres de progression** : Représentation visuelle précise du taux de complétude
+
 ✓ **Architecture Hiérarchique 5 Niveaux Implémentée**
 - **Dashboards hiérarchiques**: CEO (/ceo/graphs) et Directeur (/director/overview) opérationnels
 - **Système de filtres en cascade**: KpiContext avec filtrage site→activité→équipe→superviseur selon le rôle
