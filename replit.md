@@ -118,6 +118,22 @@ The system follows a monorepo structure with clear separation of concerns:
 
 ## Recent Changes (July 21, 2025)
 
+✓ **Intégration Site Atlas avec Activité SFR Télévente**
+- **Site Atlas** ajouté comme 4ème site opérationnel avec activité SFR Télévente
+- **Programme SFR Télévente** créé comme activité unique pilotée (regroupe CQTE, LEADS, PARC)
+- **1680 points de données** générés sur 30 jours avec métriques réalistes basées sur le glossaire SFR
+- **14 KPIs SFR** intégrés dans 4 catégories : Production, Finance, Qualité, Télévente
+- Métriques incluent : ABSENCE, SPH_VV_HL, OCCUPATION, CAH_VV_HL, ACTIVATION, CHURN_MOBILE_30J, PLM, etc.
+- Données avec variations temporelles réalistes (pics d'activité, jours de semaine vs weekend)
+- Support Atlas intégré dans le dashboard directeur avec sélecteur de site
+
+✓ **Nettoyage Architecture**
+- Suppression du glossaire KPIs direct (utilisé uniquement pour le mocking des données)
+- Retour à la navigation standard sans page glossaire
+- Optimisation de la structure de données pour l'activité SFR pilotée
+
+## Recent Changes (July 21, 2025) - Précédent
+
 ✓ **Complete Director Dashboard Implementation**
 - **DirectorDashboard** (/director): Comprehensive executive overview with 5 operational domains
   - **Finance Section**: Revenue vs Forecast (AreaChart), Completion Rate (Gauge), Margin by Site (BarChart)

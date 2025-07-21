@@ -31,11 +31,7 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
       label: "Analytics",
       icon: "fas fa-chart-bar",
     },
-    {
-      path: "/kpi-glossary",
-      label: "Glossaire KPIs",
-      icon: "fas fa-book",
-    },
+
   ];
 
   const dashboardItems = [
