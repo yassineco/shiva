@@ -189,8 +189,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Category parameter is required' });
       }
 
-      if (!["Finance", "Production", "RH"].includes(category as string)) {
-        return res.status(400).json({ message: 'Invalid category. Must be Finance, Production, or RH' });
+      if (!["Finance", "Production", "RH", "Qualite", "Televente"].includes(category as string)) {
+        return res.status(400).json({ message: 'Invalid category. Must be Finance, Production, RH, Qualite, or Televente' });
       }
 
       const validIntervals = ['day', 'week', 'month'];
@@ -199,7 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const filters: any = {
-        category: category as "Finance" | "Production" | "RH"
+        category: category as "Finance" | "Production" | "RH" | "Qualite" | "Televente"
       };
       
       if (site) filters.siteId = parseInt(site as string);

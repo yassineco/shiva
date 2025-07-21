@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
 
 export default function AnalyticsPage() {
-  const [selectedCategory, setSelectedCategory] = useState<"Finance" | "Production" | "RH">("Finance");
+  const [selectedCategory, setSelectedCategory] = useState<"Finance" | "Production" | "RH" | "Qualite" | "Televente">("Finance");
   const [selectedInterval, setSelectedInterval] = useState<"day" | "week" | "month">("day");
   const [selectedSite, setSelectedSite] = useState<number | undefined>(undefined);
 
@@ -67,7 +67,7 @@ export default function AnalyticsPage() {
               <label className="block text-sm font-medium mb-2">Catégorie</label>
               <Select 
                 value={selectedCategory} 
-                onValueChange={(value: "Finance" | "Production" | "RH") => setSelectedCategory(value)}
+                onValueChange={(value: "Finance" | "Production" | "RH" | "Qualite" | "Televente") => setSelectedCategory(value)}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -76,6 +76,8 @@ export default function AnalyticsPage() {
                   <SelectItem value="Finance">Finance</SelectItem>
                   <SelectItem value="Production">Production</SelectItem>
                   <SelectItem value="RH">RH</SelectItem>
+                  <SelectItem value="Qualite">Qualité</SelectItem>
+                  <SelectItem value="Televente">Télévente</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -111,6 +113,7 @@ export default function AnalyticsPage() {
                   <SelectItem value="1">Palmier</SelectItem>
                   <SelectItem value="2">Marina</SelectItem>
                   <SelectItem value="3">Maarif</SelectItem>
+                  <SelectItem value="4">Atlas</SelectItem>
                 </SelectContent>
               </Select>
             </div>

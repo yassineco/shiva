@@ -8,7 +8,7 @@ interface TimeseriesDataPoint {
 }
 
 interface UseKpiTimeseriesParams {
-  category: "Finance" | "Production" | "RH";
+  category: "Finance" | "Production" | "RH" | "Qualite" | "Televente";
   site?: number;
   program?: number;
   interval?: "day" | "week" | "month";
