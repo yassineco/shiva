@@ -1,0 +1,281 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Building, Users, TrendingUp, AlertTriangle, ArrowDown } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { useGetKpiByRole } from '../../hooks/useGetKpiByRole';
+import { HierarchyFilter } from '../../components/hierarchy/HierarchyFilter';
+import { ContextZoomBar } from '../../components/hierarchy/ContextZoomBar';
+import { KpiContext } from '../../types/hierarchy';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { useLocation } from 'wouter';
+import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
+
+export default function DirectorOverview() {
+  const [, setLocation] = useLocation();
+  const [context, setContext] = useState<KpiContext>({
+    role: 'Director',
+    period: 'M',
+    siteId: 1 // Par défaut sur le premier site
+  });
+
+  const { data: kpiData, isLoading } = useGetKpiByRole('Director', context);
+
+  const handleZoomToActivity = (activityId: number, activityName: string) => {
+    setLocation(`/activity/dashboard?siteId=${context.siteId}&activityId=${activityId}`);
+  };
+
+  const handleNavigate = (level: string, newContext: Partial<KpiContext>) => {
+    setContext(prev => ({ ...prev, ...newContext }));
+    if (newContext.role === 'Activity') {
+      setLocation('/activity/dashboard');
+    } else if (newContext.role === 'CEO') {
+      setLocation('/ceo/graphs');
+    }
+  };
+
+  // Données simulées pour le Directeur
+  const mockData = {
+    profitPerFte: 85600,
+    occupancy: 87.3,
+    absence: 4.2,
+    marginByActivity: [
+      { activity: 'Service Support', margin: 32.1, volume: 1240, target: 30.0 },
+      { activity: 'Technical Support', margin: 28.7, volume: 856, target: 28.0 },
+      { activity: 'SFR Télévente', margin: 26.8, volume: 634, target: 25.0 },
+      { activity: 'Sales Support', margin: 35.2, volume: 423, target: 33.0 }
+    ]
+  };
+
+  const occupancyData = [
+    { week: 'S1', occupancy: 85.2, target: 85.0 },
+    { week: 'S2', occupancy: 86.8, target: 85.0 },
+    { week: 'S3', occupancy: 87.1, target: 85.0 },
+    { week: 'S4', occupancy: 88.5, target: 85.0 }
+  ];
+
+  const absenceData = [
+    { month: 'Jan', absence: 3.8, rtt: 1.2, maladie: 2.1, formation: 0.5 },
+    { month: 'Fév', absence: 4.1, rtt: 1.4, maladie: 2.3, formation: 0.4 },
+    { month: 'Mar', absence: 3.9, rtt: 1.1, maladie: 2.4, formation: 0.4 },
+    { month: 'Avr', absence: 4.2, rtt: 1.3, maladie: 2.5, formation: 0.4 }
+  ];
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="p-6 space-y-6">
+        {/* Header */}
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-between"
+        >
+          <div>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+              Cockpit Directeur de Site
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-2">
+              Pilotage opérationnel et performance des activités
+            </p>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Building className="h-8 w-8 text-green-600" />
+            <span className="text-xl font-bold text-gray-800 dark:text-gray-200">Direction</span>
+          </div>
+        </motion.div>
+
+        {/* Simulateur de rôle pour le développement */}
+        <RoleSwitcher />
+
+        {/* Navigation contextuelle */}
+        <ContextZoomBar context={context} onNavigate={handleNavigate} />
+
+        {/* Filtres hiérarchiques */}
+        <HierarchyFilter role="Director" context={context} onChange={setContext} />
+
+        {/* KPIs Directeur */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Profit / FTE</CardTitle>
+              <TrendingUp className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{mockData.profitPerFte.toLocaleString()}€</div>
+              <p className="text-xs opacity-80">+8.3% vs N-1</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Occupancy</CardTitle>
+              <Users className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{mockData.occupancy}%</div>
+              <p className="text-xs opacity-80">Target: 85%</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Absence</CardTitle>
+              <AlertTriangle className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{mockData.absence}%</div>
+              <p className="text-xs opacity-80">-0.5% vs M-1</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Marge Moyenne</CardTitle>
+              <TrendingUp className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {(mockData.marginByActivity.reduce((sum, act) => sum + act.margin, 0) / mockData.marginByActivity.length).toFixed(1)}%
+              </div>
+              <p className="text-xs opacity-80">+2.1% vs objectif</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Occupancy Trend */}
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle>Évolution Occupancy (4 semaines)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={occupancyData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="week" />
+                    <YAxis domain={[80, 90]} />
+                    <Tooltip formatter={(value: any) => [`${value}%`, '']} />
+                    <Line type="monotone" dataKey="occupancy" stroke="#10b981" strokeWidth={3} />
+                    <Line type="monotone" dataKey="target" stroke="#ef4444" strokeDasharray="5 5" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Absence Breakdown */}
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle>Répartition Absences (4 mois)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={absenceData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="maladie" stackId="a" fill="#ef4444" />
+                    <Bar dataKey="rtt" stackId="a" fill="#3b82f6" />
+                    <Bar dataKey="formation" stackId="a" fill="#10b981" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Margin by Activity */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <TrendingUp className="h-5 w-5" />
+                <span>Performance par Activité</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {mockData.marginByActivity.map((activity, index) => (
+                  <motion.div
+                    key={activity.activity}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 + index * 0.1 }}
+                  >
+                    <Card className="cursor-pointer hover:shadow-lg transition-shadow bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-700">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-semibold text-sm">{activity.activity}</h3>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleZoomToActivity(index + 1, activity.activity)}
+                            className="p-1"
+                          >
+                            <ArrowDown className="h-4 w-4 transform rotate-45" />
+                          </Button>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-xs text-gray-600">Marge</span>
+                            <span className={`font-medium text-sm ${activity.margin >= activity.target ? 'text-green-600' : 'text-orange-500'}`}>
+                              {activity.margin}%
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-xs text-gray-600">Volume</span>
+                            <span className="font-medium text-sm">{activity.volume}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-xs text-gray-600">Target</span>
+                            <span className="text-sm text-gray-500">{activity.target}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                            <div 
+                              className={`h-2 rounded-full transition-all duration-500 ${
+                                activity.margin >= activity.target ? 'bg-green-500' : 'bg-orange-500'
+                              }`}
+                              style={{ width: `${Math.min(100, (activity.margin / 40) * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

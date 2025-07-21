@@ -319,6 +319,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Hierarchy data
+  const activities = [
+    { id: 1, name: 'Service Support', description: 'Support client général', siteId: 1, isActive: true },
+    { id: 2, name: 'Technical Support', description: 'Support technique', siteId: 1, isActive: true },
+    { id: 3, name: 'SFR Télévente', description: 'Télévente SFR', siteId: 4, isActive: true },
+    { id: 4, name: 'Sales Support', description: 'Support commercial', siteId: 2, isActive: true },
+  ];
+
+  const teams = [
+    { id: 1, name: 'Équipe Alpha', siteId: 1, activityId: 1, supervisorId: 1, isActive: true },
+    { id: 2, name: 'Équipe Beta', siteId: 1, activityId: 2, supervisorId: 2, isActive: true },
+    { id: 3, name: 'Équipe SFR Orange', siteId: 4, activityId: 3, supervisorId: 3, isActive: true },
+    { id: 4, name: 'Équipe Gamma', siteId: 2, activityId: 4, supervisorId: 4, isActive: true },
+  ];
+
+  const supervisors = [
+    { id: 1, name: 'Sarah Johnson', email: 'sarah.johnson@company.com', teamId: 1, isActive: true },
+    { id: 2, name: 'Mike Chen', email: 'mike.chen@company.com', teamId: 2, isActive: true },
+    { id: 3, name: 'Imane Mazouni', email: 'imane.mazouni@company.com', teamId: 3, isActive: true },
+    { id: 4, name: 'Alex Rivera', email: 'alex.rivera@company.com', teamId: 4, isActive: true },
+  ];
+
+  // Routes pour les activités
+  app.get('/api/activities', authenticateToken, (req, res) => {
+    const { siteId } = req.query;
+    
+    let filteredActivities = activities.filter(a => a.isActive);
+    
+    if (siteId) {
+      filteredActivities = filteredActivities.filter(a => a.siteId === parseInt(siteId as string));
+    }
+    
+    res.json(filteredActivities);
+  });
+
+  // Routes pour les équipes
+  app.get('/api/teams', authenticateToken, (req, res) => {
+    const { activityId, siteId } = req.query;
+    
+    let filteredTeams = teams.filter(t => t.isActive);
+    
+    if (activityId) {
+      filteredTeams = filteredTeams.filter(t => t.activityId === parseInt(activityId as string));
+    }
+    
+    if (siteId) {
+      filteredTeams = filteredTeams.filter(t => t.siteId === parseInt(siteId as string));
+    }
+    
+    res.json(filteredTeams);
+  });
+
+  // Routes pour les superviseurs
+  app.get('/api/supervisors', authenticateToken, (req, res) => {
+    const { teamId } = req.query;
+    
+    let filteredSupervisors = supervisors.filter(s => s.isActive);
+    
+    if (teamId) {
+      filteredSupervisors = filteredSupervisors.filter(s => s.teamId === parseInt(teamId as string));
+    }
+    
+    res.json(filteredSupervisors);
+  });
+
+  // Routes pour les KPIs par rôle
+  app.get('/api/kpis/ceo', authenticateToken, (req, res) => {
+    const data = {
+      globalRevenue: 45800000,
+      consolidatedMargin: 28.5,
+      topSites: [
+        { site: 'Palmier', performance: 95.2, revenue: 15200000 },
+        { site: 'Marina', performance: 92.8, revenue: 13800000 },
+        { site: 'Atlas', performance: 89.1, revenue: 12100000 },
+        { site: 'Maarif', performance: 87.3, revenue: 4700000 }
+      ],
+      roi: 34.2,
+      copcRadar: {
+        Leadership: 85,
+        Planning: 92,
+        Management: 88,
+        People: 90,
+        Process: 86,
+        Technology: 83,
+        Environment: 91,
+        ContinuousImprovement: 87
+      }
+    };
+    
+    res.json(data);
+  });
+
+  app.get('/api/kpis/director', authenticateToken, (req, res) => {
+    const data = {
+      profitPerFte: 85600,
+      occupancy: 87.3,
+      absence: 4.2,
+      marginByActivity: [
+        { activity: 'Service Support', margin: 32.1, volume: 1240, target: 30.0 },
+        { activity: 'Technical Support', margin: 28.7, volume: 856, target: 28.0 },
+        { activity: 'SFR Télévente', margin: 26.8, volume: 634, target: 25.0 },
+        { activity: 'Sales Support', margin: 35.2, volume: 423, target: 33.0 }
+      ]
+    };
+    
+    res.json(data);
+  });
+
   const httpServer = createServer(app);
   
   // Setup WebSocket for real-time alerts

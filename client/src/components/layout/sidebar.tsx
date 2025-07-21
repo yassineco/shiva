@@ -36,9 +36,14 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
 
   const dashboardItems = [
     {
-      path: "/director",
-      label: "Vue Directeur",
+      path: "/ceo/graphs",
+      label: "CEO",
       icon: "fas fa-crown",
+    },
+    {
+      path: "/director/overview",
+      label: "Directeur",
+      icon: "fas fa-building",
     },
     {
       path: "/dashboard/finance",

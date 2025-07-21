@@ -13,6 +13,8 @@ import DashboardFinance from "@/pages/dashboard-finance";
 import DashboardProduction from "@/pages/dashboard-production";
 import DashboardHR from "@/pages/dashboard-hr";
 import DirectorDashboard from "@/pages/director-dashboard";
+import CeoDashboard from "@/pages/ceo/ceo-dashboard";
+import DirectorOverview from "@/pages/director/director-overview";
 
 import { Sidebar } from "@/components/layout/sidebar";
 import { AuthUser } from "./types";
@@ -107,6 +109,8 @@ function Router() {
           <Route path="/dashboard/production" component={DashboardProduction} />
           <Route path="/dashboard/hr" component={DashboardHR} />
           <Route path="/director" component={DirectorDashboard} />
+          <Route path="/ceo/graphs" component={CeoDashboard} />
+          <Route path="/director/overview" component={DirectorOverview} />
 
           <Route component={NotFound} />
         </Switch>

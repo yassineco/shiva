@@ -118,6 +118,17 @@ The system follows a monorepo structure with clear separation of concerns:
 
 ## Recent Changes (July 21, 2025)
 
+✓ **Architecture Hiérarchique 5 Niveaux Implémentée**
+- **Dashboards hiérarchiques**: CEO (/ceo/graphs) et Directeur (/director/overview) opérationnels
+- **Système de filtres en cascade**: KpiContext avec filtrage site→activité→équipe→superviseur selon le rôle
+- **Navigation contextuelle**: ContextZoomBar avec breadcrumbs cliquables pour navigation entre niveaux
+- **Simulateur de rôle**: RoleSwitcher pour tester les différents niveaux hiérarchiques (localStorage)
+- **API hiérarchique**: Routes /api/activities, /api/teams, /api/supervisors avec données mock réalistes
+- **Types TypeScript**: KpiContext, RoleKpiData, HierarchyPath pour structure hiérarchique complète
+- **KPIs par rôle**: useGetKpiByRole hook avec données spécialisées CEO (CA global, COPC) et Directeur (profit/FTE, occupancy)
+- **Visualisations avancées**: Radar COPC, trends occupancy, répartition absences avec Recharts
+- **Zoom descendant**: Navigation CEO→Sites→Activités avec pré-filtrage automatique
+
 ✓ **Intégration Site Atlas avec Activité SFR Télévente**
 - **Site Atlas** ajouté comme 4ème site opérationnel avec activité SFR Télévente
 - **Programme SFR Télévente** créé comme activité unique pilotée (regroupe CQTE, LEADS, PARC)

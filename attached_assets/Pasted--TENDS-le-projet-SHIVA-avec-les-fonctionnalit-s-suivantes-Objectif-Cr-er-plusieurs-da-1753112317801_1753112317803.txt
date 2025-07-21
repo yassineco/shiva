@@ -1,0 +1,177 @@
+ÉTENDS le projet SHIVA avec les fonctionnalités suivantes :
+
+---
+
+🎯 Objectif :  
+Créer plusieurs dashboards (cockpits) distincts selon **le niveau hiérarchique** :  
+- CEO  
+- Directeur de site  
+- Responsable d’activité  
+- ROP (Responsable opérations plateau)  
+- Superviseur  
+
+Chaque cockpit contient des KPIs adaptés à son niveau.  
+Chaque niveau peut **“zoomer” en cascade descendante** :  
+CEO ➜ Site ➜ Activité ➜ Équipe ➜ Superviseur
+
+---
+
+📁 Partie 1 : Structure des composants
+
+1. Crée les composants React suivants dans `apps/web/components/` :
+/ceo/CeoDashboard.tsx
+/director/DirectorDashboard.tsx
+/activity/ActivityDashboard.tsx
+/rop/RopDashboard.tsx
+/supervisor/SupervisorDashboard.tsx
+
+css
+Copier
+Modifier
+
+2. Chaque dashboard utilise :
+- Le hook `useGetKpiByRole(role, filters)` (voir Partie 2)
+- Le composant `HierarchyFilter.tsx` avec granularité variable selon le rôle :
+  - CEO → peut filtrer par site, activité, équipe, superviseur
+  - Directeur → par activité, équipe
+  - Responsable activité → par équipe, superviseur
+  - ROP → équipe uniquement
+  - Superviseur → uniquement son équipe
+
+---
+
+📊 Partie 2 : Données & logique métier
+
+1. Implémente une interface `KpiContext` (dans `packages/types/kpi.ts`) :
+
+```ts
+export interface KpiContext {
+  role: "CEO" | "Director" | "Activity" | "ROP" | "Supervisor";
+  siteId?: string;
+  activityId?: string;
+  teamId?: string;
+  supervisorId?: string;
+  period: "M-1" | "M" | "YTD";
+}
+Crée un hook centralisé :
+
+swift
+Copier
+Modifier
+apps/web/hooks/kpi/useGetKpiByRole.ts
+Ce hook interroge l’API REST avec les bons paramètres selon le rôle, et retourne tous les blocs KPI adaptés :
+
+ts
+Copier
+Modifier
+export function useGetKpiByRole(role: KpiContext['role'], filters: KpiContext) {
+  // utilise SWR
+  // route: /api/kpis/{role.toLowerCase()}?siteId=...&activityId=... etc.
+}
+📐 Partie 3 : Hiérarchie dynamique (zoom contextuel)
+
+Crée un composant ContextZoomBar.tsx :
+
+Fonction :
+
+Affiche le chemin de zoom actuel :
+“CEO > Palmier > ATH > Équipe Orange > Imane Mazouni”
+
+Chaque segment est un bouton cliquable pour remonter
+
+Utilise HierarchyFilter.tsx avec props dynamiques :
+
+ts
+Copier
+Modifier
+<HierarchyFilter role="Director" onChange={setFilterContext} />
+Ajoute un système de "vue descendante" :
+Depuis chaque dashboard, le bouton “Zoomer sur…” affiche le cockpit du niveau suivant avec les bons filtres pré-appliqués.
+
+Exemple :
+
+CEO clique "Zoom sur Marina" ➜ charge DirectorDashboard.tsx filtré par siteId = Marina
+
+🧠 Partie 4 : KPIs par niveau
+
+Niveau	KPIs inclus
+CEO	CA global, Marge consolidée, Top sites, ROI, COPC Radar global
+Directeur	Profit / FTE, Occupancy, Absence, Margin par activité
+Resp activité	Files d’attente, CSAT, Prod/h, SLA, Shrinkage
+ROP	Temps réel : Agents actifs, temps moyen, alertes (mocké sans WS)
+Superviseur	Taux traitement, erreurs, réclamations, taux qualité équipe
+
+Tu peux réutiliser les composants KPI existants (FinanceBoard, QualiteBoard, etc.) dans chaque vue.
+
+📦 Partie 5 : Routage et navigation
+
+Ajoute pages :
+
+bash
+Copier
+Modifier
+/ceo/graphs
+/director/overview
+/activity/dashboard
+/rop/control
+/supervisor/pilotage
+Crée un composant AutoRouter.tsx qui redirige automatiquement selon user.role
+
+ts
+Copier
+Modifier
+const roleToRoute = {
+  CEO: "/ceo/graphs",
+  Director: "/director/overview",
+  Activity: "/activity/dashboard",
+  ROP: "/rop/control",
+  Supervisor: "/supervisor/pilotage"
+}
+💬 Partie 6 : Chatbot persistant
+
+Réutilise le composant AiAssistant.tsx
+
+Intègre-le dans chaque cockpit via un bouton flottant
+
+Le chatbot doit pouvoir :
+
+Interpréter la vue actuelle (filtre hiérarchique)
+
+Répondre à des questions métier du style :
+
+“Quels sont les équipes avec shrinkage > 15% ?”
+
+“Quelle est la marge du site Marina ?”
+
+✅ Résultat attendu :
+
+5 dashboards hiérarchiques clairs et adaptés
+
+Un seul système de filtre/context partagé (KpiContext)
+
+Vue zoomable descendante propre à chaque rôle
+
+Navigation fluide entre niveaux
+
+Chatbot contextuel opérationnel
+
+⚠️ Contraintes Replit :
+
+REST uniquement (pas de WebSocket)
+
+Pas de rôle dynamique : hardcode ou simule user via localStorage.role
+
+Pas d’authent SSO – simulateur useUserRole()
+
+LIVRE : tous les composants, les hooks, les filtres, les types, les pages Next.js et les tests RTL de chaque dashboard.
+
+yaml
+Copier
+Modifier
+
+---
+
+Souhaites-tu maintenant que je te fournisse :
+- ✅ Le code de `KpiContext` + hook `useGetKpiByRole()` ?
+- ✅ Une maquette Figma textuelle pour chaque cockpit ?
+- ✅ Les noms des fichiers à créer + structure de navigation exacte ?
