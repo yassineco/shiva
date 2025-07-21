@@ -150,14 +150,14 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Visualisations avancées**: Radar COPC, trends occupancy, répartition absences avec Recharts
 - **Zoom descendant**: Navigation CEO→Sites→Activités avec pré-filtrage automatique
 
-✓ **Intégration Site Atlas avec Activité SFR Télévente**
-- **Site Atlas** ajouté comme 4ème site opérationnel avec activité SFR Télévente
-- **Programme SFR Télévente** créé comme activité unique pilotée (regroupe CQTE, LEADS, PARC)
-- **1680 points de données** générés sur 30 jours avec métriques réalistes basées sur le glossaire SFR
-- **14 KPIs SFR** intégrés dans 4 catégories : Production, Finance, Qualité, Télévente
-- Métriques incluent : ABSENCE, SPH_VV_HL, OCCUPATION, CAH_VV_HL, ACTIVATION, CHURN_MOBILE_30J, PLM, etc.
-- Données avec variations temporelles réalistes (pics d'activité, jours de semaine vs weekend)
-- Support Atlas intégré dans le dashboard directeur avec sélecteur de site
+✓ **Intégration Complète SFR Télévente avec 3 Sous-activités**
+- **Sous-activités SFR** : CQTE, LEADS, PARC avec KPIs spécialisés selon le tableau fourni
+- **10 KPIs par sous-activité** : Absence, CAH VV HL, PM L VAL, SPH VV HL, Occupation, Activation, Churn Mobile 30j, I-SSAT, PLM, Taux Inq.
+- **Component SfrKpiCard** : Interface dédiée avec couleurs par sous-activité (bleu/vert/violet)
+- **Statuts intelligents** : good/warning/critical selon targets avec indicateurs visuels
+- **Performance globale** : Score consolidé par sous-activité avec barre de progression
+- **Dashboard directeur enrichi** : Section détaillée SFR avec métriques temps réel
+- **API mise à jour** : Structure subActivities dans marginByActivity pour SFR Télévente
 
 ✓ **Nettoyage Architecture**
 - Suppression du glossaire KPIs direct (utilisé uniquement pour le mocking des données)

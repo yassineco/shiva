@@ -11,6 +11,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useLocation } from 'wouter';
 import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
+import { SfrKpiCard } from '../../components/sfr/SfrKpiCard';
 
 export default function DirectorOverview() {
   const [, setLocation] = useLocation();
@@ -79,7 +80,54 @@ export default function DirectorOverview() {
           change: -1.6,
           trend: 'improving'
         },
-        headcount: { managers: 28, agents: 169 }
+        headcount: { managers: 28, agents: 169 },
+        subActivities: [
+          {
+            name: 'CQTE',
+            kpis: {
+              absence: { current: 5, target: 10, status: 'good' },
+              cahVvHl: { current: 12, target: 10, status: 'warning' },
+              pmLVal: { current: 7, target: null, status: 'neutral' },
+              sphVvHl: { current: 0.10, target: 0.08, status: 'warning' },
+              occupation: { current: 70, target: 65, status: 'good' },
+              activation: { current: 87, target: 85, status: 'good' },
+              churnMobile30j: { current: 30, target: 35, status: 'good' },
+              issat: { current: 7.9, target: 7.3, status: 'good' },
+              plm: { current: 30, target: 25, status: 'warning' },
+              tauxInq: { current: 70, target: 60, status: 'warning' }
+            }
+          },
+          {
+            name: 'LEADS',
+            kpis: {
+              absence: { current: 7, target: 10, status: 'good' },
+              cahVvHl: { current: 10, target: 10, status: 'neutral' },
+              pmLVal: { current: 7, target: null, status: 'neutral' },
+              sphVvHl: { current: 0.34, target: 0.33, status: 'warning' },
+              occupation: { current: 70, target: 65, status: 'good' },
+              activation: { current: 87, target: 85, status: 'good' },
+              churnMobile30j: { current: 30, target: 25, status: 'warning' },
+              issat: { current: 7.9, target: 7.3, status: 'good' },
+              plm: { current: 30, target: 25, status: 'warning' },
+              tauxInq: { current: 70, target: 60, status: 'warning' }
+            }
+          },
+          {
+            name: 'PARC',
+            kpis: {
+              absence: { current: 5, target: 10, status: 'good' },
+              cahVvHl: { current: null, target: 10, status: 'neutral' },
+              pmLVal: { current: 7, target: null, status: 'neutral' },
+              sphVvHl: { current: null, target: 0.3, status: 'neutral' },
+              occupation: { current: 10, target: 13, status: 'warning' },
+              activation: { current: 87, target: 85, status: 'good' },
+              churnMobile30j: { current: 30, target: 25, status: 'warning' },
+              issat: { current: 7.9, target: 7.3, status: 'good' },
+              plm: { current: 30, target: 25, status: 'warning' },
+              tauxInq: { current: 70, target: 60, status: 'warning' }
+            }
+          }
+        ]
       },
       { 
         activity: 'Sales Support', 
@@ -348,6 +396,26 @@ export default function DirectorOverview() {
                   </motion.div>
                 ))}
               </div>
+              
+              {/* Section détaillée SFR Télévente */}
+              {mockData.marginByActivity.find(activity => activity.activity === 'SFR Télévente')?.subActivities && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="mt-6"
+                >
+                  <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200 flex items-center space-x-2">
+                    <TrendingUp className="h-5 w-5 text-orange-600" />
+                    <span>SFR Télévente - Détail par Sous-activité</span>
+                  </h3>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    {mockData.marginByActivity.find(activity => activity.activity === 'SFR Télévente')?.subActivities?.map((subActivity) => (
+                      <SfrKpiCard key={subActivity.name} subActivity={subActivity} />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
             </CardContent>
           </Card>
         </motion.div>

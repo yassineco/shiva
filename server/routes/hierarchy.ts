@@ -154,7 +154,7 @@ router.get('/api/kpis/ceo', authenticateToken, (req, res) => {
 router.get('/api/kpis/director', authenticateToken, (req, res) => {
   const { period, siteId, activityId } = req.query;
   
-  // Mock data pour Director
+  // Mock data pour Director avec SFR Télévente détaillé
   const data = {
     profitPerFte: 85600,
     occupancy: 87.3,
@@ -162,7 +162,59 @@ router.get('/api/kpis/director', authenticateToken, (req, res) => {
     marginByActivity: [
       { activity: 'Service Support', margin: 32.1, volume: 1240, target: 30.0 },
       { activity: 'Technical Support', margin: 28.7, volume: 856, target: 28.0 },
-      { activity: 'SFR Télévente', margin: 26.8, volume: 634, target: 25.0 },
+      { 
+        activity: 'SFR Télévente', 
+        margin: 26.8, 
+        volume: 634, 
+        target: 25.0,
+        subActivities: [
+          {
+            name: 'CQTE',
+            kpis: {
+              absence: { current: 5, target: 10, status: 'good' },
+              cahVvHl: { current: 12, target: 10, status: 'good' },
+              pmLVal: { current: 7, target: null, status: 'neutral' },
+              sphVvHl: { current: 0.10, target: 0.08, status: 'warning' },
+              occupation: { current: 70, target: 65, status: 'good' },
+              activation: { current: 87, target: 85, status: 'good' },
+              churnMobile30j: { current: 30, target: 35, status: 'good' },
+              issat: { current: 7.9, target: 7.3, status: 'good' },
+              plm: { current: 30, target: 25, status: 'warning' },
+              tauxInq: { current: 70, target: 60, status: 'warning' }
+            }
+          },
+          {
+            name: 'LEADS',
+            kpis: {
+              absence: { current: 7, target: 10, status: 'good' },
+              cahVvHl: { current: 10, target: 10, status: 'neutral' },
+              pmLVal: { current: 7, target: null, status: 'neutral' },
+              sphVvHl: { current: 0.34, target: 0.33, status: 'neutral' },
+              occupation: { current: 70, target: 65, status: 'good' },
+              activation: { current: 87, target: 85, status: 'good' },
+              churnMobile30j: { current: 30, target: 25, status: 'warning' },
+              issat: { current: 7.9, target: 7.3, status: 'good' },
+              plm: { current: 30, target: 25, status: 'warning' },
+              tauxInq: { current: 70, target: 60, status: 'warning' }
+            }
+          },
+          {
+            name: 'PARC',
+            kpis: {
+              absence: { current: 5, target: 10, status: 'good' },
+              cahVvHl: { current: null, target: 10, status: 'neutral' },
+              pmLVal: { current: 7, target: null, status: 'neutral' },
+              sphVvHl: { current: null, target: 0.3, status: 'neutral' },
+              occupation: { current: 10, target: 13, status: 'warning' },
+              activation: { current: 87, target: 85, status: 'good' },
+              churnMobile30j: { current: 30, target: 25, status: 'warning' },
+              issat: { current: 7.9, target: 7.3, status: 'good' },
+              plm: { current: 30, target: 25, status: 'warning' },
+              tauxInq: { current: 70, target: 60, status: 'warning' }
+            }
+          }
+        ]
+      },
       { activity: 'Sales Support', margin: 35.2, volume: 423, target: 33.0 }
     ]
   };
