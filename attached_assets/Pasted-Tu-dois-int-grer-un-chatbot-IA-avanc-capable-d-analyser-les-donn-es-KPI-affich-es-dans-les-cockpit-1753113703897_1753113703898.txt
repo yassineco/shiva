@@ -1,0 +1,130 @@
+Tu dois intégrer un chatbot IA avancé, capable d’analyser les données KPI affichées dans les cockpits SHIVA (CEO, Directeur, ROP…).
+
+USER  
+Crée un composant `SmartAiAssistant.tsx` capable de répondre à des requêtes **contextuelles, analytiques, orientées métier** en langage naturel, sans réponse générique.
+
+---
+
+🎯 Objectif :
+Le chatbot ne doit **pas** dire "je suis un assistant IA", ni répondre de façon vague.  
+Il doit analyser les **données visibles actuellement dans le cockpit** (`DirectorKpiDto`, `ActivityKpiDto`, etc.)  
+et fournir des **réponses claires, chiffrées, visuelles ou prescriptives.**
+
+---
+
+📦 Étapes à réaliser :
+
+1. **Créer le composant React `SmartAiAssistant.tsx`**  
+- UI : bouton flottant → Drawer latéral  
+- Contient : historique des échanges, input utilisateur, zone réponse  
+- Utilise `shadcn/ui` pour les composants  
+- Supporte le dark mode
+
+2. **Créer un hook `useSmartAiContext()`**
+- Récupère dynamiquement :
+  - le rôle (`CEO`, `Director`, …)
+  - les données KPI en cours (`DirectorKpiDto[]`, etc.)
+  - les filtres hiérarchiques actifs (site, activité, période)
+
+3. **Appeler une fonction `askAi(question: string, context: KpiContext & KpiData)`**
+- Cette fonction envoie une requête à l’API Claude / GPT via OpenAI API  
+- Le `prompt` envoyé à l’IA est enrichi avec :
+  - 🔹 le rôle de l’utilisateur
+  - 🔹 les KPI visibles (résumés sous forme JSON ou tableau)
+  - 🔹 la hiérarchie actuelle (site, activité, équipe)
+  - 🔹 l’historique de questions précédentes
+
+4. **Format de prompt envoyé à l’IA** :
+```txt
+Tu es un assistant spécialisé en pilotage BPO pour les centres de contact.  
+Voici le rôle de l’utilisateur : “Directeur de site”  
+Voici le contexte hiérarchique : site = “Marina”, activité = “SFR”  
+Voici les KPI visibles :
+[
+  { kpi: "Chiffre d'affaires", value: "560k€", trend: "↗️ +6%" },
+  { kpi: "CSAT", value: "82%", trend: "↘️ -3pts" },
+  { kpi: "Taux d’absentéisme", value: "14%", seuil: "12%" },
+  ...
+]
+
+Question de l’utilisateur :
+“Pourquoi le shrinkage est-il aussi élevé ce mois-ci ?”
+
+Ta réponse doit :
+- Donner une hypothèse basée sur les données visibles
+- Utiliser des chiffres
+- Être concise, claire, orientée décision
+- Éviter les phrases génériques
+
+Si les données manquent, demande un zoom ou un filtre complémentaire.
+📚 Exemples d’intentions que l’IA doit comprendre :
+
+Question utilisateur	Type de réponse attendue
+"Quels sites sont sous-performants ?"	Liste des sites avec marge < seuil
+"Zoom sur l’équipe d’Imane"	Déclenche un filtre teamId = Imane
+"Pourquoi le CA est en baisse ?"	Analyse via CA -6%, conversion en chute, moins de leads
+"Que faire pour améliorer le SLA ?"	Suggestion : renforcer staffing + formation objections
+"Top 3 superviseurs en qualité ?"	Tableau avec noms + CSAT + bonus
+
+🧪 Tests à fournir :
+
+Test RTL : saisie question ➜ IA répond ➜ réponse affichée + animée
+
+Cas vide (pas de KPI dispo) : réponse "Données insuffisantes pour analyser"
+
+Storybook :
+
+Cas : CEO / Directeur / Activité
+
+Mode clair & sombre
+
+Réponse textuelle + tableau
+
+🧠 Fonctionnalité bonus :
+
+Si la question contient “zoom” ou “filtrer”, déclenche un callback onFilterSuggested(filterObj) pour appliquer un nouveau filtre (ex : siteId, activitéId, équipeId)
+
+Ajouter des suggestions pré-remplies :
+
+“Analyse des performances RH”
+
+“Quels sont les écarts COPC ?”
+
+“Quelles équipes ont un shrinkage > 15% ?”
+
+📁 Fichiers à créer :
+
+apps/web/components/ai/SmartAiAssistant.tsx
+
+apps/web/hooks/ai/useSmartAiContext.ts
+
+apps/web/utils/ai/askAi.ts
+
+apps/web/pages/api/ai/ask.ts (API route proxy OpenAI)
+
+packages/types/ai.ts (types & context enrichi)
+
+✅ Résultat attendu :
+
+Chatbot ouvert à tout moment sur tous les cockpits (CEO ➜ Superviseur)
+
+Répond précisément aux questions métiers
+
+Donne des réponses orientées décision : chiffres + hypothèses + actions
+
+Peut suggérer des filtres à appliquer via callback onFilterSuggested()
+
+Interface UX propre, testée, intégrée dans chaque cockpit via prop aiEnabled
+
+LIVRE : tous les composants React, hooks, endpoint API et test RTL associés.
+
+yaml
+Copier
+Modifier
+
+---
+
+Souhaites-tu que je te génère maintenant :
+- ✅ le `prompt` exact utilisé par la fonction `askAi(...)` à injecter dans l’appel Claude / OpenAI ?  
+- ✅ le squelette du fichier `SmartAiAssistant.tsx` ?  
+- ✅ un exemple de question + réponse IA contextualisée ?

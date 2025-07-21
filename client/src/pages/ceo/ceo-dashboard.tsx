@@ -10,9 +10,11 @@ import { KpiContext } from '../../types/hierarchy';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import { useLocation } from 'wouter';
 import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
+import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
+  const { isOpen: isAiOpen, openAssistant, closeAssistant } = useSmartAiAssistant();
   const [context, setContext] = useState<KpiContext>({
     role: 'CEO',
     period: 'M'
@@ -271,6 +273,31 @@ export default function CeoDashboard() {
           </Card>
         </motion.div>
       </div>
+
+      {/* Assistant IA */}
+      <SmartAiAssistant
+        isOpen={isAiOpen}
+        onClose={closeAssistant}
+        role="CEO"
+        context={context}
+        currentPageData={kpiData}
+        onFilterSuggested={(filter) => {
+          console.log('Filter suggested:', filter);
+          // Appliquer le filtre suggéré
+        }}
+      />
+
+      {/* Bouton flottant pour l'IA */}
+      {!isAiOpen && (
+        <button
+          onClick={openAssistant}
+          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-blue-600 hover:bg-blue-700 rounded-full shadow-lg flex items-center justify-center text-white transition-all duration-200"
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
