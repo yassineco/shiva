@@ -57,3 +57,10 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* Amélioration de l'affichage des textes longs */
+.overflow-wrap-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}

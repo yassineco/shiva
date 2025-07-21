@@ -236,7 +236,7 @@ export function SmartAiAssistant({
 
       {/* Drawer principal */}
       <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DrawerContent className="h-[80vh] max-w-2xl mx-auto">
+        <DrawerContent className="h-[85vh] max-w-3xl mx-auto">
           <DrawerHeader className="border-b">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
@@ -260,7 +260,7 @@ export function SmartAiAssistant({
 
           <div className="flex-1 flex flex-col">
             {/* Zone de messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 max-h-[calc(80vh-200px)]">
               <AnimatePresence>
                 {messages.map((message) => (
                   <motion.div
@@ -271,14 +271,16 @@ export function SmartAiAssistant({
                     className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[80%] rounded-lg p-3 ${
+                      className={`max-w-[85%] rounded-lg p-4 ${
                         message.role === 'user'
                           ? 'bg-blue-600 text-white'
                           : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
                       }`}
                     >
-                      <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                      <p className="text-xs opacity-70 mt-1">
+                      <div className="text-sm whitespace-pre-wrap leading-relaxed break-words overflow-wrap-anywhere">
+                        {message.content}
+                      </div>
+                      <p className="text-xs opacity-70 mt-2">
                         {message.timestamp.toLocaleTimeString()}
                       </p>
                     </div>
@@ -311,12 +313,12 @@ export function SmartAiAssistant({
                     <Lightbulb className="h-4 w-4" />
                     <span>Questions suggérées :</span>
                   </div>
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {suggestions.slice(0, 6).map((suggestion, index) => (
                       <Button
                         key={index}
                         variant="outline"
-                        className="text-left justify-start h-auto p-3 text-sm"
+                        className="text-left justify-start h-auto p-3 text-sm whitespace-normal break-words"
                         onClick={() => handleSuggestionClick(suggestion)}
                       >
                         {suggestion}
