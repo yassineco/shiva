@@ -106,12 +106,13 @@ export function SmartAiAssistant({
       };
       setMessages([welcomeMessage]);
     }
-  }, [isOpen, role]);
+  }, [isOpen, role, aiContext.hierarchyPath, aiContext.period, aiContext.kpiData, aiContext.performanceData]);
 
   const handleSendMessage = async (messageText?: string) => {
     const textToSend = messageText || currentMessage.trim();
     if (!textToSend || isLoading) return;
 
+    const messageToSend = textToSend;
     setCurrentMessage('');
     setShowSuggestions(false);
     setIsLoading(true);
@@ -120,7 +121,7 @@ export function SmartAiAssistant({
     const userMessage: AiMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
-      content: textToSend,
+      content: messageToSend,
       timestamp: new Date(),
       context: {
         role,
@@ -142,7 +143,7 @@ export function SmartAiAssistant({
 
       // Appel à l'IA avec contexte enrichi
       const aiResponse = await askAi({
-        question: textToSend,
+        question: messageToSend,
         context: {
           role,
           hierarchyPath: aiContext.hierarchyPath,
@@ -199,7 +200,7 @@ export function SmartAiAssistant({
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !isLoading) {
       e.preventDefault();
       handleSendMessage();
     }
@@ -234,7 +235,7 @@ export function SmartAiAssistant({
       )}
 
       {/* Drawer principal */}
-      <Drawer open={isOpen} onOpenChange={onClose}>
+      <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
         <DrawerContent className="h-[80vh] max-w-2xl mx-auto">
           <DrawerHeader className="border-b">
             <div className="flex items-center justify-between">
@@ -335,7 +336,7 @@ export function SmartAiAssistant({
                   ref={inputRef}
                   value={currentMessage}
                   onChange={(e) => setCurrentMessage(e.target.value)}
-                  onKeyPress={handleKeyPress}
+                  onKeyDown={handleKeyPress}
                   placeholder="Posez votre question sur les KPIs..."
                   disabled={isLoading}
                   className="flex-1"

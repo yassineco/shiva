@@ -1,4 +1,4 @@
-import { AiResponse, KpiAnalysisContext } from '../../../shared/types/ai';
+import { AiResponse, KpiAnalysisContext, FilterSuggestion, ActionItem, VisualData } from '../../../shared/types/ai';
 
 interface AskAiParams {
   question: string;
