@@ -13,6 +13,7 @@ import DashboardFinance from "@/pages/dashboard-finance";
 import DashboardProduction from "@/pages/dashboard-production";
 import DashboardHR from "@/pages/dashboard-hr";
 import DirectorDashboard from "@/pages/director-dashboard";
+import KpiGlossary from "@/pages/kpi-glossary";
 import { Sidebar } from "@/components/layout/sidebar";
 import { AuthUser } from "./types";
 
@@ -106,6 +107,7 @@ function Router() {
           <Route path="/dashboard/production" component={DashboardProduction} />
           <Route path="/dashboard/hr" component={DashboardHR} />
           <Route path="/director" component={DirectorDashboard} />
+          <Route path="/kpi-glossary" component={KpiGlossary} />
           <Route component={NotFound} />
         </Switch>
       </main>

@@ -65,6 +65,7 @@ export interface IStorage {
   createTriggeredAlert(alert: InsertTriggeredAlert): Promise<TriggeredAlert>;
   acknowledgeAlert(alertId: number, userId: number): Promise<void>;
   checkAlerts(): Promise<TriggeredAlert[]>;
+  getKpiGlossary(): Promise<any[]>;
 }
 
 class PostgreSQLStorage implements IStorage {
@@ -262,6 +263,21 @@ class PostgreSQLStorage implements IStorage {
   async createKpiData(insertKpi: InsertKpiData): Promise<KpiData> {
     const result = await db.insert(kpiData).values(insertKpi).returning();
     return result[0];
+  }
+
+  async getKpiGlossary(): Promise<any[]> {
+    const result = await sqlConnection(`
+      SELECT 
+        id, measure, description, volet, category,
+        cqte_surveiller, cqte_alarmant, cqte_critique,
+        leads_surveiller, leads_alarmant, leads_critique,
+        parc_surveiller, parc_alarmant, parc_critique,
+        unit, is_active
+      FROM kpi_glossary 
+      WHERE is_active = true
+      ORDER BY volet, measure
+    `);
+    return result;
   }
 
   async getKpiMetrics(siteId?: number, programId?: number): Promise<KpiMetrics> {

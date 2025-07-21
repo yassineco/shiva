@@ -3,7 +3,10 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Enum for KPI categories
-export const kpiCategoryEnum = pgEnum("kpi_category", ["Finance", "Production", "RH"]);
+export const kpiCategoryEnum = pgEnum("kpi_category", ["Finance", "Production", "RH", "Qualite", "Televente"]);
+
+// Enum for KPI alert levels
+export const alertLevelEnum = pgEnum("alert_level", ["A_Surveiller", "Alarmant", "Critique"]);
 
 // Users table for authentication
 export const users = pgTable("users", {
@@ -68,11 +71,39 @@ export const alertRules = pgTable("alert_rules", {
 });
 
 // Triggered alerts table
+// KPI Glossary table pour les définitions et seuils
+export const kpiGlossary = pgTable("kpi_glossary", {
+  id: serial("id").primaryKey(),
+  measure: text("measure").notNull(),
+  description: text("description").notNull(),
+  volet: text("volet").notNull(), // PRODUCTIVITE, FINANCIER, QUALITE DE PRESTATION, VALEUR DE PRESTATION
+  category: kpiCategoryEnum("category").notNull(),
+  
+  // Seuils pour CQTE
+  cqte_surveiller: decimal("cqte_surveiller", { precision: 10, scale: 2 }),
+  cqte_alarmant: decimal("cqte_alarmant", { precision: 10, scale: 2 }),
+  cqte_critique: decimal("cqte_critique", { precision: 10, scale: 2 }),
+  
+  // Seuils pour LEADS
+  leads_surveiller: decimal("leads_surveiller", { precision: 10, scale: 2 }),
+  leads_alarmant: decimal("leads_alarmant", { precision: 10, scale: 2 }),
+  leads_critique: decimal("leads_critique", { precision: 10, scale: 2 }),
+  
+  // Seuils pour PARC
+  parc_surveiller: decimal("parc_surveiller", { precision: 10, scale: 2 }),
+  parc_alarmant: decimal("parc_alarmant", { precision: 10, scale: 2 }),
+  parc_critique: decimal("parc_critique", { precision: 10, scale: 2 }),
+  
+  unit: text("unit"), // %, €, ratio, etc.
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const triggeredAlerts = pgTable("triggered_alerts", {
   id: serial("id").primaryKey(),
   alertRuleId: integer("alert_rule_id").references(() => alertRules.id),
   kpiDataId: integer("kpi_data_id").references(() => kpiData.id),
-  alertLevel: text("alert_level").notNull(), // error, warning, info
+  alertLevel: alertLevelEnum("alert_level").notNull(),
   message: text("message").notNull(),
   isAcknowledged: boolean("is_acknowledged").default(false),
   acknowledgedBy: integer("acknowledged_by").references(() => users.id),
@@ -87,6 +118,7 @@ export const insertProgramSchema = createInsertSchema(programs).omit({ id: true,
 export const insertKpiDataSchema = createInsertSchema(kpiData).omit({ id: true, createdAt: true });
 export const insertAlertRuleSchema = createInsertSchema(alertRules).omit({ id: true, createdAt: true });
 export const insertTriggeredAlertSchema = createInsertSchema(triggeredAlerts).omit({ id: true, createdAt: true, acknowledgedAt: true });
+export const insertKpiGlossarySchema = createInsertSchema(kpiGlossary).omit({ id: true, createdAt: true });
 
 // Types
 export type User = typeof users.$inferSelect;

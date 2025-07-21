@@ -178,6 +178,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // KPI Glossary endpoint
+  app.get("/api/kpi/glossary", async (req: Request, res: Response) => {
+    try {
+      const glossary = await storage.getKpiGlossary();
+      res.json(glossary);
+    } catch (error) {
+      console.error('Error fetching KPI glossary:', error);
+      res.status(500).json({ error: 'Failed to fetch KPI glossary' });
+    }
+  });
+
   // KPI timeseries endpoint
   app.get("/api/kpi/timeseries", authenticateToken, async (req, res) => {
     try {

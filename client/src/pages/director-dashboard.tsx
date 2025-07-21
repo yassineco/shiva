@@ -187,6 +187,7 @@ export default function DirectorDashboard() {
               <SelectItem value="palmier">Palmier</SelectItem>
               <SelectItem value="marina">Marina</SelectItem>
               <SelectItem value="maarif">Maarif</SelectItem>
+              <SelectItem value="atlas">Atlas</SelectItem>
             </SelectContent>
           </Select>
           
