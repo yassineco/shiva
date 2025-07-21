@@ -33,17 +33,70 @@ export default function CeoDashboard() {
     }
   };
 
-  // Données simulées pour le CEO
+  // Données simulées pour le CEO avec ratios d'encadrement
   const mockData = {
     globalRevenue: 45800000,
     consolidatedMargin: 28.5,
     topSites: [
-      { site: 'Palmier', performance: 95.2, revenue: 15200000 },
-      { site: 'Marina', performance: 92.8, revenue: 13800000 },
-      { site: 'Atlas', performance: 89.1, revenue: 12100000 },
-      { site: 'Maarif', performance: 87.3, revenue: 4700000 }
+      { 
+        site: 'Palmier', 
+        performance: 95.2, 
+        revenue: 15200000,
+        managementRatio: {
+          current: 12.5,
+          lastYear: 14.2,
+          change: -1.7,
+          trend: 'improving'
+        },
+        headcount: { managers: 28, agents: 196 }
+      },
+      { 
+        site: 'Marina', 
+        performance: 92.8, 
+        revenue: 13800000,
+        managementRatio: {
+          current: 11.8,
+          lastYear: 13.9,
+          change: -2.1,
+          trend: 'improving'
+        },
+        headcount: { managers: 22, agents: 164 }
+      },
+      { 
+        site: 'Atlas', 
+        performance: 89.1, 
+        revenue: 12100000,
+        managementRatio: {
+          current: 13.2,
+          lastYear: 12.8,
+          change: +0.4,
+          trend: 'stable'
+        },
+        headcount: { managers: 18, agents: 118 }
+      },
+      { 
+        site: 'Maarif', 
+        performance: 87.3, 
+        revenue: 4700000,
+        managementRatio: {
+          current: 15.1,
+          lastYear: 16.3,
+          change: -1.2,
+          trend: 'improving'
+        },
+        headcount: { managers: 12, agents: 67 }
+      }
     ],
     roi: 34.2,
+    globalManagementRatio: {
+      current: 12.9,
+      lastYear: 14.1,
+      change: -1.2,
+      trend: 'improving',
+      totalManagers: 80,
+      totalAgents: 545,
+      benchmark: 10.5
+    },
     copcRadar: {
       Leadership: 85,
       Planning: 92,
@@ -270,11 +323,85 @@ export default function CeoDashboard() {
                             <span>Budget: {((site.revenue / 1000000) / (site.performance / 100)).toFixed(1)}M€</span>
                             <span>{site.performance >= 100 ? 'Objectif atteint' : `${(100 - site.performance).toFixed(1)}% restant`}</span>
                           </div>
+                          <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+                            <div className="flex justify-between items-center">
+                              <span className="text-xs text-gray-600">Ratio Encadrement</span>
+                              <div className="flex items-center space-x-1">
+                                <span className="text-sm font-medium">{site.managementRatio.current}%</span>
+                                <span className={`text-xs px-1 py-0.5 rounded ${
+                                  site.managementRatio.change < 0 ? 'text-green-600 bg-green-100' : 
+                                  site.managementRatio.change > 0 ? 'text-orange-600 bg-orange-100' : 'text-gray-600 bg-gray-100'
+                                }`}>
+                                  {site.managementRatio.change > 0 ? '+' : ''}{site.managementRatio.change}%
+                                </span>
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              vs {site.managementRatio.lastYear}% (N-1) • {site.headcount.managers}M/{site.headcount.agents}A
+                            </div>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
                   </motion.div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Indicateur global du ratio d'encadrement */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
+        >
+          <Card className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border-purple-200 dark:border-purple-700">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2 text-purple-700 dark:text-purple-300">
+                <Users className="h-5 w-5" />
+                <span>Ratio d'Encadrement Global</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="col-span-1">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-purple-700 dark:text-purple-300">
+                      {mockData.globalManagementRatio.current}%
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Ratio Actuel</div>
+                    <div className={`text-sm mt-1 px-2 py-1 rounded-full inline-block ${
+                      mockData.globalManagementRatio.change < 0 ? 'text-green-700 bg-green-100' : 'text-orange-700 bg-orange-100'
+                    }`}>
+                      {mockData.globalManagementRatio.change > 0 ? '+' : ''}{mockData.globalManagementRatio.change}% vs N-1
+                    </div>
+                  </div>
+                </div>
+                <div className="col-span-1">
+                  <div className="text-center">
+                    <div className="text-2xl font-semibold text-gray-700 dark:text-gray-300">
+                      {mockData.globalManagementRatio.lastYear}%
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Année Dernière</div>
+                  </div>
+                </div>
+                <div className="col-span-1">
+                  <div className="text-center">
+                    <div className="text-2xl font-semibold text-blue-600 dark:text-blue-400">
+                      {mockData.globalManagementRatio.benchmark}%
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Benchmark</div>
+                  </div>
+                </div>
+                <div className="col-span-1">
+                  <div className="text-center">
+                    <div className="text-lg font-medium text-gray-700 dark:text-gray-300">
+                      {mockData.globalManagementRatio.totalManagers}M / {mockData.globalManagementRatio.totalAgents}A
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Effectifs Totaux</div>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -288,7 +415,7 @@ export default function CeoDashboard() {
         role="CEO"
         context={context}
         currentPageData={kpiData}
-        onFilterSuggested={(filter) => {
+        onFilterSuggested={(filter: any) => {
           console.log('Filter suggested:', filter);
           // Appliquer le filtre suggéré
         }}

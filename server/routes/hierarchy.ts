@@ -77,12 +77,65 @@ router.get('/api/kpis/ceo', authenticateToken, (req, res) => {
     globalRevenue: 45800000,
     consolidatedMargin: 28.5,
     topSites: [
-      { site: 'Palmier', performance: 95.2, revenue: 15200000 },
-      { site: 'Marina', performance: 92.8, revenue: 13800000 },
-      { site: 'Atlas', performance: 89.1, revenue: 12100000 },
-      { site: 'Maarif', performance: 87.3, revenue: 4700000 }
+      { 
+        site: 'Palmier', 
+        performance: 95.2, 
+        revenue: 15200000,
+        managementRatio: {
+          current: 12.5,  // % encadrement actuel
+          lastYear: 14.2,  // % encadrement année dernière
+          change: -1.7,    // évolution
+          trend: 'improving'
+        },
+        headcount: { managers: 28, agents: 196 }
+      },
+      { 
+        site: 'Marina', 
+        performance: 92.8, 
+        revenue: 13800000,
+        managementRatio: {
+          current: 11.8,
+          lastYear: 13.9,
+          change: -2.1,
+          trend: 'improving'
+        },
+        headcount: { managers: 22, agents: 164 }
+      },
+      { 
+        site: 'Atlas', 
+        performance: 89.1, 
+        revenue: 12100000,
+        managementRatio: {
+          current: 13.2,
+          lastYear: 12.8,
+          change: +0.4,
+          trend: 'stable'
+        },
+        headcount: { managers: 18, agents: 118 }
+      },
+      { 
+        site: 'Maarif', 
+        performance: 87.3, 
+        revenue: 4700000,
+        managementRatio: {
+          current: 15.1,
+          lastYear: 16.3,
+          change: -1.2,
+          trend: 'improving'
+        },
+        headcount: { managers: 12, agents: 67 }
+      }
     ],
     roi: 34.2,
+    globalManagementRatio: {
+      current: 12.9,     // Ratio global consolidé
+      lastYear: 14.1,    // Ratio global année dernière
+      change: -1.2,      // Amélioration
+      trend: 'improving',
+      totalManagers: 80,
+      totalAgents: 545,
+      benchmark: 10.5    // Benchmark industrie
+    },
     copcRadar: {
       Leadership: 85,
       Planning: 92,

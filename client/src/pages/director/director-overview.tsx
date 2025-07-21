@@ -42,11 +42,68 @@ export default function DirectorOverview() {
     occupancy: 87.3,
     absence: 4.2,
     marginByActivity: [
-      { activity: 'Service Support', margin: 32.1, volume: 1240, target: 30.0 },
-      { activity: 'Technical Support', margin: 28.7, volume: 856, target: 28.0 },
-      { activity: 'SFR Télévente', margin: 26.8, volume: 634, target: 25.0 },
-      { activity: 'Sales Support', margin: 35.2, volume: 423, target: 33.0 }
-    ]
+      { 
+        activity: 'Service Support', 
+        margin: 32.1, 
+        volume: 1240, 
+        target: 30.0,
+        managementRatio: {
+          current: 8.5,
+          lastYear: 9.2,
+          change: -0.7,
+          trend: 'improving'
+        },
+        headcount: { managers: 12, agents: 129 }
+      },
+      { 
+        activity: 'Technical Support', 
+        margin: 28.7, 
+        volume: 856, 
+        target: 28.0,
+        managementRatio: {
+          current: 12.1,
+          lastYear: 11.8,
+          change: +0.3,
+          trend: 'stable'
+        },
+        headcount: { managers: 9, agents: 65 }
+      },
+      { 
+        activity: 'SFR Télévente', 
+        margin: 26.8, 
+        volume: 634, 
+        target: 25.0,
+        managementRatio: {
+          current: 14.2,
+          lastYear: 15.8,
+          change: -1.6,
+          trend: 'improving'
+        },
+        headcount: { managers: 28, agents: 169 }
+      },
+      { 
+        activity: 'Sales Support', 
+        margin: 35.2, 
+        volume: 423, 
+        target: 33.0,
+        managementRatio: {
+          current: 10.7,
+          lastYear: 12.3,
+          change: -1.6,
+          trend: 'improving'
+        },
+        headcount: { managers: 6, agents: 50 }
+      }
+    ],
+    globalManagementRatio: {
+      current: 11.4,
+      lastYear: 12.3,
+      change: -0.9,
+      trend: 'improving',
+      totalManagers: 55,
+      totalAgents: 413,
+      benchmark: 10.5
+    }
   };
 
   const occupancyData = [
@@ -268,14 +325,68 @@ export default function DirectorOverview() {
                               style={{ width: `${Math.min(100, (activity.margin / activity.target) * 100)}%` }}
                             />
                           </div>
-                          <div className="text-xs text-center mt-1 text-gray-500">
-                            Complétude: {Math.round((activity.margin / activity.target) * 100)}%
+                          <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+                            <div className="flex justify-between items-center">
+                              <span className="text-xs text-gray-600">Ratio Encadrement</span>
+                              <div className="flex items-center space-x-1">
+                                <span className="text-sm font-medium">{activity.managementRatio.current}%</span>
+                                <span className={`text-xs px-1 py-0.5 rounded ${
+                                  activity.managementRatio.change < 0 ? 'text-green-600 bg-green-100' : 
+                                  activity.managementRatio.change > 0 ? 'text-orange-600 bg-orange-100' : 'text-gray-600 bg-gray-100'
+                                }`}>
+                                  {activity.managementRatio.change > 0 ? '+' : ''}{activity.managementRatio.change}%
+                                </span>
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              vs {activity.managementRatio.lastYear}% (N-1) • {activity.headcount.managers}M/{activity.headcount.agents}A
+                            </div>
                           </div>
                         </div>
                       </CardContent>
                     </Card>
                   </motion.div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Indicateur ratio d'encadrement consolidé */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Users className="h-5 w-5" />
+                <span>Performance Encadrement</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-indigo-600">{mockData.globalManagementRatio.current}%</div>
+                  <div className="text-sm text-gray-600">Ratio Encadrement</div>
+                  <div className={`text-sm mt-1 px-2 py-1 rounded ${
+                    mockData.globalManagementRatio.change < 0 ? 'text-green-600 bg-green-100' : 'text-orange-600 bg-orange-100'
+                  }`}>
+                    {mockData.globalManagementRatio.change > 0 ? '+' : ''}{mockData.globalManagementRatio.change}% vs N-1
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-semibold text-gray-700 dark:text-gray-300">{mockData.globalManagementRatio.lastYear}%</div>
+                  <div className="text-sm text-gray-600">Année Dernière</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-semibold text-blue-600">{mockData.globalManagementRatio.benchmark}%</div>
+                  <div className="text-sm text-gray-600">Benchmark Industrie</div>
+                </div>
+              </div>
+              <div className="mt-4 text-center text-sm text-gray-600">
+                Effectifs: {mockData.globalManagementRatio.totalManagers} Managers • {mockData.globalManagementRatio.totalAgents} Agents
               </div>
             </CardContent>
           </Card>

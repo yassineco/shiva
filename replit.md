@@ -126,6 +126,13 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Suggestions intelligentes** : Questions prédéfinies selon le niveau hiérarchique
 - **API OpenAI intégrée** : Analyses contextuelles avec historique conversationnel
 
+✓ **Intégration Ratio d'Encadrement vs Année Dernière**
+- **Vue CEO** : Indicateur global consolidé avec évolution vs N-1 et benchmark industrie
+- **Vue Directeur** : Ratios par activité avec comparaison historique et effectifs détaillés
+- **Métriques par site/activité** : Affichage managers/agents avec tendances d'amélioration
+- **Visualisation intégrée** : Badges colorés selon évolution (vert=amélioration, orange=dégradation)
+- **API enrichie** : Structure complète avec current/lastYear/change/trend/headcount
+
 ✓ **Amélioration Interface KPI**
 - **Libellés clarifiés** : "Complétude Budget" au lieu de "Performance" pour CEO
 - **Indicateurs visuels** : Couleurs progressives (vert/bleu/orange) selon atteinte objectifs
