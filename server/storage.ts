@@ -292,9 +292,17 @@ class PostgreSQLStorage implements IStorage {
       if (data.length === 0) return 0;
       const sum = data.reduce((acc, item) => {
         const value = item[field];
-        return acc + (typeof value === 'string' ? parseFloat(value) : 0);
+        return acc + (typeof value === 'string' ? parseFloat(value) : (value as number) || 0);
       }, 0);
       return sum / data.length;
+    };
+
+    // Fonction pour calculer les métriques SFR via kpi_name/value
+    const calculateSfrAverage = (data: KpiData[], kpiName: string) => {
+      const filteredData = data.filter(item => item.kpiName === kpiName);
+      if (filteredData.length === 0) return 0;
+      const sum = filteredData.reduce((acc, item) => acc + (item.value || 0), 0);
+      return sum / filteredData.length;
     };
 
     const formatChange = (current: number, previous: number) => {
@@ -303,22 +311,33 @@ class PostgreSQLStorage implements IStorage {
       return `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`;
     };
 
-    const todayAht = calculateAverage(todayData, 'aht');
-    const weekAgoAht = calculateAverage(weekAgoData, 'aht');
-    const todayOccupancy = calculateAverage(todayData, 'occupancy');
-    const weekAgoOccupancy = calculateAverage(weekAgoData, 'occupancy');
-    const todayQaScore = calculateAverage(todayData, 'qaScore');
-    const weekAgoQaScore = calculateAverage(weekAgoData, 'qaScore');
-    const todayCostPerContact = calculateAverage(todayData, 'costPerContact');
-    const weekAgoCostPerContact = calculateAverage(weekAgoData, 'costPerContact');
-    const todayMargin = calculateAverage(todayData, 'margin');
-    const weekAgoMargin = calculateAverage(weekAgoData, 'margin');
-    const todayCsat = calculateAverage(todayData, 'csat');
-    const weekAgoCsat = calculateAverage(weekAgoData, 'csat');
+    // Calculer les métriques legacy + SFR
+    const todayAht = calculateAverage(todayData, 'aht') || calculateSfrAverage(todayData, 'SPH_VV_HL');
+    const weekAgoAht = calculateAverage(weekAgoData, 'aht') || calculateSfrAverage(weekAgoData, 'SPH_VV_HL');
+    
+    const todayOccupancy = calculateAverage(todayData, 'occupancy') || calculateSfrAverage(todayData, 'OCCUPATION');
+    const weekAgoOccupancy = calculateAverage(weekAgoData, 'occupancy') || calculateSfrAverage(weekAgoData, 'OCCUPATION');
+    
+    const todayQaScore = calculateAverage(todayData, 'qaScore') || calculateSfrAverage(todayData, 'IS_REFUS');
+    const weekAgoQaScore = calculateAverage(weekAgoData, 'qaScore') || calculateSfrAverage(weekAgoData, 'IS_REFUS');
+    
+    const todayCostPerContact = calculateAverage(todayData, 'costPerContact') || calculateSfrAverage(todayData, 'CAH_VV_HL');
+    const weekAgoCostPerContact = calculateAverage(weekAgoData, 'costPerContact') || calculateSfrAverage(weekAgoData, 'CAH_VV_HL');
+    
+    const todayMargin = calculateAverage(todayData, 'margin') || calculateSfrAverage(todayData, 'PLM');
+    const weekAgoMargin = calculateAverage(weekAgoData, 'margin') || calculateSfrAverage(weekAgoData, 'PLM');
+    
+    const todayCsat = calculateAverage(todayData, 'csat') || calculateSfrAverage(todayData, 'ACTIVATION');
+    const weekAgoCsat = calculateAverage(weekAgoData, 'csat') || calculateSfrAverage(weekAgoData, 'ACTIVATION');
 
+    // Formatage adaptatif selon le type de données (legacy vs SFR)
+    const isSfrData = todayData.some(item => item.kpiName && item.kpiName.includes('_'));
+    
     return {
       aht: {
-        value: `${Math.floor(todayAht / 60)}:${String(Math.floor(todayAht % 60)).padStart(2, '0')}`,
+        value: isSfrData && todayAht < 1 
+          ? `${(todayAht * 100).toFixed(1)} SPH` 
+          : `${Math.floor(todayAht / 60)}:${String(Math.floor(todayAht % 60)).padStart(2, '0')}`,
         change: formatChange(todayAht, weekAgoAht),
       },
       occupancy: {
@@ -326,11 +345,13 @@ class PostgreSQLStorage implements IStorage {
         change: formatChange(todayOccupancy, weekAgoOccupancy),
       },
       qaScore: {
-        value: `${todayQaScore.toFixed(1)}%`,
+        value: isSfrData 
+          ? `${todayQaScore.toFixed(1)}/10` 
+          : `${todayQaScore.toFixed(1)}%`,
         change: formatChange(todayQaScore, weekAgoQaScore),
       },
       costPerContact: {
-        value: `$${todayCostPerContact.toFixed(2)}`,
+        value: `${isSfrData ? '€' : '$'}${todayCostPerContact.toFixed(2)}`,
         change: formatChange(todayCostPerContact, weekAgoCostPerContact),
       },
       margin: {
@@ -338,7 +359,9 @@ class PostgreSQLStorage implements IStorage {
         change: formatChange(todayMargin, weekAgoMargin),
       },
       csat: {
-        value: `${todayCsat.toFixed(1)}`,
+        value: isSfrData 
+          ? `${todayCsat.toFixed(1)}%` 
+          : `${todayCsat.toFixed(1)}`,
         change: formatChange(todayCsat, weekAgoCsat),
       },
     };
