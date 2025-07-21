@@ -56,54 +56,65 @@ export function ContextZoomBar({ context, onNavigate }: ContextZoomBarProps) {
   const handleNavigate = (level: keyof HierarchyPath) => {
     switch (level) {
       case 'ceo':
-        onNavigate('ceo', { 
-          role: 'CEO', 
-          period: context.period,
-          siteId: undefined,
-          activityId: undefined,
-          teamId: undefined,
-          supervisorId: undefined
-        });
+        if (typeof onNavigate === 'function') {
+          onNavigate('ceo', { 
+            role: 'CEO', 
+            period: context.period,
+            siteId: undefined,
+            activityId: undefined,
+            teamId: undefined,
+            supervisorId: undefined
+          });
+        }
         break;
       case 'site':
-        onNavigate('site', {
-          role: 'Director',
-          period: context.period,
-          siteId: context.siteId,
-          activityId: undefined,
-          teamId: undefined,
-          supervisorId: undefined
-        });
+        if (typeof onNavigate === 'function') {
+          onNavigate('site', {
+            role: 'Director',
+            period: context.period,
+            siteId: context.siteId,
+            activityId: undefined,
+            teamId: undefined,
+            supervisorId: undefined
+          });
+        }
         break;
       case 'activity':
-        onNavigate('activity', {
-          role: 'Activity',
-          period: context.period,
-          siteId: context.siteId,
-          activityId: context.activityId,
-          teamId: undefined,
-          supervisorId: undefined
-        });
+        // Navigation vers la page activité avec les paramètres corrects
+        if (typeof onNavigate === 'function') {
+          onNavigate('activity', {
+            role: 'Activity',
+            period: context.period,
+            siteId: context.siteId,
+            activityId: context.activityId,
+            teamId: undefined,
+            supervisorId: undefined
+          });
+        }
         break;
       case 'team':
-        onNavigate('team', {
-          role: 'ROP',
-          period: context.period,
-          siteId: context.siteId,
-          activityId: context.activityId,
-          teamId: context.teamId,
-          supervisorId: undefined
-        });
+        if (typeof onNavigate === 'function') {
+          onNavigate('team', {
+            role: 'ROP',
+            period: context.period,
+            siteId: context.siteId,
+            activityId: context.activityId,
+            teamId: context.teamId,
+            supervisorId: undefined
+          });
+        }
         break;
       case 'supervisor':
-        onNavigate('supervisor', {
-          role: 'Supervisor',
-          period: context.period,
-          siteId: context.siteId,
-          activityId: context.activityId,
-          teamId: context.teamId,
-          supervisorId: context.supervisorId
-        });
+        if (typeof onNavigate === 'function') {
+          onNavigate('supervisor', {
+            role: 'Supervisor',
+            period: context.period,
+            siteId: context.siteId,
+            activityId: context.activityId,
+            teamId: context.teamId,
+            supervisorId: context.supervisorId
+          });
+        }
         break;
     }
   };
