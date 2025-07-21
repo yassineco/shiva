@@ -1,0 +1,105 @@
+SYSTEM
+Tu travailles dans un environnement Replit, sans Docker natif.  
+Le projet est un monorepo TurboRepo structuré ainsi :
+- apps/web → Frontend Next.js 14 (React 18, TypeScript, Tailwind, shadcn/ui, Framer Motion)
+- apps/api → Backend NestJS (REST, Prisma)
+- packages/types → Interfaces partagées
+- packages/ui → Composants design system
+
+USER
+Génère tout le code nécessaire pour créer une application cockpit nommée SHIVA, pour centres de contacts BPO.
+
+💡 Objectif :
+Créer un dashboard réactif pour les directeurs de site.  
+Il consolide des KPIs métiers en 5 domaines : Finance, RH, Qualité, Télévente, COPC.  
+Le projet tourne 100% sur Replit, avec base PostgreSQL distante ou simulée, sans WebSocket, ni export PDF.
+
+---
+
+📦 Partie 1 : Backend – NestJS API & Types
+
+1. Crée les modèles Prisma suivants dans `apps/api/prisma/schema.prisma` :
+- `KpiFinance`, `KpiRh`, `KpiQualite`, `KpiTelevente`, `KpiCopc`  
+Chacun contient : id, site, activité, période, métriques spécifiques + createdAt
+
+2. Crée les DTO, Services, Controllers REST :
+- `/api/kpis/finance`  
+- `/api/kpis/rh`  
+- `/api/kpis/qualite`  
+- `/api/kpis/televente`  
+- `/api/kpis/copc`
+
+Chaque endpoint REST supporte :
+- `GET` avec filtres `site`, `activity`, `period`
+- Swagger description
+- Seed simulé en `.ts` (pas Docker)
+
+3. Crée les interfaces `DirectorKpiDto` et dérivées dans `packages/types/kpi.ts`
+
+---
+
+🎨 Partie 2 : Frontend – Dashboards & UI
+
+Crée le composant principal :  
+`apps/web/components/director/DirectorOverviewBoard.tsx`
+
+🎯 Ce composant regroupe :
+
+🟢 **Bloc Finance**
+- `Chiffre d’affaires vs Forecast` (AreaChart)
+- `Taux de complétude annuel` (Gauge radial)
+- `Contribution Margin` (Stacked Bar par site)
+- `Ratio encadrement vs N-1` (Line multi-série)
+- `Qualité prévision des appels vs Staff réel` (Scatter chart, surstaff rouge)
+- `Taux de disponibilité agents prêts mais pas appelés` (Funnel chart Ready ➜ Idle ➜ In-call)
+- `Production perdue` (Bar horizontal – agents payés mais non connectés pour raisons techniques)
+
+🟡 **Bloc Ressources Humaines**
+- `Turnover` 12 mois (Bar chart empilé)
+- `Taux d'absentéisme` glissant (Line chart)
+
+🔵 **Bloc Qualité**
+- `CSAT & REIT` (Double Gauge colorée)
+- `Benchmark 3 derniers mois` (Sparkline)
+- `Bonus / Malus` (Heatmap score par activité)
+
+🟠 **Bloc Télévente**
+- `CA / activité` (Bar chart)
+- `Dépense lead vs CA` (Combo Bar + Line)
+- `Taux de transformation prospection` (Bullet chart + KPI number)
+
+🟣 **Bloc COPC**
+- `Radar COPC CX V7` (8 dimensions : Leadership, Planning, etc.)
+- Badge de conformité (vert / orange / rouge)
+
+💬 **Chatbot IA**
+- Ajoute un composant `AiAssistant.tsx` (déjà présent dans le projet)
+- Intègre-le dans `DirectorOverviewBoard.tsx` comme drawer latéral
+- Le chatbot a accès aux données via `DirectorKpiDto`, capable de répondre à :
+  - “Quels sites ont une marge < 25% ?”
+  - “Montre la tendance du shrinkage”
+  - “Écart SLA par activité”
+
+---
+
+⚙️ Partie 3 : Techniques et outils
+
+- Ajoute un hook `useGetKpiDirector(period, filters)` dans `apps/web/hooks/kpi/useGetKpiDirector.ts`
+- Utilise `HierarchyFilter.tsx` (Select Site ➜ Activity)
+- Intègre Framer Motion : animations fadeIn section, hover cards
+- Utilise `shadcn/ui`, `lucide-react`, `tailwind`, `recharts`
+- Ajoute tests React Testing Library :
+  - Dashboard affiche data simulée
+  - Comportement loading / erreur
+  - Ouverture / fermeture du chatbot
+- Crée stories Storybook :
+  - Vue normale
+  - Vue avec données critiques
+  - Mode dark
+  - Chatbot activé
+
+---
+
+🔧 Partie 4 : Replit-specific
+
+1. Crée un fichier `.replit` :

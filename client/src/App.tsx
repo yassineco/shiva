@@ -12,6 +12,7 @@ import Analytics from "@/pages/analytics";
 import DashboardFinance from "@/pages/dashboard-finance";
 import DashboardProduction from "@/pages/dashboard-production";
 import DashboardHR from "@/pages/dashboard-hr";
+import DirectorDashboard from "@/pages/director-dashboard";
 import { Sidebar } from "@/components/layout/sidebar";
 import { AuthUser } from "./types";
 
@@ -104,6 +105,7 @@ function Router() {
           <Route path="/dashboard/finance" component={DashboardFinance} />
           <Route path="/dashboard/production" component={DashboardProduction} />
           <Route path="/dashboard/hr" component={DashboardHR} />
+          <Route path="/director" component={DirectorDashboard} />
           <Route component={NotFound} />
         </Switch>
       </main>
