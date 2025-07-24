@@ -204,7 +204,7 @@ export default function CeoDashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="p-6 space-y-6">
+      <div className="p-4 sm:p-6 pt-16 lg:pt-6 space-y-4 sm:space-y-6">
         {/* Header */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}

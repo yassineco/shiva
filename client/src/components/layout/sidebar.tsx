@@ -1,5 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { AuthUser } from "../../types";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
 
 interface SidebarProps {
   user: AuthUser;
@@ -8,6 +10,7 @@ interface SidebarProps {
 
 export function Sidebar({ user, onLogout }: SidebarProps) {
   const [location] = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
     {
@@ -69,8 +72,42 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
     return location.startsWith(path);
   };
 
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
   return (
-    <aside className="w-64 bg-white shadow-lg border-r border-gray-200 fixed h-full z-10">
+    <>
+      {/* Mobile Menu Button */}
+      <button
+        onClick={toggleMobileMenu}
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white rounded-lg shadow-lg border border-gray-200"
+      >
+        {isMobileMenuOpen ? (
+          <X className="h-6 w-6 text-gray-600" />
+        ) : (
+          <Menu className="h-6 w-6 text-gray-600" />
+        )}
+      </button>
+
+      {/* Mobile Overlay */}
+      {isMobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-30"
+          onClick={closeMobileMenu}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`
+        w-64 bg-white shadow-lg border-r border-gray-200 fixed h-full z-40 transform transition-transform duration-300 ease-in-out
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+        lg:translate-x-0 lg:static lg:z-10
+      `}>
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
@@ -95,6 +132,7 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
             <li key={item.path}>
               <Link href={item.path}>
                 <a
+                  onClick={closeMobileMenu}
                   className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                     isActive(item.path, item.exact)
                       ? "bg-primary text-white"
@@ -120,6 +158,7 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
             <li key={item.path}>
               <Link href={item.path}>
                 <a
+                  onClick={closeMobileMenu}
                   className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                     isActive(item.path)
                       ? "bg-primary text-white"
@@ -178,5 +217,6 @@ export function Sidebar({ user, onLogout }: SidebarProps) {
         </div>
       </div>
     </aside>
+    </>
   );
 }
