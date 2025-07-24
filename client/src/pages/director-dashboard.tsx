@@ -577,32 +577,35 @@ export default function DirectorDashboard() {
       </motion.section>
 
       {/* 🆕 Section KPIs Finance & RH Étendus pour Directeur */}
-      <motion.section {...fadeInUp} className="space-y-4 mt-8">
-        <div className="flex items-center gap-2 mb-4">
+      <motion.section {...fadeInUp} className="space-y-6 mt-8">
+        <div className="flex items-center gap-2 mb-6">
           <DollarSign className="h-6 w-6 text-indigo-600" />
           <h2 className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">KPIs Finance & RH Détaillés</h2>
         </div>
         
-        <ExtendedKpiSection 
-          kpiData={[
-            // Finance KPIs pour Directeur (en Euros)
-            { name: 'budget_total', label: 'Budget Total Sites', value: 4325000, unit: 'EUR', domain: 'Finance', status: 'good' },
-            { name: 'ca_realise', label: 'CA Réalisé', value: 4182000, unit: 'EUR', domain: 'Finance', status: 'good' },
-            { name: 'ca_vs_budget', label: 'CA vs Budget', value: 96.7, unit: '%', domain: 'Finance', status: 'good' },
-            { name: 'cm_moyen', label: 'CM Moyen', value: 29.8, unit: '%', domain: 'Finance', status: 'good' },
-            { name: 'ecart_cm', label: 'Écart CM Budget', value: 1.2, unit: '%', domain: 'Finance', status: 'good' },
-            { name: 'ca_par_heure', label: 'CA par Heure', value: 25.3, unit: 'EUR', domain: 'Finance', status: 'warning' },
-            
-            // RH KPIs pour Directeur
-            { name: 'heures_travaillees', label: 'Heures Travaillées', value: 16153, unit: 'hours', domain: 'RH', status: 'good' },
-            { name: 'heures_credit', label: 'Heures Crédit', value: 685, unit: 'hours', domain: 'RH', status: 'warning' },
-            { name: 'taux_absence', label: 'Taux Absence Global', value: 6.5, unit: '%', domain: 'RH', status: 'warning' },
-            { name: 'productivite', label: 'Productivité Moyenne', value: 84.9, unit: '%', domain: 'RH', status: 'good' },
-            { name: 'disponibilite', label: 'Disponibilité Moyenne', value: 93.5, unit: '%', domain: 'RH', status: 'good' },
-            { name: 'effectif_total', label: 'Effectif Total', value: 545, unit: 'agents', domain: 'RH', status: 'good' }
-          ]}
-          isLoading={isLoading}
-        />
+        <div className="bg-gray-50 p-6 rounded-lg border-2 border-indigo-200">
+          <div className="text-sm text-indigo-600 mb-4">🔍 DEBUG: Section KPIs Étendus - Directeur</div>
+          <ExtendedKpiSection 
+            kpiData={[
+              // Finance KPIs pour Directeur (en Euros)
+              { name: 'budget_total', label: 'Budget Total Sites', value: 4325000, unit: 'EUR', domain: 'Finance', status: 'good' },
+              { name: 'ca_realise', label: 'CA Réalisé', value: 4182000, unit: 'EUR', domain: 'Finance', status: 'good' },
+              { name: 'ca_vs_budget', label: 'CA vs Budget', value: 96.7, unit: '%', domain: 'Finance', status: 'good' },
+              { name: 'cm_moyen', label: 'CM Moyen', value: 29.8, unit: '%', domain: 'Finance', status: 'good' },
+              { name: 'ecart_cm', label: 'Écart CM Budget', value: 1.2, unit: '%', domain: 'Finance', status: 'good' },
+              { name: 'ca_par_heure', label: 'CA par Heure', value: 25.3, unit: 'EUR', domain: 'Finance', status: 'warning' },
+              
+              // RH KPIs pour Directeur
+              { name: 'heures_travaillees', label: 'Heures Travaillées', value: 16153, unit: 'hours', domain: 'RH', status: 'good' },
+              { name: 'heures_credit', label: 'Heures Crédit', value: 685, unit: 'hours', domain: 'RH', status: 'warning' },
+              { name: 'taux_absence', label: 'Taux Absence Global', value: 6.5, unit: '%', domain: 'RH', status: 'warning' },
+              { name: 'productivite', label: 'Productivité Moyenne', value: 84.9, unit: '%', domain: 'RH', status: 'good' },
+              { name: 'disponibilite', label: 'Disponibilité Moyenne', value: 93.5, unit: '%', domain: 'RH', status: 'good' },
+              { name: 'effectif_total', label: 'Effectif Total', value: 545, unit: 'agents', domain: 'RH', status: 'good' }
+            ]}
+            isLoading={isLoading}
+          />
+        </div>
       </motion.section>
 
       {/* AI Assistant Drawer */}
