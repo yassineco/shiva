@@ -101,6 +101,7 @@ function KpiCard({ kpi }: { kpi: ExtendedKpi }) {
 
 // Composant principal pour la section KPIs étendus
 export default function ExtendedKpiSection({ kpiData, timeSeriesData, isLoading }: ExtendedKpiSectionProps) {
+  console.log('🔍 ExtendedKpiSection rendering with', kpiData?.length, 'KPIs');
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -115,6 +116,16 @@ export default function ExtendedKpiSection({ kpiData, timeSeriesData, isLoading 
           ))}
         </div>
       </div>
+    );
+  }
+
+  if (!kpiData || kpiData.length === 0) {
+    return (
+      <Card className="p-8 text-center">
+        <CardContent>
+          <p className="text-gray-500">Aucune donnée KPI étendue disponible</p>
+        </CardContent>
+      </Card>
     );
   }
 
