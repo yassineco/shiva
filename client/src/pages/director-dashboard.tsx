@@ -41,6 +41,7 @@ import {
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import AiAssistant from '../components/AiAssistant';
+import ExtendedKpiSection from '../components/kpi/ExtendedKpiSection';
 
 const COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6'];
 
@@ -573,6 +574,35 @@ export default function DirectorDashboard() {
             </CardContent>
           </Card>
         </div>
+      </motion.section>
+
+      {/* 🆕 Section KPIs Finance & RH Étendus pour Directeur */}
+      <motion.section {...fadeInUp} className="space-y-4 mt-8">
+        <div className="flex items-center gap-2 mb-4">
+          <DollarSign className="h-6 w-6 text-indigo-600" />
+          <h2 className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">KPIs Finance & RH Détaillés</h2>
+        </div>
+        
+        <ExtendedKpiSection 
+          kpiData={[
+            // Finance KPIs pour Directeur
+            { name: 'budget_total', label: 'Budget Total Sites', value: 47465000, unit: 'MAD', domain: 'Finance', status: 'good' },
+            { name: 'ca_realise', label: 'CA Réalisé', value: 45900000, unit: 'MAD', domain: 'Finance', status: 'good' },
+            { name: 'ca_vs_budget', label: 'CA vs Budget', value: 96.7, unit: '%', domain: 'Finance', status: 'good' },
+            { name: 'cm_moyen', label: 'CM Moyen', value: 29.8, unit: '%', domain: 'Finance', status: 'good' },
+            { name: 'ecart_cm', label: 'Écart CM Budget', value: 1.2, unit: '%', domain: 'Finance', status: 'good' },
+            { name: 'ca_par_heure', label: 'CA par Heure', value: 278, unit: 'MAD', domain: 'Finance', status: 'warning' },
+            
+            // RH KPIs pour Directeur
+            { name: 'heures_travaillees', label: 'Heures Travaillées', value: 16153, unit: 'hours', domain: 'RH', status: 'good' },
+            { name: 'heures_credit', label: 'Heures Crédit', value: 685, unit: 'hours', domain: 'RH', status: 'warning' },
+            { name: 'taux_absence', label: 'Taux Absence Global', value: 6.5, unit: '%', domain: 'RH', status: 'warning' },
+            { name: 'productivite', label: 'Productivité Moyenne', value: 84.9, unit: '%', domain: 'RH', status: 'good' },
+            { name: 'disponibilite', label: 'Disponibilité Moyenne', value: 93.5, unit: '%', domain: 'RH', status: 'good' },
+            { name: 'effectif_total', label: 'Effectif Total', value: 545, unit: 'agents', domain: 'RH', status: 'good' }
+          ]}
+          isLoading={isLoading}
+        />
       </motion.section>
 
       {/* AI Assistant Drawer */}
