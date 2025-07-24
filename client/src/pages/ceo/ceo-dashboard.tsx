@@ -14,6 +14,7 @@ import { useLocation } from 'wouter';
 import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
 import { SitePerformanceCard } from '../../components/ceo/SitePerformanceCard';
+import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
@@ -89,6 +90,18 @@ export default function CeoDashboard() {
       trend: 'stable' as const
     }
   ];
+
+  // Données consolidées Maroc (somme de tous les sites)
+  const marocData = {
+    completudeBudget: 93.8, // Moyenne pondérée
+    caRealise: sitePerformanceData.reduce((sum, site) => sum + site.caRealise, 0), // 45.8M€
+    budget: sitePerformanceData.reduce((sum, site) => sum + site.budget, 0), // 48.325M€
+    ratioEncadrement: 12.8, // Moyenne pondérée des 4 sites
+    ratioEncadrementN1: 12.9, // Moyenne N-1
+    effectifManagers: sitePerformanceData.reduce((sum, site) => sum + site.effectifManagers, 0), // 80
+    effectifAgents: sitePerformanceData.reduce((sum, site) => sum + site.effectifAgents, 0), // 566
+    trend: 'up' as const
+  };
 
   // Données simulées pour le CEO avec ratios d'encadrement
   const mockData = {
@@ -334,11 +347,20 @@ export default function CeoDashboard() {
           </motion.div>
         </div>
 
-        {/* Performance par Site - Style image fournie */}
+        {/* Performance Maroc Consolidée */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
+        >
+          <MarocPerformanceCard data={marocData} />
+        </motion.div>
+
+        {/* Performance par Site - Style image fournie */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
         >
           <SitePerformanceCard sites={sitePerformanceData} />
         </motion.div>
