@@ -2,6 +2,8 @@ import { Link, useLocation } from "wouter";
 import { AuthUser } from "../../types";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { useUserRole } from "../../hooks/useGetKpiByRole";
+import { KpiContext } from "../../types/hierarchy";
 
 interface MobileSidebarProps {
   user: AuthUser;
@@ -11,58 +13,66 @@ interface MobileSidebarProps {
 export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const currentRole = useUserRole();
 
-  const navItems = [
-    {
-      path: "/",
-      label: "Global Overview",
-      icon: "fas fa-tachometer-alt",
-      exact: true,
-    },
-    {
-      path: "/sites",
-      label: "Site Details", 
-      icon: "fas fa-building",
-    },
-    {
-      path: "/alerts",
-      label: "Alerts",
-      icon: "fas fa-bell",
-    },
-    {
-      path: "/analytics",
-      label: "Analytics",
-      icon: "fas fa-chart-bar",
-    },
-  ];
+  // Navigation items adaptés au rôle
+  const getRoleSpecificNavItems = (role: KpiContext['role']) => {
+    const baseItems = [
+      {
+        path: "/sites",
+        label: "Site Details", 
+        icon: "fas fa-building",
+        roles: ['CEO', 'Director'] as KpiContext['role'][],
+      },
+      {
+        path: "/alerts",
+        label: "Alerts",
+        icon: "fas fa-bell",
+        roles: ['CEO', 'Director', 'Activity', 'ROP', 'Supervisor'] as KpiContext['role'][],
+      },
+      {
+        path: "/analytics",
+        label: "Analytics",
+        icon: "fas fa-chart-bar",
+        roles: ['CEO', 'Director'] as KpiContext['role'][],
+      },
+    ];
 
-  const dashboardItems = [
-    {
-      path: "/ceo/graphs",
-      label: "CEO",
-      icon: "fas fa-crown",
-    },
-    {
-      path: "/director/overview",
-      label: "Directeur",
-      icon: "fas fa-building",
-    },
-    {
-      path: "/dashboard/finance",
-      label: "Finance",
-      icon: "fas fa-dollar-sign",
-    },
-    {
-      path: "/dashboard/production",
-      label: "Production", 
-      icon: "fas fa-users",
-    },
-    {
-      path: "/dashboard/hr",
-      label: "Ressources Humaines",
-      icon: "fas fa-user-friends",
-    },
-  ];
+    return baseItems.filter(item => item.roles.includes(role));
+  };
+
+  // Dashboards spécialisés selon le rôle
+  const getRoleSpecificDashboards = (role: KpiContext['role']) => {
+    const roleRoutes = {
+      CEO: { path: "/ceo/graphs", label: "Vue Exécutive", icon: "fas fa-crown" },
+      Director: { path: "/director/overview", label: "Vue Directeur", icon: "fas fa-building" },  
+      Activity: { path: "/activity/dashboard", label: "Vue Activité", icon: "fas fa-tasks" },
+      ROP: { path: "/rop/control", label: "Vue ROP", icon: "fas fa-headset" },
+      Supervisor: { path: "/supervisor/pilotage", label: "Vue Superviseur", icon: "fas fa-user-tie" }
+    };
+
+    const mainDashboard = roleRoutes[role];
+    const otherDashboards = [];
+
+    // Ajouter des dashboards secondaires selon le rôle
+    if (role === 'CEO') {
+      otherDashboards.push(
+        { path: "/dashboard/finance", label: "Finance", icon: "fas fa-dollar-sign" },
+        { path: "/dashboard/production", label: "Production", icon: "fas fa-users" },
+        { path: "/dashboard/hr", label: "Ressources Humaines", icon: "fas fa-user-friends" }
+      );
+    } else if (role === 'Director') {
+      otherDashboards.push(
+        { path: "/dashboard/finance", label: "Finance", icon: "fas fa-dollar-sign" },
+        { path: "/dashboard/production", label: "Production", icon: "fas fa-users" }
+      );
+    }
+
+    return [mainDashboard, ...otherDashboards];
+  };
+
+  const navItems = getRoleSpecificNavItems(currentRole);
+  const dashboardItems = getRoleSpecificDashboards(currentRole);
 
   const isActive = (path: string, exact = false) => {
     if (exact) {
@@ -122,7 +132,7 @@ export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
         <nav className="mt-6">
           <div className="px-6 mb-4">
             <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              DASHBOARDS
+              NAVIGATION ({currentRole})
             </h3>
           </div>
           
@@ -133,7 +143,7 @@ export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
                   <a
                     onClick={closeMobileMenu}
                     className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                      isActive(item.path, item.exact)
+                      isActive(item.path)
                         ? "bg-primary text-white"
                         : "text-gray-600 hover:bg-gray-100"
                     }`}
