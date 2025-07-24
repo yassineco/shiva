@@ -19,6 +19,7 @@ import DirectorOverviewFixed from "@/pages/director/director-overview-fixed";
 import ActivityDashboard from "@/pages/activity/activity-dashboard";
 import RopDashboard from "@/pages/rop/rop-dashboard";
 import SupervisorDashboard from "@/pages/supervisor/supervisor-dashboard";
+import { AutoRouter } from "@/components/hierarchy/AutoRouter";
 
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
 import { MobileAlertButton } from "@/components/layout/mobile-alert-button";
@@ -103,6 +104,7 @@ function Router() {
 
   return (
     <div className="min-h-screen flex bg-gray-50">
+      <AutoRouter />
       <MobileSidebar user={user} onLogout={handleLogout} />
       <MobileAlertButton />
       <main className="flex-1 lg:ml-64">
@@ -120,8 +122,8 @@ function Router() {
           <Route path="/director/overview-fixed" component={DirectorOverviewFixed} />
           <Route path="/realistic-demo" component={lazy(() => import('./pages/realistic-demo'))} />
           <Route path="/activity/dashboard" component={ActivityDashboard} />
-          <Route path="/rop/dashboard" component={RopDashboard} />
-          <Route path="/supervisor/dashboard" component={SupervisorDashboard} />
+          <Route path="/rop/control" component={RopDashboard} />
+          <Route path="/supervisor/pilotage" component={SupervisorDashboard} />
 
           <Route component={NotFound} />
         </Switch>

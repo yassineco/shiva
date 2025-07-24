@@ -67,7 +67,11 @@ export function useSetUserRole() {
   return (role: KpiContext['role']) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem('userRole', role);
-      window.location.reload(); // Recharger pour appliquer le nouveau rôle
+      // Force une actualisation pour déclencher AutoRouter
+      window.dispatchEvent(new Event('storage'));
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     }
   };
 }
