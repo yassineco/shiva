@@ -10,12 +10,21 @@ if (!DATABASE_URL) {
 const sql = neon(DATABASE_URL);
 const db = drizzle(sql);
 
-// KPI definitions by category
+// KPI definitions by category - EXTENDED FOR ADVANCED FINANCE & RH
 const KPI_DEFINITIONS = {
   Finance: [
+    // Indicateurs existants
     { name: "revenue", unit: "dollars", min: 50000, max: 200000 },
     { name: "cost_per_contact", unit: "dollars", min: 5.50, max: 12.00 },
-    { name: "margin", unit: "percentage", min: 15, max: 35 }
+    { name: "margin", unit: "percentage", min: 15, max: 35 },
+    
+    // 🆕 Nouveaux indicateurs financiers étendus
+    { name: "budget", unit: "MAD", min: 500000, max: 2000000 },
+    { name: "ca_vs_budget", unit: "ratio", min: 0.8, max: 1.2 },
+    { name: "cm_budgeted", unit: "percentage", min: 25, max: 40 },
+    { name: "cm_realized", unit: "percentage", min: 20, max: 45 },
+    { name: "cm_gap", unit: "percentage", min: -10, max: 10 },
+    { name: "ca_per_hour", unit: "MAD", min: 150, max: 400 }
   ],
   Production: [
     { name: "AHT", unit: "seconds", min: 180, max: 400 },
@@ -23,9 +32,17 @@ const KPI_DEFINITIONS = {
     { name: "QA_score", unit: "percentage", min: 75, max: 98 }
   ],
   RH: [
+    // Indicateurs existants
     { name: "turnover_rate", unit: "percentage", min: 8, max: 25 },
     { name: "absenteeism", unit: "percentage", min: 2, max: 15 },
-    { name: "headcount", unit: "count", min: 45, max: 120 }
+    { name: "headcount", unit: "count", min: 45, max: 120 },
+    
+    // 🆕 Nouveaux indicateurs RH étendus
+    { name: "hours_worked", unit: "hours", min: 1200, max: 2400 },
+    { name: "credit_hours", unit: "hours", min: 100, max: 300 },
+    { name: "absenteeism_rate", unit: "percentage", min: 3, max: 12 },
+    { name: "productivity_rate", unit: "percentage", min: 65, max: 95 },
+    { name: "availability_rate", unit: "percentage", min: 80, max: 98 }
   ]
 } as const;
 

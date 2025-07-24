@@ -1,0 +1,59 @@
+Tu es un assistant expert Replit, TypeScript et Drizzle ORM. J’ai déjà une base PostgreSQL fonctionnelle pour le projet SHIVA (pilotage BPO).
+
+🎯 Objectif :
+1. Étendre le modèle existant `kpi_records` dans `schema.ts` pour intégrer les 11 nouveaux indicateurs de pilotage (financiers et RH).
+2. Mettre à jour la structure de la base mockée avec Drizzle ORM.
+3. Prévoir leur affichage dans la vue CEO (`/ceo/graphs`) avec les bons libellés et types.
+
+📁 Contexte projet :
+- Dossier `server/db/schema.ts` contient déjà la table `kpi_records`
+- Dossier `client/` contient les composants frontend CEO (avec Recharts)
+- Données pour ces indicateurs seront mockées via `seedKpis.ts` ou simili
+
+---
+
+🧱 Étape 1 : Étendre la table `kpi_records` (si colonne `name` est typée librement, pas besoin de modifier la structure)
+
+Voici les **nouveaux KPI** à ajouter dans le seed + requêtes :
+
+| Nom interne (name)       | Libellé affiché (label)                 | Domaine     | Unité      | Type de calcul          |
+|--------------------------|-----------------------------------------|-------------|------------|--------------------------|
+| budget                   | Budget                                  | Finance     | MAD        | Valeur                   |
+| revenue                  | Chiffres d’Affaires                     | Finance     | MAD        | Valeur                   |
+| ca_vs_budget             | CA / Budget                             | Finance     | %          | revenue / budget         |
+| cm_budgeted              | % CM Budgeté                            | Finance     | %          | prévisionnel             |
+| cm_realized              | % CM Réalisé                            | Finance     | %          | réalisé                  |
+| cm_gap                   | Écart % CM                              | Finance     | %          | cm_realized - cm_budgeted|
+| hours_worked             | Heures Travaillées                      | RH          | Heures     | Total brut               |
+| credit_hours             | Dont Heures de Crédit                   | RH          | Heures     | Heures créditées         |
+| ca_per_hour              | CA / Heures Travaillées                 | Finance     | MAD        | revenue / hours_worked   |
+| absenteeism_rate         | Taux d’Absence                          | RH          | %          | Absents / Présents       |
+| productivity_rate        | Taux de Productivité                    | RH          | %          | Output / heures          |
+| availability_rate        | Taux de Dispo                           | RH          | %          | Présence disponible      |
+
+---
+
+🧪 Étape 2 : Mettre à jour `seedKpis.ts` :
+- Pour chaque site → injecter ces indicateurs avec des valeurs aléatoires réalistes
+- Exemple : `budget` entre 500 000 et 2 000 000 MAD, `ca_vs_budget` entre 0.8 et 1.2, etc.
+
+---
+
+📊 Étape 3 : Affichage dans la vue CEO
+- Créer une section "Finance & RH avancé" dans `/ceo/graphs`
+- Afficher :
+  - 📈 Graphique lignes : CA vs Budget vs %CM
+  - 📊 Graphique barres : CA / Heures, Taux de Prod, Taux de Dispo
+  - 🧮 Tableau récapitulatif : tous les indicateurs + variation N-1
+
+📌 Contraintes :
+- Garder les noms techniques simples (`snake_case`)
+- Supporter affichage des unités dans les graphes (%, MAD, h)
+- Utiliser Recharts existant, composants `KpiCard`, `KpiGraph`, `SiteBreakdown`
+
+---
+
+Merci de me générer :
+1. La mise à jour `schema.ts` (si nécessaire)
+2. Les nouvelles entrées à injecter dans `seedKpis.ts`
+3. Le composant frontend (ou JSON mock) à intégrer dans `/ceo/graphs` pour ces nouveaux KPI

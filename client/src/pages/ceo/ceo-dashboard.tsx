@@ -15,6 +15,7 @@ import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { SitePerformanceCard } from '../../components/ceo/SitePerformanceCard';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
+import ExtendedKpiSection from '../../components/kpi/ExtendedKpiSection';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
@@ -212,6 +213,25 @@ export default function CeoDashboard() {
       </div>
     );
   }
+
+  // 🆕 Mock data for extended KPIs
+  const extendedKpiData = [
+    // Finance étendus
+    { name: 'budget', label: 'Budget', value: 1580000, unit: 'MAD', domain: 'Finance', trend: 2.1, target: 1600000, status: 'good' as const },
+    { name: 'revenue', label: 'Chiffres d\'Affaires', value: 1652000, unit: 'MAD', domain: 'Finance', trend: 4.5, target: 1580000, status: 'good' as const },
+    { name: 'ca_vs_budget', label: 'CA / Budget', value: 1.045, unit: 'ratio', domain: 'Finance', trend: 2.3, target: 1.0, status: 'good' as const },
+    { name: 'cm_budgeted', label: '% CM Budgeté', value: 30.0, unit: '%', domain: 'Finance', trend: 0, target: 30.0, status: 'good' as const },
+    { name: 'cm_realized', label: '% CM Réalisé', value: 31.2, unit: '%', domain: 'Finance', trend: 3.8, target: 30.0, status: 'good' as const },
+    { name: 'cm_gap', label: 'Écart % CM', value: 1.2, unit: '%', domain: 'Finance', trend: 3.8, status: 'good' as const },
+    { name: 'ca_per_hour', label: 'CA / Heures Travaillées', value: 287, unit: 'MAD', domain: 'Finance', trend: 2.7, target: 280, status: 'good' as const },
+    
+    // RH étendus
+    { name: 'hours_worked', label: 'Heures Travaillées', value: 5760, unit: 'hours', domain: 'RH', trend: 1.2, target: 5800, status: 'good' as const },
+    { name: 'credit_hours', label: 'Dont Heures de Crédit', value: 185, unit: 'hours', domain: 'RH', trend: -2.1, target: 200, status: 'warning' as const },
+    { name: 'absenteeism_rate', label: 'Taux d\'Absence', value: 6.8, unit: '%', domain: 'RH', trend: -1.5, target: 8.0, status: 'good' as const },
+    { name: 'productivity_rate', label: 'Taux de Productivité', value: 84.2, unit: '%', domain: 'RH', trend: 2.9, target: 80.0, status: 'good' as const },
+    { name: 'availability_rate', label: 'Taux de Dispo', value: 93.1, unit: '%', domain: 'RH', trend: 1.8, target: 90.0, status: 'good' as const }
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
@@ -431,6 +451,18 @@ export default function CeoDashboard() {
               </div>
             </CardContent>
           </Card>
+        </motion.div>
+
+        {/* 🆕 Section KPIs Finance & RH Étendus */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+        >
+          <ExtendedKpiSection 
+            kpiData={extendedKpiData}
+            isLoading={false}
+          />
         </motion.div>
       </div>
 
