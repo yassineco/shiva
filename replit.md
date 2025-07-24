@@ -118,6 +118,13 @@ The system follows a monorepo structure with clear separation of concerns:
 
 ## Recent Changes (July 24, 2025)
 
+### 📋 DOCUMENTATION PROJET COMPLÈTE GÉNÉRÉE
+- **RAPPORT_AVANCEMENT_SHIVA.md** : Rapport exécutif complet du projet
+- **STATUS_TECHNIQUE.md** : Diagnostic technique détaillé avec métriques
+- **CHANGELOG.md** : Historique complet des versions et corrections
+
+## Recent Changes (July 24, 2025)
+
 ✓ **Navigation Site → Directeur Corrigée avec Mapping Authentique**
 - **Correction erreur lazy loading** : Résolution du problème de composant React avec import direct
 - **Mapping site → activité authentique** : Utilisation des vraies données selon jobcodes fournis
