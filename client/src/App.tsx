@@ -115,7 +115,7 @@ function Router() {
           <Route path="/dashboard/hr" component={DashboardHR} />
           <Route path="/director" component={DirectorDashboard} />
           <Route path="/ceo/graphs" component={CeoDashboard} />
-          <Route path="/director/overview" component={DirectorOverview} />
+          <Route path="/director/overview" component={lazy(() => import('./pages/director/director-overview-clean'))} />
           <Route path="/realistic-demo" component={lazy(() => import('./pages/realistic-demo'))} />
           <Route path="/activity/dashboard" component={ActivityDashboard} />
           <Route path="/rop/dashboard" component={RopDashboard} />

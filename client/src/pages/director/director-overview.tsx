@@ -52,89 +52,104 @@ export default function DirectorOverview() {
     }
   };
 
+  // Mapping site vers BU
+  const siteToBusinessUnit: { [key: number]: string } = {
+    1: 'PALMIER',  // Palmier
+    2: 'MARINA',   // Marina  
+    3: 'MEDINA',   // Maarif -> Medina
+    4: 'ATLAS'     // Atlas
+  };
+
+  // Activités par site basées sur le mapping réel
+  const getActivitiesBySite = (siteId: number) => {
+    const bu = siteToBusinessUnit[siteId];
+    switch (bu) {
+      case 'PALMIER':
+        return [
+          {
+            activity: 'Orange Convergent Service Client',
+            jobcode: 'MAPALORGCC4',
+            secteur: 'Service client',
+            type_activite: 'Entrant',
+            margin: 32.1,
+            volume: 1240,
+            target: 30.0,
+            managementRatio: { current: 8.5, lastYear: 9.2, change: -0.7, trend: 'improving' },
+            headcount: { managers: 12, agents: 129 }
+          }
+        ];
+      case 'MARINA':
+        return [
+          {
+            activity: 'Engie TLV',
+            jobcode: 'MAMARENGSA1',
+            secteur: 'Télévente',
+            type_activite: 'Sortant',
+            margin: 28.7,
+            volume: 856,
+            target: 28.0,
+            managementRatio: { current: 12.1, lastYear: 11.8, change: +0.3, trend: 'stable' },
+            headcount: { managers: 9, agents: 65 }
+          }
+        ];
+      case 'MEDINA':
+        return [
+          {
+            activity: 'Free Everest',
+            jobcode: 'MAMEDFRECC1',
+            secteur: 'Rétention',
+            type_activite: 'Entrant',
+            margin: 35.2,
+            volume: 634,
+            target: 33.0,
+            managementRatio: { current: 11.8, lastYear: 12.5, change: -0.7, trend: 'improving' },
+            headcount: { managers: 15, agents: 112 }
+          }
+        ];
+      case 'ATLAS':
+        return [
+          {
+            activity: 'Bouygues Telecom SC',
+            jobcode: 'MAATLBTLCC1',
+            secteur: 'Service client',
+            type_activite: 'Entrant',
+            margin: 30.5,
+            volume: 890,
+            target: 29.0,
+            managementRatio: { current: 10.2, lastYear: 11.1, change: -0.9, trend: 'improving' },
+            headcount: { managers: 8, agents: 72 }
+          },
+          {
+            activity: 'SFR Télévente',
+            jobcode: 'SFR_GLOBAL',
+            secteur: 'Télévente',
+            type_activite: 'Sortant',
+            margin: 26.8,
+            volume: 634,
+            target: 25.0,
+            managementRatio: { current: 14.2, lastYear: 15.8, change: -1.6, trend: 'improving' },
+            headcount: { managers: 28, agents: 169 },
+            subActivities: [
+              { name: 'CQTE', jobcode: 'MAATLSFRCC2' },
+              { name: 'LEADS', jobcode: 'MAATLSFRCC3' },
+              { name: 'PARC', jobcode: 'MAATLSFRCC5' }
+            ]
+          }
+        ];
+      default:
+        return [];
+    }
+  };
+
+  // Données dynamiques basées sur le site sélectionné
+  const siteActivities = getActivitiesBySite(context.siteId || 1);
+  
   // Données simulées pour le Directeur
   const mockData = {
     profitPerFte: 85600,
     occupancy: 87.3,
     absence: 4.2,
-    marginByActivity: [
-      { 
-        activity: 'Service Support', 
-        margin: 32.1, 
-        volume: 1240, 
-        target: 30.0,
-        managementRatio: {
-          current: 8.5,
-          lastYear: 9.2,
-          change: -0.7,
-          trend: 'improving'
-        },
-        headcount: { managers: 12, agents: 129 }
-      },
-      { 
-        activity: 'Technical Support', 
-        margin: 28.7, 
-        volume: 856, 
-        target: 28.0,
-        managementRatio: {
-          current: 12.1,
-          lastYear: 11.8,
-          change: +0.3,
-          trend: 'stable'
-        },
-        headcount: { managers: 9, agents: 65 }
-      },
-      { 
-        activity: 'SFR Télévente', 
-        margin: 26.8, 
-        volume: 634, 
-        target: 25.0,
-        managementRatio: {
-          current: 14.2,
-          lastYear: 15.8,
-          change: -1.6,
-          trend: 'improving'
-        },
-        headcount: { managers: 28, agents: 169 },
-        subActivities: [
-          {
-            name: 'CQTE',
-            kpis: {
-              absence: { current: 5, target: 10, status: 'good' },
-              cahVvHl: { current: 12, target: 10, status: 'warning' },
-              pmLVal: { current: 7, target: null, status: 'neutral' },
-              sphVvHl: { current: 0.10, target: 0.08, status: 'warning' },
-              occupation: { current: 70, target: 65, status: 'good' },
-              activation: { current: 87, target: 85, status: 'good' },
-              churnMobile30j: { current: 30, target: 35, status: 'good' },
-              issat: { current: 7.9, target: 7.3, status: 'good' },
-              plm: { current: 30, target: 25, status: 'warning' },
-              tauxInq: { current: 70, target: 60, status: 'warning' }
-            }
-          },
-          {
-            name: 'LEADS',
-            kpis: {
-              absence: { current: 7, target: 10, status: 'good' },
-              cahVvHl: { current: 10, target: 10, status: 'neutral' },
-              pmLVal: { current: 7, target: null, status: 'neutral' },
-              sphVvHl: { current: 0.34, target: 0.33, status: 'warning' },
-              occupation: { current: 70, target: 65, status: 'good' },
-              activation: { current: 87, target: 85, status: 'good' },
-              churnMobile30j: { current: 30, target: 25, status: 'warning' },
-              issat: { current: 7.9, target: 7.3, status: 'good' },
-              plm: { current: 30, target: 25, status: 'warning' },
-              tauxInq: { current: 70, target: 60, status: 'warning' }
-            }
-          },
-          {
-            name: 'PARC',
-            kpis: {
-              absence: { current: 5, target: 10, status: 'good' },
-              cahVvHl: { current: null, target: 10, status: 'neutral' },
-              pmLVal: { current: 7, target: null, status: 'neutral' },
-              sphVvHl: { current: null, target: 0.3, status: 'neutral' },
-              occupation: { current: 10, target: 13, status: 'warning' },
+    marginByActivity: siteActivities,
               activation: { current: 87, target: 85, status: 'good' },
               churnMobile30j: { current: 30, target: 25, status: 'warning' },
               issat: { current: 7.9, target: 7.3, status: 'good' },
