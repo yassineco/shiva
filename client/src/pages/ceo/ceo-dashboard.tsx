@@ -334,11 +334,95 @@ export default function CeoDashboard() {
           </motion.div>
         </div>
 
-        {/* Performance par Site - Version détaillée */}
+        {/* Top Sites Performance - Affichage original */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Users className="h-5 w-5" />
+                <span>Performance par Site</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {mockData.topSites.map((site, index) => (
+                  <motion.div
+                    key={site.site}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 + index * 0.1 }}
+                  >
+                    <Card className="cursor-pointer hover:shadow-lg transition-shadow bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-700">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-semibold text-lg">{site.site}</h3>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleZoomToSite(index + 1, site.site)}
+                            className="p-1"
+                          >
+                            <ArrowDown className="h-4 w-4 transform rotate-45" />
+                          </Button>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600">Complétude Budget</span>
+                            <span className="font-medium">{site.performance}%</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-sm text-gray-600">CA Réalisé</span>
+                            <span className="font-medium">{(site.revenue / 1000000).toFixed(1)}M€</span>
+                          </div>
+                          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mt-2">
+                            <div 
+                              className={`h-2 rounded-full transition-all duration-500 ${
+                                site.performance >= 100 ? 'bg-green-500' : 
+                                site.performance >= 80 ? 'bg-blue-600' : 'bg-orange-500'
+                              }`}
+                              style={{ width: `${Math.min(100, site.performance)}%` }}
+                            />
+                          </div>
+                          <div className="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>Budget: {((site.revenue / 1000000) / (site.performance / 100)).toFixed(1)}M€</span>
+                            <span>{site.performance >= 100 ? 'Objectif atteint' : `${(100 - site.performance).toFixed(1)}% restant`}</span>
+                          </div>
+                          <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+                            <div className="flex justify-between items-center">
+                              <span className="text-xs text-gray-600">Ratio Encadrement</span>
+                              <div className="flex items-center space-x-1">
+                                <span className="text-sm font-medium">{site.managementRatio.current}%</span>
+                                <span className={`text-xs px-1 py-0.5 rounded ${
+                                  site.managementRatio.change < 0 ? 'text-green-600 bg-green-100' : 
+                                  site.managementRatio.change > 0 ? 'text-orange-600 bg-orange-100' : 'text-gray-600 bg-gray-100'
+                                }`}>
+                                  {site.managementRatio.change > 0 ? '+' : ''}{site.managementRatio.change}%
+                                </span>
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              vs {site.managementRatio.lastYear}% (N-1) • {site.headcount.managers}M/{site.headcount.agents}A
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Cadrant Performance par Site - Style image fournie */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
         >
           <SitePerformanceCard sites={sitePerformanceData} />
         </motion.div>
