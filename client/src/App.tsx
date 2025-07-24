@@ -3,7 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useState, useEffect, lazy } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import SiteDetails from "@/pages/site-details";
@@ -14,7 +14,7 @@ import DashboardProduction from "@/pages/dashboard-production";
 import DashboardHR from "@/pages/dashboard-hr";
 import DirectorDashboard from "@/pages/director-dashboard";
 import CeoDashboard from "@/pages/ceo/ceo-dashboard";
-import DirectorOverview from "@/pages/director/director-overview";
+import DirectorOverviewClean from "@/pages/director/director-overview-clean";
 import ActivityDashboard from "@/pages/activity/activity-dashboard";
 import RopDashboard from "@/pages/rop/rop-dashboard";
 import SupervisorDashboard from "@/pages/supervisor/supervisor-dashboard";
@@ -115,7 +115,7 @@ function Router() {
           <Route path="/dashboard/hr" component={DashboardHR} />
           <Route path="/director" component={DirectorDashboard} />
           <Route path="/ceo/graphs" component={CeoDashboard} />
-          <Route path="/director/overview" component={lazy(() => import('./pages/director/director-overview-clean'))} />
+          <Route path="/director/overview" component={DirectorOverviewClean} />
           <Route path="/realistic-demo" component={lazy(() => import('./pages/realistic-demo'))} />
           <Route path="/activity/dashboard" component={ActivityDashboard} />
           <Route path="/rop/dashboard" component={RopDashboard} />

@@ -13,7 +13,7 @@ import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
 import { SfrKpiCard } from '../../components/sfr/SfrKpiCard';
 
-export default function DirectorOverview() {
+export default function DirectorOverviewClean() {
   const [, setLocation] = useLocation();
   const { isOpen: isAiOpen, openAssistant, closeAssistant } = useSmartAiAssistant();
   const [context, setContext] = useState<KpiContext>({
