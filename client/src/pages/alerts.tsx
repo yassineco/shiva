@@ -84,7 +84,7 @@ export default function Alerts() {
 
   return (
     <div className="flex">
-      <div className="flex-1 mr-80">
+      <div className="flex-1 lg:mr-80">
         <Header
           title="Alert Management"
           subtitle="Monitor and configure intelligent alerts for KPI thresholds"

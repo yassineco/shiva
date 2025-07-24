@@ -20,6 +20,7 @@ import RopDashboard from "@/pages/rop/rop-dashboard";
 import SupervisorDashboard from "@/pages/supervisor/supervisor-dashboard";
 
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
+import { MobileAlertButton } from "@/components/layout/mobile-alert-button";
 import { AuthUser } from "./types";
 
 function Router() {
@@ -102,6 +103,7 @@ function Router() {
   return (
     <div className="min-h-screen flex bg-gray-50">
       <MobileSidebar user={user} onLogout={handleLogout} />
+      <MobileAlertButton />
       <main className="flex-1 lg:ml-64">
         <Switch>
           <Route path="/" component={Dashboard} />

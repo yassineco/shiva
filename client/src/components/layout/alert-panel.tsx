@@ -98,7 +98,7 @@ export function AlertPanel() {
   };
 
   return (
-    <aside className="w-80 bg-white shadow-lg border-l border-gray-200 fixed right-0 h-full overflow-y-auto">
+    <aside className="hidden lg:block w-80 bg-white shadow-lg border-l border-gray-200 fixed right-0 h-full overflow-y-auto">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">Live Alerts</h3>
