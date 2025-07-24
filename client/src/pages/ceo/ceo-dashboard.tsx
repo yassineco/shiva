@@ -4,6 +4,8 @@ import { TrendingUp, Building2, Target, BarChart3, Users, ArrowDown } from 'luci
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { useGetKpiByRole } from '../../hooks/useGetKpiByRole';
+import { useRealisticCeoKpis, useActivityMapping } from '../../hooks/useRealisticKpis';
+import { MappingOverview } from '../../components/mapping/MappingOverview';
 import { HierarchyFilter } from '../../components/hierarchy/HierarchyFilter';
 import { ContextZoomBar } from '../../components/hierarchy/ContextZoomBar';
 import { KpiContext } from '../../types/hierarchy';
@@ -21,6 +23,8 @@ export default function CeoDashboard() {
   });
 
   const { data: kpiData, isLoading } = useGetKpiByRole('CEO', context);
+  const { data: realisticData, isLoading: isRealisticLoading } = useRealisticCeoKpis();
+  const { data: mappingData } = useActivityMapping();
 
   const handleZoomToSite = (siteId: number, siteName: string) => {
     setLocation(`/director/overview?siteId=${siteId}`);

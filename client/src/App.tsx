@@ -3,7 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy } from "react";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import SiteDetails from "@/pages/site-details";
@@ -114,6 +114,7 @@ function Router() {
           <Route path="/director" component={DirectorDashboard} />
           <Route path="/ceo/graphs" component={CeoDashboard} />
           <Route path="/director/overview" component={DirectorOverview} />
+          <Route path="/realistic-demo" component={lazy(() => import('./pages/realistic-demo'))} />
           <Route path="/activity/dashboard" component={ActivityDashboard} />
           <Route path="/rop/dashboard" component={RopDashboard} />
           <Route path="/supervisor/dashboard" component={SupervisorDashboard} />

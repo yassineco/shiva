@@ -1,0 +1,462 @@
+# PROMPT REPLIT - Dashboard KPIs avec Mapping d'Activité Intégré
+## Projet: Application Web Dashboard KPIs Opérationnels
+
+### CONTEXTE ET OBJECTIFS
+Créer une application web complète pour le suivi des KPIs opérationnels avec intégration du mapping d'activité réel (jobcodes, BU, secteurs, opérations).
+
+### ARCHITECTURE TECHNIQUE REQUISE
+
+#### 1. STACK TECHNOLOGIQUE
+- **Frontend**: React.js avec TypeScript
+- **Backend**: Node.js/Express.js
+- **Base de données**: JSON mockée (extensible vers PostgreSQL)
+- **UI Framework**: Material-UI ou Tailwind CSS
+- **Charts**: Chart.js ou Recharts
+- **Authentification**: JWT simple
+
+#### 2. STRUCTURE DES DONNÉES INTÉGRÉE
+
+##### A. Mapping d'Activité (Source Réelle)
+```javascript
+const MAPPING_ACTIVITE = [
+  {
+    jobcode: "MAATLBTLCC1",
+    jobcode_lib: "BOUYGUES TELECOM SC",
+    operation: "BOUYGUES SC",
+    bu: "ATLAS",
+    secteur: "Service client",
+    type_activite: "Entrant",
+    type_facturation: "à l'Acte",
+    actif: true
+  },
+  {
+    jobcode: "MAMARENGSA1",
+    jobcode_lib: "ENGIE TLV",
+    operation: "ENGIE TLV AS",
+    bu: "MARINA",
+    secteur: "Télévente",
+    type_activite: "Sortant",
+    type_facturation: "",
+    actif: true
+  },
+  {
+    jobcode: "MAMEDFRECC1",
+    jobcode_lib: "FREE EVEREST",
+    operation: "FREE RET",
+    bu: "MEDINA",
+    secteur: "Rétention",
+    type_activite: "Entrant",
+    type_facturation: "à l'Heure",
+    actif: true
+  },
+  {
+    jobcode: "MAPALORGCC4",
+    jobcode_lib: "ORANGE CONVERGENT Service Client",
+    operation: "ORANGE AC",
+    bu: "PALMIER",
+    secteur: "Service client",
+    type_activite: "Entrant",
+    type_facturation: "à l'Acte",
+    actif: true
+  }
+  // ... Intégrer tous les jobcodes du mapping fourni
+];
+```
+
+##### B. Hiérarchie Organisationnelle
+```javascript
+const HIERARCHY_CONFIG = {
+  CEO: {
+    view_type: "executive_summary",
+    kpis_visibles: ["Production", "Finance", "RH", "Qualité"],
+    drill_down: ["ATLAS", "MARINA", "MEDINA", "PALMIER"],
+    consolidation: "automatic"
+  },
+  DIRECTEUR_BU: {
+    access_pattern: "bu_specific",
+    available_bus: ["ATLAS", "MARINA", "MEDINA", "PALMIER"],
+    kpis_contextuels: true,
+    drill_down_by_secteur: true
+  },
+  RESPONSABLE_ACTIVITE: {
+    access_pattern: "secteur_specific",
+    secteurs_mapping: ["Service client", "Télévente", "Service technique", "Back Office", "Rétention"],
+    operations_visibles: true,
+    kpis_operationnels: true
+  },
+  ROP: {
+    access_pattern: "operation_specific",
+    operations_disponibles: ["BOUYGUES SC", "ENGIE TLV AS", "FREE RET", "ORANGE AC"],
+    jobcodes_associes: true,
+    metriques_detaillees: true
+  },
+  SUPERVISEUR: {
+    access_pattern: "jobcode_specific",
+    granularite_maximale: true,
+    acces_individuel_jobcode: true,
+    facturation_details: true
+  }
+};
+```
+
+##### C. Contrôle d'Accès
+```javascript
+const ACCESS_CONTROL = {
+  CEO: { all_bu: true, all_kpis: true },
+  DIRECTEUR_BU: { assigned_bu_only: true, kpis_bu_specific: true },
+  RESPONSABLE_ACTIVITE: { secteur_specific: true, operations_secteur: true },
+  ROP: { operation_specific: true, jobcodes_operation: true },
+  SUPERVISEUR: { jobcode_specific: true, individual_metrics: true }
+};
+```
+
+### FONCTIONNALITÉS À IMPLÉMENTER
+
+#### 1. AUTHENTIFICATION ET NAVIGATION
+```javascript
+// Exemple de structure utilisateur
+const USER_PROFILES = {
+  ceo: { role: 'CEO', access_level: 'global', bu_access: ['ATLAS', 'MARINA', 'MEDINA', 'PALMIER'] },
+  directeur_atlas: { role: 'DIRECTEUR_BU', access_level: 'bu', bu_access: ['ATLAS'] },
+  responsable_service_client: { role: 'RESPONSABLE_ACTIVITE', secteur: 'Service client' },
+  rop_bouygues: { role: 'ROP', operation: 'BOUYGUES SC' },
+  superviseur_jobcode: { role: 'SUPERVISEUR', jobcode: 'MAATLBTLCC1' }
+};
+```
+
+#### 2. DASHBOARD HIÉRARCHIQUE
+
+##### A. Vue CEO (Niveau 1)
+- **KPIs Consolidés**: Production, Finance, RH, Qualité par BU
+- **Drill-down**: Clic sur BU → Vue Directeur
+- **Graphiques**: Barres comparatives BU, évolution temporelle, heatmap performance
+
+##### B. Vue Directeur BU (Niveau 2)  
+- **KPIs BU**: Spécifiques à ATLAS/MARINA/MEDINA/PALMIER
+- **Secteurs**: Service client, Télévente, Service technique, Back Office, Rétention
+- **Drill-down**: Clic sur secteur → Vue Responsable Activité
+
+##### C. Vue Responsable Activité (Niveau 3)
+- **KPIs Secteur**: Service client, Télévente, Service technique, etc.
+- **Opérations**: Liste des opérations du secteur
+- **Métriques**: Volume, qualité, productivité par opération
+
+##### D. Vue ROP (Niveau 4)
+- **KPIs Opération**: Spécifiques à l'opération (ex: BOUYGUES SC)
+- **Jobcodes**: Liste des jobcodes de l'opération
+- **Facturation**: Détails types facturation (à l'Acte, à l'Heure)
+
+##### E. Vue Superviseur (Niveau 5)
+- **KPIs Jobcode**: Granularité maximale
+- **Détails**: jobcode_libs, BU, Secteur, Type_Activite, Type_Facturation
+- **Métriques individuelles**: Performance par agent/équipe
+
+#### 3. DONNÉES MOCKÉES RÉALISTES
+
+```javascript
+// Exemple de KPIs mockés par BU
+const MOCK_KPIS = {
+  'ATLAS': {
+    'production': { value: 85.2, target: 90, trend: 'up' },
+    'finance': { value: 1250000, target: 1200000, trend: 'up' },
+    'rh': { value: 89.5, target: 85, trend: 'stable' },
+    'qualite': { value: 96.8, target: 95, trend: 'up' }
+  },
+  'MARINA': {
+    'production': { value: 92.1, target: 90, trend: 'up' },
+    'finance': { value: 980000, target: 1000000, trend: 'down' },
+    'rh': { value: 87.3, target: 85, trend: 'up' },
+    'qualite': { value: 94.5, target: 95, trend: 'stable' }
+  },
+  'MEDINA': {
+    'production': { value: 88.7, target: 90, trend: 'stable' },
+    'finance': { value: 750000, target: 800000, trend: 'up' },
+    'rh': { value: 91.2, target: 85, trend: 'up' },
+    'qualite': { value: 97.1, target: 95, trend: 'up' }
+  },
+  'PALMIER': {
+    'production': { value: 86.4, target: 90, trend: 'up' },
+    'finance': { value: 1100000, target: 1050000, trend: 'up' },
+    'rh': { value: 83.8, target: 85, trend: 'down' },
+    'qualite': { value: 95.9, target: 95, trend: 'stable' }
+  }
+};
+
+// KPIs par secteur avec jobcodes associés
+const KPIS_BY_SECTEUR = {
+  "Service client": [
+    "Temps_Reponse_Moyen", "Taux_Resolution_Premier_Contact",
+    "Satisfaction_Client", "Volume_Appels_Traites"
+  ],
+  "Télévente": [
+    "Taux_Conversion", "CA_Genere", "Nombre_Prospects_Contactes",
+    "Temps_Moyen_Appel"
+  ],
+  "Service technique": [
+    "Taux_Resolution_Technique", "Temps_Intervention",
+    "Satisfaction_Technique", "Incidents_Resolus"
+  ],
+  "Back Office": [
+    "Productivite_Traitement", "Qualite_Donnees",
+    "Temps_Traitement_Dossier", "Taux_Erreur"
+  ],
+  "Rétention": [
+    "Taux_Retention_Client", "Churn_Rate",
+    "Satisfaction_Retention", "CA_Preserve"
+  ]
+};
+```
+
+#### 4. COMPOSANTS REACT PRINCIPAUX
+
+##### A. Navigation Component
+```jsx
+const NavigationBreadcrumb = ({ currentLevel, userRole, onNavigate }) => {
+  // Breadcrumb intelligent selon la hiérarchie
+  // CEO > BU > Secteur > Opération > Jobcode
+  return (
+    <nav className="breadcrumb">
+      {/* Logique de navigation hiérarchique */}
+    </nav>
+  );
+};
+```
+
+##### B. Dashboard Component
+```jsx
+const DashboardView = ({ userRole, accessData, kpiData }) => {
+  // Vue adaptative selon le rôle utilisateur
+  // Intégration du mapping d'activité pour le contexte
+  return (
+    <div className="dashboard">
+      {/* Interface adaptée au niveau hiérarchique */}
+    </div>
+  );
+};
+```
+
+##### C. KPI Cards
+```jsx
+const KPICard = ({ kpi, drilldownEnabled, onClick }) => {
+  // Cartes KPI avec capacité de drill-down
+  // Couleurs selon performance (vert/orange/rouge)
+  return (
+    <div className="kpi-card" onClick={drilldownEnabled ? onClick : null}>
+      {/* Affichage KPI avec indicateurs visuels */}
+    </div>
+  );
+};
+```
+
+### INTÉGRATION MAPPING D'ACTIVITÉ
+
+#### 1. Fonctions Utilitaires
+```javascript
+// Récupérer les jobcodes d'une BU
+const getJobcodesByBU = (bu) => {
+  return MAPPING_ACTIVITE.filter(item => item.bu === bu);
+};
+
+// Récupérer les opérations d'un secteur
+const getOperationsBySecteur = (secteur) => {
+  return MAPPING_ACTIVITE
+    .filter(item => item.secteur === secteur)
+    .map(item => item.operation);
+};
+
+// Calculer les KPIs selon la hiérarchie
+const calculateKPIsByLevel = (level, identifier) => {
+  // Logique d'agrégation selon le niveau hiérarchique
+  switch(level) {
+    case 'CEO':
+      return aggregateAllBUs();
+    case 'DIRECTEUR_BU':
+      return aggregateByBU(identifier);
+    case 'RESPONSABLE_ACTIVITE':
+      return aggregateBySecteur(identifier);
+    case 'ROP':
+      return aggregateByOperation(identifier);
+    case 'SUPERVISEUR':
+      return getJobcodeMetrics(identifier);
+  }
+};
+
+// Fonctions d'agrégation
+const aggregateAllBUs = () => {
+  // Consolidation globale pour CEO
+};
+
+const aggregateByBU = (buName) => {
+  // Agrégation par BU pour Directeur
+};
+
+const aggregateBySecteur = (secteur) => {
+  // Agrégation par secteur pour Responsable Activité
+};
+
+const aggregateByOperation = (operation) => {
+  // Métriques par opération pour ROP
+};
+
+const getJobcodeMetrics = (jobcode) => {
+  // Métriques détaillées par jobcode pour Superviseur
+};
+```
+
+#### 2. Routage Intelligent
+```javascript
+// Routes dynamiques selon la hiérarchie
+const routes = [
+  {
+    path: '/dashboard',
+    component: CEODashboard,
+    access: ['CEO']
+  },
+  {
+    path: '/dashboard/bu/:buName',
+    component: DirecteurBUDashboard,
+    access: ['CEO', 'DIRECTEUR_BU']
+  },
+  {
+    path: '/dashboard/secteur/:secteur',
+    component: ResponsableActiviteDashboard,
+    access: ['CEO', 'DIRECTEUR_BU', 'RESPONSABLE_ACTIVITE']
+  },
+  {
+    path: '/dashboard/operation/:operation',
+    component: ROPDashboard,
+    access: ['CEO', 'DIRECTEUR_BU', 'RESPONSABLE_ACTIVITE', 'ROP']
+  },
+  {
+    path: '/dashboard/jobcode/:jobcode',
+    component: SuperviseurDashboard,
+    access: ['CEO', 'DIRECTEUR_BU', 'RESPONSABLE_ACTIVITE', 'ROP', 'SUPERVISEUR']
+  }
+];
+```
+
+### FONCTIONNALITÉS AVANCÉES
+
+#### 1. Filtres et Recherche
+- Recherche par jobcode, opération, client
+- Filtres par type de facturation (à l'Acte, à l'Heure)
+- Filtres temporels (jour, semaine, mois)
+- Filtres par BU et secteur d'activité
+
+#### 2. Personnalisation
+- Tableaux de bord personnalisables par rôle
+- Favoris et raccourcis utilisateur
+- Notifications en temps réel
+- Thèmes visuels adaptables
+
+### DONNÉES D'EXEMPLE INTÉGRÉES
+
+```javascript
+// Exemple complet d'intégration
+const SAMPLE_USER_SESSION = {
+  user: { role: 'ROP', operation: 'BOUYGUES SC' },
+  available_jobcodes: ['MAATLBTLCC1', 'MAATLBTLCC2'],
+  kpis: {
+    'volume_appels': 1250,
+    'tmo_moyen': '00:03:45',
+    'satisfaction': 4.2,
+    'taux_resolution': 89.5
+  },
+  drill_down_available: true,
+  facturation_type: 'à l\'Acte'
+};
+
+// Données de test complètes
+const MOCK_DATA = {
+  bu_performance: {
+    'ATLAS': { kpis: MOCK_KPIS.ATLAS, jobcodes_count: 25 },
+    'MARINA': { kpis: MOCK_KPIS.MARINA, jobcodes_count: 18 },
+    'MEDINA': { kpis: MOCK_KPIS.MEDINA, jobcodes_count: 12 },
+    'PALMIER': { kpis: MOCK_KPIS.PALMIER, jobcodes_count: 15 }
+  },
+  secteur_metrics: {
+    'Service client': { volume: 15000, satisfaction: 4.1, resolution_rate: 87.5 },
+    'Télévente': { conversion: 12.3, ca_generated: 2500000, calls: 8500 },
+    'Service technique': { incidents: 450, resolution_time: '02:15:30', satisfaction: 4.3 },
+    'Back Office': { productivity: 94.2, error_rate: 2.1, processing_time: '01:30:00' },
+    'Rétention': { retention_rate: 78.5, churn_prevented: 340, ca_preserved: 1200000 }
+  }
+};
+```
+
+### SPÉCIFICATIONS TECHNIQUES DÉTAILLÉES
+
+#### 1. Structure Backend API
+```javascript
+// Endpoints principaux
+app.get('/api/dashboard/ceo', getCEODashboard);
+app.get('/api/dashboard/bu/:buName', getDirecteurBUDashboard);
+app.get('/api/dashboard/secteur/:secteur', getResponsableActiviteDashboard);
+app.get('/api/dashboard/operation/:operation', getROPDashboard);
+app.get('/api/dashboard/jobcode/:jobcode', getSuperviseurDashboard);
+
+// Endpoints utilitaires
+app.get('/api/mapping/jobcodes', getAllJobcodes);
+app.get('/api/mapping/bu/:buName/jobcodes', getJobcodesByBU);
+app.get('/api/mapping/secteur/:secteur/operations', getOperationsBySecteur);
+app.get('/api/kpis/calculate/:level/:identifier', calculateKPIs);
+```
+
+#### 2. Modèles de Données
+```javascript
+// Modèle Jobcode
+const JobcodeModel = {
+  jobcode: String,
+  jobcode_lib: String,
+  operation: String,
+  bu: String,
+  secteur: String,
+  type_activite: String,
+  type_facturation: String,
+  actif: Boolean
+};
+
+// Modèle KPI
+const KPIModel = {
+  id: String,
+  name: String,
+  value: Number,
+  target: Number,
+  trend: String, // 'up', 'down', 'stable'
+  unit: String,
+  category: String, // 'Production', 'Finance', 'RH', 'Qualité'
+  level: String, // 'CEO', 'DIRECTEUR_BU', etc.
+  timestamp: Date
+};
+```
+
+### LIVRABLES ATTENDUS
+
+1. **Application React complète** avec navigation hiérarchique fluide
+2. **API Node.js robuste** avec endpoints pour chaque niveau organisationnel
+3. **Base de données mockée** basée sur le mapping d'activité réel
+4. **Interface utilisateur responsive** adaptée mobile/desktop
+5. **Documentation complète** d'utilisation et d'intégration
+6. **Tests unitaires** pour les fonctions critiques de calcul KPI
+7. **Guide de déploiement** pour mise en production
+
+### NOTES D'IMPLÉMENTATION CRITIQUES
+
+- **Source de vérité**: Utiliser le mapping d'activité comme référence absolue pour toute logique métier
+- **Consolidation automatique**: Implémenter des algorithmes d'agrégation robustes pour la remontée de KPIs
+- **Évolutivité**: Concevoir l'architecture pour migrer facilement vers PostgreSQL/MongoDB
+- **Performance**: Optimiser pour gérer 10000+ jobcodes avec temps de réponse < 2 secondes
+- **Sécurité**: Implémenter une authentification robuste avec contrôle d'accès granulaire
+- **Monitoring**: Intégrer des métriques de performance et logs détaillés
+
+### CRITÈRES DE SUCCÈS
+
+✅ Navigation hiérarchique fonctionnelle (CEO → Superviseur)
+✅ Intégration complète du mapping d'activité (70+ jobcodes)
+✅ Calculs KPI automatisés et cohérents
+✅ Interface responsive et intuitive
+✅ Performance acceptable (<3s chargement)
+✅ Contrôle d'accès par rôle opérationnel
+✅ Capacité de drill-down/drill-up fluide
+
+**Créer cette application en respectant scrupuleusement ces spécifications et en intégrant complètement le mapping d'activité fourni. L'objectif est une solution prête pour la production avec une expérience utilisateur exceptionnelle.**

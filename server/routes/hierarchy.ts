@@ -1,5 +1,7 @@
 import { Router } from 'express';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken } from '../index';
+import { REALISTIC_KPIS_BY_BU, KPIS_BY_OPERATION, generateRealisticTimeSeries } from '../data/realistic-kpis';
+import { MAPPING_ACTIVITE, getJobcodesByBU, getOperationsBySecteur, getBUSummary } from '../../shared/mapping-activite';
 
 const router = Router();
 
@@ -274,6 +276,159 @@ router.get('/api/kpis/supervisor', authenticateToken, (req, res) => {
       { agent: 'Agent Williams', performance: 93.8 },
       { agent: 'Agent Brown', performance: 87.1 }
     ]
+  };
+  
+  res.json(data);
+});
+
+// Nouvelles routes pour les données réalistes basées sur le mapping
+router.get('/api/mapping/activity-overview', authenticateToken, (req, res) => {
+  const { bu, secteur, operation } = req.query;
+  
+  let filteredData = REALISTIC_KPIS_BY_BU;
+  
+  if (bu) {
+    const buData = filteredData[bu as keyof typeof REALISTIC_KPIS_BY_BU];
+    if (buData) {
+      filteredData = { [bu as string]: buData } as typeof REALISTIC_KPIS_BY_BU;
+    }
+  }
+  
+  const response = {
+    bus: Object.entries(filteredData).map(([buName, buData]) => ({
+      name: buName,
+      kpis: buData,
+      jobcodes: getJobcodesByBU(buName),
+      secteurs: Object.keys(buData.secteurs || {})
+    })),
+    totalJobcodes: MAPPING_ACTIVITE.filter(m => m.actif).length,
+    operations: Object.entries(KPIS_BY_OPERATION).map(([opName, opData]) => ({
+      name: opName,
+      data: opData
+    })),
+    mapping_summary: {
+      total_actifs: MAPPING_ACTIVITE.filter(m => m.actif).length,
+      by_bu: getBUSummary().map(bu => ({
+        bu,
+        count: getJobcodesByBU(bu).length,
+        secteurs: getJobcodesByBU(bu).map(j => j.secteur)
+      }))
+    }
+  };
+  
+  res.json(response);
+});
+
+router.get('/api/kpis/realistic-ceo', authenticateToken, (req, res) => {
+  const { period, siteId } = req.query;
+  
+  // Données CEO consolidées basées sur le mapping réel
+  const globalData = {
+    totalCA: Object.values(REALISTIC_KPIS_BY_BU).reduce((sum, bu) => sum + bu.finance.ca_mensuel, 0),
+    averageMargin: Object.values(REALISTIC_KPIS_BY_BU).reduce((sum, bu) => sum + bu.finance.margin_rate, 0) / 4,
+    totalHeadcount: Object.values(REALISTIC_KPIS_BY_BU).reduce((sum, bu) => sum + bu.rh.headcount, 0),
+    averageSatisfaction: Object.values(REALISTIC_KPIS_BY_BU).reduce((sum, bu) => sum + bu.qualite.customer_satisfaction, 0) / 4
+  };
+
+  const data = {
+    globalRevenue: globalData.totalCA,
+    consolidatedMargin: Math.round(globalData.averageMargin * 10) / 10,
+    totalHeadcount: globalData.totalHeadcount,
+    averageSatisfaction: Math.round(globalData.averageSatisfaction * 10) / 10,
+    topSites: Object.entries(REALISTIC_KPIS_BY_BU).map(([buName, buData]) => ({
+      site: buName,
+      performance: buData.production.value,
+      revenue: buData.finance.ca_mensuel,
+      margin: buData.finance.margin_rate,
+      headcount: buData.rh.headcount,
+      satisfaction: buData.qualite.customer_satisfaction,
+      trend: buData.production.trend,
+      managementRatio: {
+        current: Math.round((buData.rh.headcount * 0.15) * 10) / 10, // Simulation 15% management
+        lastYear: Math.round((buData.rh.headcount * 0.17) * 10) / 10,
+        change: -2.0,
+        trend: 'improving'
+      }
+    })),
+    copcRadar: {
+      Leadership: 85,
+      Planning: 92,
+      Management: 88,
+      People: 90,
+      Process: 86,
+      Technology: 83,
+      Environment: 91,
+      ContinuousImprovement: 87
+    },
+    activeMappings: {
+      totalJobcodes: MAPPING_ACTIVITE.filter(m => m.actif).length,
+      totalOperations: Object.keys(KPIS_BY_OPERATION).length,
+      busList: getBUSummary(),
+      secteurs: ['Service client', 'Télévente', 'Service technique', 'Back Office', 'Rétention']
+    }
+  };
+  
+  res.json(data);
+});
+
+router.get('/api/kpis/realistic-director', authenticateToken, (req, res) => {
+  const { period, siteId, activityId } = req.query;
+  
+  // Données Directeur enrichies avec le mapping réel
+  const selectedBU = siteId ? Object.entries(REALISTIC_KPIS_BY_BU).find(([name]) => name.toLowerCase() === (siteId as string).toLowerCase())?.[1] : REALISTIC_KPIS_BY_BU.ATLAS;
+  
+  const data = {
+    profitPerFte: selectedBU?.finance.ca_mensuel ? Math.round(selectedBU.finance.ca_mensuel / selectedBU.rh.headcount) : 8560,
+    occupancy: selectedBU?.production.value || 87.3,
+    absence: selectedBU?.rh.absenteeism || 4.2,
+    marginByActivity: Object.entries(KPIS_BY_OPERATION)
+      .filter(([opName, opData]) => !siteId || opData.bu.toLowerCase() === (siteId as string).toLowerCase())
+      .map(([opName, opData]) => ({
+        activity: opName,
+        margin: Math.round(((opData as any).ca_genere || (opData as any).ca_facturable || 0) / (opData.volume_mensuel || 1000) * 100) / 100,
+        volume: opData.volume_mensuel,
+        target: opData.performance_score,
+        secteur: opData.secteur,
+        type_facturation: opData.type_facturation,
+        jobcodes: opData.jobcodes,
+        managementRatio: {
+          current: Math.round((Math.random() * 5 + 10) * 10) / 10,
+          lastYear: Math.round((Math.random() * 5 + 12) * 10) / 10,
+          change: Math.round((Math.random() * 4 - 2) * 10) / 10,
+          trend: Math.random() > 0.5 ? 'improving' : 'stable'
+        },
+        headcount: {
+          managers: Math.ceil(opData.volume_mensuel / 1000 * 2),
+          agents: Math.ceil(opData.volume_mensuel / 1000 * 15)
+        },
+        // Ajout des sous-activités pour SFR
+        ...(opName.includes('SFR') && {
+          subActivities: [
+            {
+              name: 'CQTE',
+              kpis: {
+                absence: { current: 5, target: 10, status: 'good' },
+                cahVvHl: { current: 12, target: 10, status: 'warning' },
+                pmLVal: { current: 7, target: null, status: 'neutral' },
+                sphVvHl: { current: 0.10, target: 0.08, status: 'warning' },
+                occupation: { current: 70, target: 65, status: 'good' },
+                activation: { current: 87, target: 85, status: 'good' },
+                churnMobile30j: { current: 30, target: 35, status: 'good' },
+                issat: { current: 7.9, target: 7.3, status: 'good' },
+                plm: { current: 30, target: 25, status: 'warning' },
+                tauxInq: { current: 70, target: 60, status: 'warning' }
+              }
+            }
+          ]
+        })
+      })),
+    realMapping: {
+      selectedBU: siteId || 'ATLAS',
+      availableOperations: Object.entries(KPIS_BY_OPERATION)
+        .filter(([_, opData]) => !siteId || opData.bu.toLowerCase() === (siteId as string).toLowerCase())
+        .map(([opName]) => opName),
+      totalJobcodes: getJobcodesByBU(siteId as string || 'ATLAS').length
+    }
   };
   
   res.json(data);
