@@ -71,7 +71,7 @@ export function SmartAiAssistant({
       ]
     };
 
-    return [...baseSuggestions, ...roleSuggestions[role]];
+    return [...baseSuggestions, ...(roleSuggestions[role] || [])];
   };
 
   const suggestions = getSuggestedQuestions();

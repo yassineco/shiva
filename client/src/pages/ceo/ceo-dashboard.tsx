@@ -12,7 +12,7 @@ import { KpiContext } from '../../types/hierarchy';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 import { useLocation } from 'wouter';
 import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
-import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
+import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { SitePerformanceCard } from '../../components/ceo/SitePerformanceCard';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 

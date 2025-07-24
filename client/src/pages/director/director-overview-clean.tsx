@@ -10,7 +10,7 @@ import { KpiContext } from '../../types/hierarchy';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { useLocation } from 'wouter';
 import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
-import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
+import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { SfrKpiCard } from '../../components/sfr/SfrKpiCard';
 
 export default function DirectorOverviewClean() {

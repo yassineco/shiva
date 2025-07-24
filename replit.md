@@ -128,6 +128,7 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Navigation cliquable** : Cartes de site CEO dashboard redirigent vers vue directeur avec filtrage
 - **Interface améliorée** : Titre dynamique avec nom du site, sections spécialisées par BU
 - **Bug fixes** : Correction erreur `toLowerCase()` dans useSmartAiContext avec vérification role
+- **Assistant IA simplifié** : Remplacement par version robuste sans erreurs undefined
 
 ✓ **Architecture Mobile Optimisée Maintenue**
 - **Sidebar responsive** : Hamburger menu pour mobile, sidebar complète desktop
