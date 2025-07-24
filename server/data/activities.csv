@@ -1,0 +1,11 @@
+jobcode,label,bu_name,site,sector,activity_type,billing_type,is_active
+MAPALORGCC4,ORANGE Convergent Service Client,BU PALMIER,PALMIER,Service Client,Entrant,à l'Heure,true
+MAMARENGSA1,ENGIE TLV - Techniques et Logistique de Vente,BU MARINA,MARINA,Télévente,Sortant,à l'Acte,true
+MAMEDFRECC1,FREE Everest - Service Client et Convergent,BU MEDINA,MAARIF,Service Client,Entrant,à l'Heure,true
+MAATLSFRCC1,SFR Télévente - CQTE Clients Qualifiés,BU ATLAS,ATLAS,Télévente,Sortant,à l'Acte,true
+MAATLSFRCC2,SFR Télévente - LEADS Génération Prospects,BU ATLAS,ATLAS,Télévente,Sortant,à l'Acte,true
+MAATLSFRCC3,SFR Télévente - PARC Gestion Client Existant,BU ATLAS,ATLAS,Service Client,Entrant,à l'Heure,true
+MAPALORGCC5,ORANGE Service Après-Vente Technique,BU PALMIER,PALMIER,Technique,Entrant,à l'Heure,true
+MAMARENGSA2,ENGIE Support Client Particuliers,BU MARINA,MARINA,Service Client,Entrant,à l'Heure,true
+MAMEDFRECC2,FREE Support Mobile et Internet,BU MEDINA,MAARIF,Technique,Entrant,à l'Heure,true
+MAATLSFRCC4,SFR Service Client Entreprises,BU ATLAS,ATLAS,Service Client,Entrant,à l'Heure,false

@@ -121,5 +121,39 @@ PGDATABASE=dbname
 
 ---
 
-*Base de données SHIVA v1.0 - Production Ready*
-*Intégration PostgreSQL + Drizzle ORM complète*
+## 🎯 Activités BPO avec Mapping Complet
+
+### Structure CSV générée
+```csv
+jobcode,label,bu_name,site,sector,activity_type,billing_type,is_active
+MAPALORGCC4,ORANGE Convergent Service Client,BU PALMIER,PALMIER,Service Client,Entrant,à l'Heure,true
+MAMARENGSA1,ENGIE TLV - Techniques et Logistique de Vente,BU MARINA,MARINA,Télévente,Sortant,à l'Acte,true
+MAMEDFRECC1,FREE Everest - Service Client et Convergent,BU MEDINA,MAARIF,Service Client,Entrant,à l'Heure,true
+MAATLSFRCC1,SFR Télévente - CQTE Clients Qualifiés,BU ATLAS,ATLAS,Télévente,Sortant,à l'Acte,true
+...
+```
+
+### API Endpoints PostgreSQL
+- **GET /api/db/sites** - Liste des sites BPO
+- **GET /api/db/activities** - Toutes les activités avec jobcodes  
+- **GET /api/db/activities/active** - Activités actives uniquement
+- **GET /api/db/activities/site/:site** - Activités par site
+- **GET /api/db/kpi-records** - Données KPI avec filtres
+- **GET /api/db/dashboard/summary** - Résumé dashboard PostgreSQL
+
+### Scripts de Maintenance
+```bash
+# Seeding des activités avec CSV
+tsx server/db/seedActivities.ts
+
+# Vérification statut base
+tsx scripts/db-status.ts
+
+# Migration complète vers PostgreSQL  
+tsx server/migrate-to-postgresql.ts
+```
+
+---
+
+*Base de données SHIVA v2.0 - Production Ready*
+*PostgreSQL + Drizzle ORM + Mapping Activités Authentiques*

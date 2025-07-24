@@ -10,12 +10,17 @@ export const sites = pgTable('sites', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
-// Table des activités par site
+// Table des activités BPO avec mapping complet
 export const activities = pgTable('activities', {
   id: uuid('id').primaryKey().defaultRandom(),
-  siteId: uuid('site_id').notNull().references(() => sites.id),
-  name: text('name').notNull(), // "SFR Télévente", "Engie TLV", etc.
-  subType: text('sub_type'), // "CQTE", "LEADS", "PARC" pour SFR
+  jobcode: text('jobcode').notNull().unique(), // "MAPALORGCC4", "MAMARENGSA1", etc.
+  label: text('label').notNull(), // Libellé complet de l'activité
+  buName: text('bu_name').notNull(), // Business Unit
+  site: text('site').notNull(), // ATLAS, PALMIER, MARINA, MAARIF
+  sector: text('sector').notNull(), // Service client, Télévente, Technique, etc.
+  activityType: text('activity_type'), // Entrant, Sortant, NULL
+  billingType: text('billing_type'), // à l'Acte, à l'Heure, NULL
+  isActive: boolean('is_active').default(true).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -50,11 +55,7 @@ export const sitesRelations = relations(sites, ({ many }) => ({
   kpiRecords: many(kpiRecords),
 }));
 
-export const activitiesRelations = relations(activities, ({ one, many }) => ({
-  site: one(sites, {
-    fields: [activities.siteId],
-    references: [sites.id],
-  }),
+export const activitiesRelations = relations(activities, ({ many }) => ({
   kpiRecords: many(kpiRecords),
 }));
 

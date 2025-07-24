@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import newRoutes from "./routes-new";
 import { insertKpiDataSchema, insertAlertRuleSchema } from "@shared/schema";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -489,6 +490,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Mount new PostgreSQL routes with prefix /api/db
+  app.use("/api/db", newRoutes);
 
   const httpServer = createServer(app);
   

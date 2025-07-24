@@ -1,0 +1,44 @@
+Tu es un assistant développeur expert en bases de données PostgreSQL et en Drizzle ORM avec TypeScript.
+
+🎯 Objectif :
+Je veux générer une table `activities` pour mon projet SHIVA dans Replit, basée sur un mapping complet d’activités BPO, incluant des champs comme `jobcode`, `site`, `secteur`, `type`, etc.
+
+📁 Arborescence du projet :
+server/
+├── db/
+│   ├── schema.ts         // Schéma de la base avec Drizzle ORM
+│   ├── seedActivities.ts // Script d’injection des données mockées (à partir CSV ou tableau brut)
+│   └── index.ts          // Connexion DB
+├── data/
+│   └── activities.csv     // Fichier source avec mapping brut (fourni)
+└── ...
+
+🧱 Table PostgreSQL à générer : `activities`
+
+| Champ          | Type SQL    | Description                                      |
+|----------------|-------------|--------------------------------------------------|
+| id             | UUID (PK)   | Identifiant unique                              |
+| jobcode        | TEXT        | Code de l’activité (ex : `MAPALORGCC4`)         |
+| label          | TEXT        | Libellé complet (ex : `ORANGE Convergent…`)     |
+| bu_name        | TEXT        | BU (business unit)                              |
+| site           | TEXT        | Nom du site : `ATLAS`, `PALMIER`, etc.          |
+| sector         | TEXT        | Service client / Télévente / Technique / etc.   |
+| activity_type  | TEXT        | Entrant / Sortant / NULL                        |
+| billing_type   | TEXT        | à l’Acte / à l’Heure / NULL                     |
+| is_active      | BOOLEAN     | TRUE / FALSE                                    |
+| created_at     | TIMESTAMP   | Par défaut `now()`                              |
+
+📦 Tâches attendues :
+1. Génère le code `activities` dans `schema.ts` avec Drizzle ORM (typé proprement)
+2. Crée un script `seedActivities.ts` qui lit un tableau JSON/CSV et insère les activités
+3. Optionnel : ajoute une fonction pour désactiver les entrées inactives ou non affectées
+
+📌 Contraintes :
+- Utilise `drizzle-orm` avec PostgreSQL
+- Types stricts (UUID, TEXT, BOOLEAN, TIMESTAMP)
+- Prêt à exécuter sur Replit avec `npm run db:push && tsx seedActivities.ts`
+
+Tu peux me générer :
+- Le code complet `activities` pour `schema.ts`
+- Le fichier `seedActivities.ts` avec parsing d’un CSV (`activities.csv`)
+- Un exemple de fichier `activities.csv` (5 à 10 lignes suffisent)

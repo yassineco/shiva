@@ -41,19 +41,19 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Authentication**: JWT-based auth with httpOnly cookies for security
 
 ### Backend Architecture
-- **API Design**: RESTful endpoints under `/api/` with clear resource-based URLs
-- **Data Storage**: In-memory storage implementation with interface for future database integration
+- **API Design**: Dual-layer REST APIs - legacy `/api/*` + new PostgreSQL `/api/db/*` endpoints
+- **Data Storage**: PostgreSQL with Drizzle ORM, authentic BPO data structure
 - **Real-time Communication**: WebSocket server for live alerts and KPI updates
 - **Authentication Middleware**: JWT verification for protected routes
+- **Database Layer**: Type-safe PostgreSQL operations with Drizzle ORM relations
 
-### Database Schema
-- **Users**: Admin authentication system
-- **Sites**: Three operational locations (Palmier, Marina, Maarif)
-- **Programs**: Six operational programs for different service types
-- **KPI Data**: Time-series data with categorization (Finance, Production, RH) including:
-  - Category-specific fields (category, kpiName, value, unit)
-  - Legacy fields for backward compatibility (aht, occupancy, qaScore, etc.)
-- **Alert System**: Configurable rules and triggered alerts with acknowledgment
+### Database Schema (PostgreSQL + Drizzle ORM)
+- **Sites**: 4 operational BPO locations with authentic BU codes (MAPALORGCC4, MAMARENGSA1, etc.)
+- **Activities**: 10 BPO activities with complete jobcode mapping, sectors, billing types
+- **KPI Records**: 12,960+ time-series records across 4 domains (Finance, RH, Production, Qualité)
+- **Thresholds**: 5 critical alert rules with min/max boundaries
+- **Relations**: Full Drizzle ORM relations with type-safe operations
+- **Authentication**: JWT-based admin system (legacy compatibility maintained)
 
 ## Data Flow
 
@@ -102,7 +102,8 @@ The system follows a monorepo structure with clear separation of concerns:
 - Vite handles frontend development server with HMR
 - Express server runs with TypeScript compilation
 - PostgreSQL database with Drizzle ORM for production-ready data persistence
-- Automated data seeding with `tsx scripts/seed-data.ts` generating 30 days of realistic KPI data
+- Automated data seeding with `tsx server/db/seedActivities.ts` and CSV parsing
+- Migration tools: `tsx server/migrate-to-postgresql.ts` for full database transition
 
 ### Production Considerations
 - **Database**: Ready for PostgreSQL integration with Drizzle migrations
@@ -118,12 +119,18 @@ The system follows a monorepo structure with clear separation of concerns:
 
 ## Recent Changes (July 24, 2025)
 
-### 📋 DOCUMENTATION PROJET COMPLÈTE GÉNÉRÉE
+### 🗄️ MIGRATION POSTGRESQL + DRIZZLE ORM COMPLÈTE
+- **Structure PostgreSQL complète** : 4 tables (sites, activities, kpi_records, thresholds) avec relations
+- **Mapping activités authentiques** : 10 jobcodes BPO réels avec CSV parsing complet
+- **Données massives** : 12,960 enregistrements KPI sur 30 jours + 1,349 alertes critiques
+- **API PostgreSQL** : Nouveaux endpoints /api/db/* opérationnels avec Drizzle ORM
+- **Scripts de maintenance** : seedActivities.ts, migrate-to-postgresql.ts, db-status.ts
+- **Documentation enrichie** : README_DATABASE.md v2.0 avec architecture complète
+
+### 📋 DOCUMENTATION PROJET COMPLÈTE GÉNÉRÉE  
 - **RAPPORT_AVANCEMENT_SHIVA.md** : Rapport exécutif complet du projet
 - **STATUS_TECHNIQUE.md** : Diagnostic technique détaillé avec métriques
 - **CHANGELOG.md** : Historique complet des versions et corrections
-
-## Recent Changes (July 24, 2025)
 
 ✓ **Navigation Site → Directeur Corrigée avec Mapping Authentique**
 - **Correction erreur lazy loading** : Résolution du problème de composant React avec import direct
