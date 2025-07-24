@@ -33,7 +33,9 @@ function KpiCard({ kpi }: { kpi: ExtendedKpi }) {
   };
 
   const formatValue = (value: number, unit: string) => {
-    if (unit === 'MAD') {
+    if (unit === 'EUR') {
+      return `${(value / 1000).toFixed(0)}K€`;
+    } else if (unit === 'MAD') {
       return `${(value / 1000).toFixed(0)}K MAD`;
     } else if (unit === '%') {
       return `${value.toFixed(1)}%`;
@@ -133,12 +135,12 @@ export default function ExtendedKpiSection({ kpiData, timeSeriesData, isLoading 
   const financeKpis = kpiData.filter(kpi => kpi.domain === 'Finance');
   const rhKpis = kpiData.filter(kpi => kpi.domain === 'RH');
 
-  // Données pour graphique CA vs Budget
+  // Données pour graphique CA vs Budget (en Euros)
   const financialTrendData = [
-    { name: 'Jan', ca: 1580000, budget: 1500000, cm_realized: 28.5, cm_budgeted: 30.0 },
-    { name: 'Fév', ca: 1620000, budget: 1550000, cm_realized: 29.2, cm_budgeted: 30.0 },
-    { name: 'Mar', ca: 1750000, budget: 1600000, cm_realized: 31.1, cm_budgeted: 30.0 },
-    { name: 'Avr', ca: 1680000, budget: 1650000, cm_realized: 27.8, cm_budgeted: 30.0 }
+    { name: 'Jan', ca: 144000, budget: 136500, cm_realized: 28.5, cm_budgeted: 30.0 },
+    { name: 'Fév', ca: 147500, budget: 141000, cm_realized: 29.2, cm_budgeted: 30.0 },
+    { name: 'Mar', ca: 159000, budget: 145500, cm_realized: 31.1, cm_budgeted: 30.0 },
+    { name: 'Avr', ca: 152800, budget: 150000, cm_realized: 27.8, cm_budgeted: 30.0 }
   ];
 
   // Données pour graphique RH
@@ -179,7 +181,7 @@ export default function ExtendedKpiSection({ kpiData, timeSeriesData, isLoading 
                 <Tooltip 
                   formatter={(value: any, name: string) => {
                     if (name.includes('ca') || name.includes('budget')) {
-                      return [`${(value / 1000).toFixed(0)}K MAD`, name];
+                      return [`${(value / 1000).toFixed(0)}K€`, name];
                     }
                     return [`${value}%`, name];
                   }}

@@ -56,8 +56,8 @@ export default function CeoDashboard() {
     {
       name: 'Palmier',
       completudeBudget: 95.2,
-      caRealise: 15200000,
-      budget: 16000000,
+      caRealise: 1382000, // en euros
+      budget: 1456000,
       ratioEncadrement: 12.5,
       ratioEncadrementN1: 14.2,
       effectifManagers: 28,
@@ -68,38 +68,38 @@ export default function CeoDashboard() {
     {
       name: 'Marina',
       completudeBudget: 102.3,
-      caRealise: 12800000,
-      budget: 12500000,
+      caRealise: 1166000, // en euros
+      budget: 1137500,
       ratioEncadrement: 11.8,
       ratioEncadrementN1: 13.1,
       effectifManagers: 22,
       effectifAgents: 164,
-      performance: 102,
+      performance: 102.3,
       trend: 'up' as const
     },
     {
-      name: 'Maarif',
-      completudeBudget: 88.7,
-      caRealise: 10600000,
-      budget: 11950000,
+      name: 'Atlas',
+      completudeBudget: 89.1,
+      caRealise: 1101000, // en euros
+      budget: 1235500,
       ratioEncadrement: 13.2,
       ratioEncadrementN1: 12.8,
       effectifManagers: 18,
       effectifAgents: 118,
-      performance: 89,
-      trend: 'down' as const
+      performance: 89.1,
+      trend: 'stable' as const
     },
     {
-      name: 'Atlas',
-      completudeBudget: 91.4,
-      caRealise: 7200000,
-      budget: 7875000,
-      ratioEncadrement: 12.0,
-      ratioEncadrementN1: 11.5,
+      name: 'Maarif',
+      completudeBudget: 87.3,
+      caRealise: 427500, // en euros
+      budget: 489500,
+      ratioEncadrement: 15.1,
+      ratioEncadrementN1: 16.3,
       effectifManagers: 12,
-      effectifAgents: 88,
-      performance: 91,
-      trend: 'stable' as const
+      effectifAgents: 67,
+      performance: 87.3,
+      trend: 'up' as const
     }
   ];
 

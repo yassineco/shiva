@@ -113,14 +113,14 @@ export function SitePerformanceCard({ sites, onSiteClick }: SitePerformanceCardP
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
                     <span className="text-sm font-medium text-gray-600">CA Réalisé</span>
                     <span className="text-lg font-bold text-green-600">
-                      {(site.caRealise / 1000000).toFixed(1)}M€
+                      {(site.caRealise / 1000).toFixed(0)}K€
                     </span>
                   </div>
 
                   {/* Budget et Restant */}
                   <div className="bg-gray-50 p-3 rounded-lg">
                     <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
-                      <span className="text-gray-600">Budget: {(site.budget / 1000000).toFixed(1)}M€</span>
+                      <span className="text-gray-600">Budget: {(site.budget / 1000).toFixed(0)}K€</span>
                       <span className="text-blue-600 font-medium">
                         {(100 - site.completudeBudget).toFixed(1)}% restant
                       </span>

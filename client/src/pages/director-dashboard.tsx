@@ -585,13 +585,13 @@ export default function DirectorDashboard() {
         
         <ExtendedKpiSection 
           kpiData={[
-            // Finance KPIs pour Directeur
-            { name: 'budget_total', label: 'Budget Total Sites', value: 47465000, unit: 'MAD', domain: 'Finance', status: 'good' },
-            { name: 'ca_realise', label: 'CA Réalisé', value: 45900000, unit: 'MAD', domain: 'Finance', status: 'good' },
+            // Finance KPIs pour Directeur (en Euros)
+            { name: 'budget_total', label: 'Budget Total Sites', value: 4325000, unit: 'EUR', domain: 'Finance', status: 'good' },
+            { name: 'ca_realise', label: 'CA Réalisé', value: 4182000, unit: 'EUR', domain: 'Finance', status: 'good' },
             { name: 'ca_vs_budget', label: 'CA vs Budget', value: 96.7, unit: '%', domain: 'Finance', status: 'good' },
             { name: 'cm_moyen', label: 'CM Moyen', value: 29.8, unit: '%', domain: 'Finance', status: 'good' },
             { name: 'ecart_cm', label: 'Écart CM Budget', value: 1.2, unit: '%', domain: 'Finance', status: 'good' },
-            { name: 'ca_par_heure', label: 'CA par Heure', value: 278, unit: 'MAD', domain: 'Finance', status: 'warning' },
+            { name: 'ca_par_heure', label: 'CA par Heure', value: 25.3, unit: 'EUR', domain: 'Finance', status: 'warning' },
             
             // RH KPIs pour Directeur
             { name: 'heures_travaillees', label: 'Heures Travaillées', value: 16153, unit: 'hours', domain: 'RH', status: 'good' },
