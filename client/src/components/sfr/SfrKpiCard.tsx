@@ -59,9 +59,23 @@ const getStatusIcon = (status: string) => {
 };
 
 export function SfrKpiCard({ subActivity }: SfrKpiCardProps) {
+  // Protection contre les valeurs undefined
+  if (!subActivity || !subActivity.kpis) {
+    return (
+      <Card className="h-full">
+        <CardHeader>
+          <CardTitle className="text-sm">Données non disponibles</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-gray-500">Aucune donnée disponible pour cette sous-activité.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   const goodKpis = Object.values(subActivity.kpis).filter(kpi => kpi.status === 'good').length;
   const totalKpis = Object.values(subActivity.kpis).length;
-  const performanceScore = Math.round((goodKpis / totalKpis) * 100);
+  const performanceScore = totalKpis > 0 ? Math.round((goodKpis / totalKpis) * 100) : 0;
 
   return (
     <Card className={`bg-gradient-to-br ${
