@@ -15,6 +15,7 @@ import DashboardHR from "@/pages/dashboard-hr";
 import DirectorDashboard from "@/pages/director-dashboard";
 import CeoDashboard from "@/pages/ceo/ceo-dashboard";
 import DirectorOverviewClean from "@/pages/director/director-overview-clean";
+import DirectorOverviewFixed from "@/pages/director/director-overview-fixed";
 import ActivityDashboard from "@/pages/activity/activity-dashboard";
 import RopDashboard from "@/pages/rop/rop-dashboard";
 import SupervisorDashboard from "@/pages/supervisor/supervisor-dashboard";
@@ -116,6 +117,7 @@ function Router() {
           <Route path="/director" component={DirectorDashboard} />
           <Route path="/ceo/graphs" component={CeoDashboard} />
           <Route path="/director/overview" component={DirectorOverviewClean} />
+          <Route path="/director/overview-fixed" component={DirectorOverviewFixed} />
           <Route path="/realistic-demo" component={lazy(() => import('./pages/realistic-demo'))} />
           <Route path="/activity/dashboard" component={ActivityDashboard} />
           <Route path="/rop/dashboard" component={RopDashboard} />
