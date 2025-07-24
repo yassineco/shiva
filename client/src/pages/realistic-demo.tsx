@@ -132,51 +132,155 @@ export default function RealisticDemo() {
               </Card>
             </div>
 
-            {/* Performance par BU */}
+            {/* Performance par BU - Graphiques améliorés */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <BarChart3 className="h-5 w-5 text-blue-600" />
+                    <span>Performance & CA par BU</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <BarChart data={ceoData.topSites} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis 
+                        dataKey="site" 
+                        tick={{ fontSize: 12 }}
+                        angle={-45}
+                        textAnchor="end"
+                        height={80}
+                      />
+                      <YAxis yAxisId="left" orientation="left" tick={{ fontSize: 12 }} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} />
+                      <Tooltip 
+                        formatter={(value, name) => [
+                          name === 'revenue' ? `${(value as number / 1000000).toFixed(1)}M€` : `${value}%`,
+                          name === 'revenue' ? 'Chiffre d\'Affaires' : 'Performance'
+                        ]}
+                        labelStyle={{ color: '#374151' }}
+                        contentStyle={{ 
+                          backgroundColor: '#f9fafb', 
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '8px'
+                        }}
+                      />
+                      <Bar 
+                        yAxisId="left"
+                        dataKey="performance" 
+                        fill="#3B82F6" 
+                        name="Performance"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <TrendingUp className="h-5 w-5 text-green-600" />
+                    <span>Répartition du CA par BU</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <PieChart>
+                      <Pie
+                        data={ceoData.topSites}
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={100}
+                        innerRadius={40}
+                        fill="#8884d8"
+                        dataKey="revenue"
+                        label={({ site, percent }) => `${site} (${(percent * 100).toFixed(1)}%)`}
+                        labelLine={false}
+                      >
+                        {ceoData.topSites.map((_, index) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        formatter={(value) => [`${(value as number / 1000000).toFixed(1)}M€`, 'Chiffre d\'Affaires']}
+                        contentStyle={{ 
+                          backgroundColor: '#f9fafb', 
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '8px'
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Métriques détaillées par BU */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <Building2 className="h-5 w-5 text-blue-600" />
-                  <span>Performance par Business Unit (Données Réelles)</span>
+                  <Building2 className="h-5 w-5 text-purple-600" />
+                  <span>Tableau de Bord BU - Métriques Détaillées</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={ceoData.topSites}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="site" />
-                        <YAxis />
-                        <Tooltip formatter={(value, name) => [
-                          name === 'revenue' ? `${(value as number / 1000000).toFixed(1)}M€` : `${value}%`,
-                          name === 'revenue' ? 'CA' : 'Performance'
-                        ]} />
-                        <Bar dataKey="performance" fill="#3B82F6" name="Performance %" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                  
-                  <div>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={ceoData.topSites}
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={80}
-                          fill="#8884d8"
-                          dataKey="revenue"
-                          label={({ site, value }) => `${site}: ${(value / 1000000).toFixed(1)}M€`}
-                        >
-                          {ceoData.topSites.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value) => [`${(value as number / 1000000).toFixed(1)}M€`, 'CA']} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  {ceoData.topSites.map((site, index) => (
+                    <Card key={site.site} className="border border-gray-200">
+                      <CardHeader className="pb-3" style={{ backgroundColor: `${COLORS[index % COLORS.length]}15` }}>
+                        <CardTitle className="flex items-center justify-between">
+                          <span className="text-lg font-semibold">{site.site}</span>
+                          <Badge 
+                            variant={site.trend === 'improving' ? 'default' : 'secondary'}
+                            style={{ backgroundColor: COLORS[index % COLORS.length], color: 'white' }}
+                          >
+                            {site.performance}%
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div className="space-y-2">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">CA Mensuel:</span>
+                              <span className="font-semibold text-green-600">
+                                {(site.revenue / 1000000).toFixed(1)}M€
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Marge:</span>
+                              <span className="font-semibold text-blue-600">{site.margin}%</span>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Effectif:</span>
+                              <span className="font-semibold text-purple-600">{site.headcount}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Satisfaction:</span>
+                              <span className="font-semibold text-orange-600">{site.satisfaction}/5</span>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="pt-2 border-t border-gray-100">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-gray-500">Tendance:</span>
+                            <span className={`font-medium ${
+                              site.trend === 'improving' ? 'text-green-600' : 
+                              site.trend === 'up' ? 'text-blue-600' : 'text-gray-600'
+                            }`}>
+                              {site.trend === 'improving' ? '📈 En amélioration' : 
+                               site.trend === 'up' ? '⬆️ En hausse' : '➡️ Stable'}
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -254,69 +358,148 @@ export default function RealisticDemo() {
               </Card>
             </div>
 
-            {/* Opérations de la BU */}
+            {/* Graphique Performance des Opérations */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
-                  <Briefcase className="h-5 w-5 text-blue-600" />
-                  <span>Opérations - BU {selectedBU}</span>
+                  <BarChart3 className="h-5 w-5 text-indigo-600" />
+                  <span>Performance des Opérations - BU {selectedBU}</span>
                   <Badge variant="secondary">
                     {directorData.realMapping.availableOperations.length} opérations
                   </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="mb-6">
+                  <ResponsiveContainer width="100%" height={400}>
+                    <BarChart 
+                      data={directorData.marginByActivity} 
+                      margin={{ top: 20, right: 30, left: 20, bottom: 100 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis 
+                        dataKey="activity" 
+                        tick={{ fontSize: 11 }}
+                        angle={-45}
+                        textAnchor="end"
+                        height={100}
+                        interval={0}
+                      />
+                      <YAxis yAxisId="left" orientation="left" tick={{ fontSize: 11 }} />
+                      <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} />
+                      <Tooltip 
+                        formatter={(value, name) => [
+                          name === 'volume' ? `${(value as number).toLocaleString()}` : 
+                          name === 'margin' ? `${value}€` : `${value}%`,
+                          name === 'volume' ? 'Volume' : 
+                          name === 'margin' ? 'Marge' : 'Performance'
+                        ]}
+                        labelStyle={{ color: '#374151', fontSize: '12px' }}
+                        contentStyle={{ 
+                          backgroundColor: '#f9fafb', 
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '8px',
+                          fontSize: '12px'
+                        }}
+                      />
+                      <Bar 
+                        yAxisId="left"
+                        dataKey="target" 
+                        fill="#10B981" 
+                        name="Performance"
+                        radius={[4, 4, 0, 0]}
+                      />
+                      <Bar 
+                        yAxisId="right"
+                        dataKey="volume" 
+                        fill="#3B82F6" 
+                        name="Volume"
+                        radius={[4, 4, 0, 0]}
+                        opacity={0.7}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Cartes détaillées des opérations */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Briefcase className="h-5 w-5 text-blue-600" />
+                  <span>Détail des Opérations - BU {selectedBU}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {directorData.marginByActivity.map((activity, index) => (
-                    <Card key={activity.activity} className="border border-gray-200">
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium flex items-center justify-between">
-                          <span>{activity.activity}</span>
-                          <Badge variant="outline" className="text-xs">
-                            {activity.secteur}
+                    <Card key={activity.activity} className="border border-gray-200 hover:shadow-md transition-shadow">
+                      <CardHeader className="pb-3" style={{ backgroundColor: `${COLORS[index % COLORS.length]}10` }}>
+                        <CardTitle className="flex items-center justify-between">
+                          <div>
+                            <div className="text-base font-semibold">{activity.activity}</div>
+                            <div className="text-sm text-gray-600">{activity.secteur}</div>
+                          </div>
+                          <Badge 
+                            variant="outline" 
+                            style={{ borderColor: COLORS[index % COLORS.length], color: COLORS[index % COLORS.length] }}
+                          >
+                            {activity.type_facturation}
                           </Badge>
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-3">
-                        <div className="grid grid-cols-2 gap-2 text-xs">
-                          <div>
-                            <span className="text-gray-600">Volume:</span>
-                            <div className="font-medium">{activity.volume.toLocaleString()}</div>
-                          </div>
-                          <div>
-                            <span className="text-gray-600">Marge:</span>
-                            <div className="font-medium">{activity.margin}€</div>
-                          </div>
-                          <div>
-                            <span className="text-gray-600">Effectif:</span>
-                            <div className="font-medium">
-                              {activity.headcount.managers}M + {activity.headcount.agents}A
+                      <CardContent className="space-y-4">
+                        {/* Métriques principales */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="text-center p-3 bg-blue-50 rounded-lg">
+                            <div className="text-lg font-bold text-blue-600">
+                              {activity.volume.toLocaleString()}
                             </div>
+                            <div className="text-xs text-gray-600">Volume Mensuel</div>
                           </div>
-                          <div>
-                            <span className="text-gray-600">Facturation:</span>
-                            <div className="font-medium text-xs">{activity.type_facturation}</div>
+                          <div className="text-center p-3 bg-green-50 rounded-lg">
+                            <div className="text-lg font-bold text-green-600">{activity.margin}€</div>
+                            <div className="text-xs text-gray-600">Marge</div>
+                          </div>
+                        </div>
+
+                        {/* Effectifs */}
+                        <div className="bg-gray-50 p-3 rounded-lg">
+                          <div className="text-sm font-medium text-gray-700 mb-2">Effectifs</div>
+                          <div className="flex justify-between text-sm">
+                            <span>Managers: <span className="font-semibold">{activity.headcount.managers}</span></span>
+                            <span>Agents: <span className="font-semibold">{activity.headcount.agents}</span></span>
+                            <span>Total: <span className="font-semibold">{activity.headcount.managers + activity.headcount.agents}</span></span>
                           </div>
                         </div>
                         
-                        <div className="text-xs">
-                          <span className="text-gray-600">Jobcodes:</span>
-                          <div className="flex flex-wrap gap-1 mt-1">
+                        {/* Jobcodes */}
+                        <div>
+                          <div className="text-sm font-medium text-gray-700 mb-2">Jobcodes ({activity.jobcodes.length})</div>
+                          <div className="flex flex-wrap gap-1">
                             {activity.jobcodes.map((jobcode) => (
-                              <Badge key={jobcode} variant="secondary" className="text-xs px-1 py-0">
+                              <Badge key={jobcode} variant="secondary" className="text-xs">
                                 {jobcode}
                               </Badge>
                             ))}
                           </div>
                         </div>
 
-                        {/* SFR sous-activités */}
+                        {/* SFR sous-activités avec style amélioré */}
                         {activity.subActivities && (
-                          <div className="mt-3 pt-3 border-t">
-                            <div className="text-xs font-medium text-gray-700 mb-2">Sous-activités SFR:</div>
-                            {activity.subActivities.map((subActivity) => (
-                              <SfrKpiCard key={subActivity.name} subActivity={subActivity} />
-                            ))}
+                          <div className="mt-4 pt-4 border-t border-gray-200">
+                            <div className="text-sm font-medium text-gray-700 mb-3 flex items-center">
+                              <Target className="h-4 w-4 mr-1 text-orange-500" />
+                              Sous-activités SFR
+                            </div>
+                            <div className="space-y-2">
+                              {activity.subActivities.map((subActivity) => (
+                                <div key={subActivity.name} className="bg-orange-50 p-2 rounded border-l-4 border-orange-400">
+                                  <SfrKpiCard subActivity={subActivity} />
+                                </div>
+                              ))}
+                            </div>
                           </div>
                         )}
                       </CardContent>
