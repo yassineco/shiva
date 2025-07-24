@@ -122,6 +122,139 @@ router.get('/dashboard/summary', async (req, res) => {
   }
 });
 
+// Route Dashboard CEO avec données authentiques
+router.get('/dashboard/ceo', async (req, res) => {
+  try {
+    const sites = await storage.getAllSites();
+    const activities = await storage.getActiveActivities();
+    const metrics = await storage.getKpiMetrics();
+    
+    // Répartition par secteur authentique
+    const sectorDistribution = activities.reduce((acc, activity) => {
+      if (activity.sector) {
+        acc[activity.sector] = (acc[activity.sector] || 0) + 1;
+      }
+      return acc;
+    }, {} as Record<string, number>);
+    
+    // Métriques consolidées par site
+    const siteMetrics = await Promise.all(
+      sites.map(async (site) => {
+        const siteActivities = await storage.getActivitiesBySite(site.name);
+        const recentKpis = await storage.getKpiRecords({
+          siteId: site.id,
+          dateFrom: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+        });
+        
+        const revenue = recentKpis
+          .filter(k => k.name === 'Revenue')
+          .reduce((sum, k) => sum + k.value, 0);
+          
+        const margin = recentKpis
+          .filter(k => k.name === 'Margin')
+          .reduce((sum, k) => sum + k.value, 0) / Math.max(recentKpis.filter(k => k.name === 'Margin').length, 1);
+        
+        return {
+          site: site.name,
+          buCode: site.buCode,
+          activities: siteActivities.length,
+          revenue: Math.round(revenue),
+          margin: Math.round(margin * 10) / 10,
+          kpiCount: recentKpis.length
+        };
+      })
+    );
+    
+    res.json({
+      overview: {
+        totalSites: sites.length,
+        totalActivities: activities.length,
+        totalKpiRecords: metrics.totalRecords,
+        criticalAlerts: metrics.criticalCount
+      },
+      sectorDistribution,
+      siteMetrics,
+      summary: await storage.getDashboardSummary()
+    });
+  } catch (error) {
+    console.error('Failed to fetch CEO dashboard:', error);
+    res.status(500).json({ message: 'Failed to fetch CEO dashboard' });
+  }
+});
+
+// Route pour mapping activités par site avec données authentiques
+router.get('/mapping/site/:siteName', async (req, res) => {
+  try {
+    const { siteName } = req.params;
+    const activities = await storage.getActivitiesBySite(siteName.toUpperCase());
+    
+    // Grouper par secteur
+    const activitiesBySector = activities.reduce((acc, activity) => {
+      const sector = activity.sector || 'Non défini';
+      if (!acc[sector]) {
+        acc[sector] = [];
+      }
+      acc[sector].push({
+        jobcode: activity.jobcode,
+        label: activity.label,
+        activityType: activity.activityType,
+        billingType: activity.billingType,
+        isActive: activity.isActive
+      });
+      return acc;
+    }, {} as Record<string, any[]>);
+    
+    res.json({
+      site: siteName.toUpperCase(),
+      totalActivities: activities.length,
+      activeActivities: activities.filter(a => a.isActive).length,
+      sectors: Object.keys(activitiesBySector),
+      activitiesBySector
+    });
+  } catch (error) {
+    console.error('Failed to fetch site mapping:', error);
+    res.status(500).json({ message: 'Failed to fetch site mapping' });
+  }
+});
+
+// Route pour statistiques sectorielles
+router.get('/analytics/sectors', async (req, res) => {
+  try {
+    const activities = await storage.getActiveActivities();
+    
+    const sectorAnalytics = activities.reduce((acc, activity) => {
+      const sector = activity.sector || 'Non défini';
+      if (!acc[sector]) {
+        acc[sector] = {
+          totalActivities: 0,
+          sites: new Set(),
+          billingTypes: new Set(),
+          activityTypes: new Set()
+        };
+      }
+      
+      acc[sector].totalActivities++;
+      acc[sector].sites.add(activity.site);
+      if (activity.billingType) acc[sector].billingTypes.add(activity.billingType);
+      if (activity.activityType) acc[sector].activityTypes.add(activity.activityType);
+      
+      return acc;
+    }, {} as Record<string, any>);
+    
+    // Convertir Sets en arrays pour JSON
+    Object.keys(sectorAnalytics).forEach(sector => {
+      sectorAnalytics[sector].sites = Array.from(sectorAnalytics[sector].sites);
+      sectorAnalytics[sector].billingTypes = Array.from(sectorAnalytics[sector].billingTypes);
+      sectorAnalytics[sector].activityTypes = Array.from(sectorAnalytics[sector].activityTypes);
+    });
+    
+    res.json(sectorAnalytics);
+  } catch (error) {
+    console.error('Failed to fetch sector analytics:', error);
+    res.status(500).json({ message: 'Failed to fetch sector analytics' });
+  }
+});
+
 // Routes Alerts (simulation pour compatibilité)
 router.get('/alerts/triggered', async (req, res) => {
   try {

@@ -1,11 +1,125 @@
 jobcode,label,bu_name,site,sector,activity_type,billing_type,is_active
-MAPALORGCC4,ORANGE Convergent Service Client,BU PALMIER,PALMIER,Service Client,Entrant,à l'Heure,true
-MAMARENGSA1,ENGIE TLV - Techniques et Logistique de Vente,BU MARINA,MARINA,Télévente,Sortant,à l'Acte,true
-MAMEDFRECC1,FREE Everest - Service Client et Convergent,BU MEDINA,MAARIF,Service Client,Entrant,à l'Heure,true
-MAATLSFRCC1,SFR Télévente - CQTE Clients Qualifiés,BU ATLAS,ATLAS,Télévente,Sortant,à l'Acte,true
-MAATLSFRCC2,SFR Télévente - LEADS Génération Prospects,BU ATLAS,ATLAS,Télévente,Sortant,à l'Acte,true
-MAATLSFRCC3,SFR Télévente - PARC Gestion Client Existant,BU ATLAS,ATLAS,Service Client,Entrant,à l'Heure,true
-MAPALORGCC5,ORANGE Service Après-Vente Technique,BU PALMIER,PALMIER,Technique,Entrant,à l'Heure,true
-MAMARENGSA2,ENGIE Support Client Particuliers,BU MARINA,MARINA,Service Client,Entrant,à l'Heure,true
-MAMEDFRECC2,FREE Support Mobile et Internet,BU MEDINA,MAARIF,Technique,Entrant,à l'Heure,true
-MAATLSFRCC4,SFR Service Client Entreprises,BU ATLAS,ATLAS,Service Client,Entrant,à l'Heure,false
+MAATLALOOT1,ALLO_INSPECTION,ATLAS,ATLAS,Service client,Entrant,,true
+MAATLBTLCC1,BOUYGUES TELECOM SC,ATLAS,ATLAS,Service client,Entrant,à l'Acte,true
+MAATLBTLCC2,BOUYGUES TELECOM DAD,ATLAS,ATLAS,Service client,Entrant,à l'Acte,true
+MAATLBTLCC3,BOUYGUES TELECOM ENT,ATLAS,ATLAS,Service technique,Entrant,à l'Acte,true
+MAATLBTLCC4,BOUYGUES TELECOM FTTH,ATLAS,ATLAS,Télévente,Sortant,,true
+MAATLBTLCC5,BOUYGUES TELECOM RET,ATLAS,ATLAS,Rétention,Entrant,,true
+MAATLBTLCC6,BYTEL NEW BUSINESS,ATLAS,ATLAS,,,true
+MAATLBTLOT1,BOUYGUES TELECOM DIGITAL,ATLAS,ATLAS,Service client,Entrant,à l'Heure,true
+MAATLBTLSA1,BOUYGUES TELECOM TLV,ATLAS,ATLAS,Télévente,Sortant,,true
+MAATLBTLSA2,BOUYGUES TELECOM TLV FDALA,ATLAS,ATLAS,Télévente,Sortant,,true
+MAATLDARCC1,DARTY,ATLAS,ATLAS,Service technique,Entrant,à l'Acte,true
+MAATLDTACC2,DIRECT ASSURANCE,ATLAS,ATLAS,Service client,Entrant,,true
+MAATLENIBO1,ENI B2B,ATLAS,ATLAS,Service client,Entrant,à l'Heure,true
+MAATLENICC2,ENI BO,ATLAS,ATLAS,Back Office,Entrant,à l'Heure,true
+MAATLENICC4,ENI ACTIVATION B2B,ATLAS,ATLAS,Back Office,Entrant,à l'Heure,true
+MAATLENICC5,ENI SC,ATLAS,ATLAS,Service client,Entrant,à l'Acte,true
+MAATLENICC6,ENI Facturation B2B,ATLAS,ATLAS,Back Office,Sortant,,true
+MAATLENICO1,MARQUE_BLANCHE,ATLAS,ATLAS,Back Office,Entrant,à l'Acte,true
+MAATLENISA1,ENI TLV,ATLAS,ATLAS,Télévente,Sortant,,true
+MAATLENISA2,ENI SOHO,ATLAS,ATLAS,Télévente,Sortant,,true
+MAATLFNCCC1,FNAC AT Maroc,ATLAS,ATLAS,Service technique,Entrant,,true
+MAATLIBECC2,IBERDROLA FDALA,MEDINA,MEDINA,Service client,Entrant,,true
+MAATLM6MCC1,M6 Téléshoping,ATLAS,ATLAS,Télévente,Entrant,,true
+MAATLNWBOT1,NEW BUSINESS,ATLAS,ATLAS,,,true
+MAATLPMIOT1,PMI,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAATLPMRCC1,RAKUTEN,ATLAS,ATLAS,Service client,Entrant,,true
+MAATLTESOT1,TECHSTYLE,ATLAS,ATLAS,Service client,Entrant,,true
+MAATLTF1CC1,TF1 FO,ATLAS,ATLAS,Télévente,Entrant,,true
+MAATLZZZZZ1,- Non affecté -,ATLAS,ATLAS,,,true
+MAMARBTLSA1,BOUYTEL_TLV,MARINA,MARINA,Télévente,Sortant,,true
+MAMARDANCC1,DANONE,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARENGCC1,ENGIE SC,MARINA,MARINA,Service client,Entrant,à l'Acte,true
+MAMARENGSA1,ENGIE TLV,MARINA,MARINA,Télévente,Sortant,,true
+MAMARNWBOT1,NEW BUSINESS,MARINA,MARINA,,,true
+MAMARSFRSA11,SFR DV,MARINA,MARINA,Télévente,Sortant,,true
+MAMARUBRCC1,UBER Data Entry,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBRCC2,UBER France Rides,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBRCC3,UBER GCC Rides,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBRCC4,UBER Core Support Live,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBRCC5,UBER Multilobs,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBRCC6,UBER Core Support Non Live,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBRCC7,UBER NorthAm,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBROT1,UBER Driver Inbound,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBROT2,UBER Document,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARUBROT3,UBER Beyond Support Live,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMARZZZZZ1,- Non affecté -,MARINA,MARINA,,,true
+MAMEDBMRCC1,BEAUMANOIR,MEDINA,MEDINA,Service client,Entrant,à l'Heure,true
+MAMEDFRECC1,FREE EVEREST,MEDINA,MEDINA,Rétention,Entrant,à l'Heure,true
+MAMEDFRECC2,FREE ACF,MEDINA,MEDINA,Service client,Entrant,à l'Heure,true
+MAMEDFRECC3,nouveau business FREE,MEDINA,MEDINA,,,true
+MAMEDFREOT1,FREE_RESIL_WEB,MEDINA,MEDINA,Rétention,Sortant,,true
+MAMEDFRESA1,FREE TELEVENTE,MEDINA,MEDINA,Télévente,Sortant,,true
+MAMEDLARSA1,LA REDOUTE,MEDINA,MEDINA,Service client,Entrant,à l'Acte,true
+MAMEDMCLOT1,COLLECTIONS,MEDINA,MEDINA,Service client,Entrant,à l'Heure,true
+MAMEDNWBOT1,MEDINA,MEDINA,MEDINA,,,true
+MAMEDZZZZZ1,- Non affecté -,MEDINA,MEDINA,,,true
+MAPALCTSCC1,COMUTITRES,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAPALDENBO1,DIRECT ENERGIE,PALMIER,PALMIER,Service client,Entrant,à l'Heure,true
+MAPALDENCC1,NEW BUS TDE,PALMIER,PALMIER,,,true
+MAPALLAPCC1,La Poste Mobile SC,PALMIER,PALMIER,Service client,Entrant,à l'Heure,true
+MAPALLAPCC17,La Poste Mobile TLV AS,PALMIER,PALMIER,Télévente,Sortant,,true
+MAPALLAPCC18,La Poste Mobile  RTA MB,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAPALLAPSA1,La Poste Mobile TLV AE,PALMIER,PALMIER,Télévente,Entrant,à l'Heure,true
+MAPALNWBOT1,NEW BUSINESS,PALMIER,PALMIER,,,true
+MAPALORGCC4,ORANGE CONVERGENT Service Client,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAPALORGCC5,ORANGE TLV,PALMIER,PALMIER,Télévente,Sortant,,true
+MAPALORGCC8,ORANGE HLB,PALMIER,PALMIER,Service technique,Entrant,à l'Acte,true
+MAPALORGSA1,ORANGE AT,PALMIER,PALMIER,Service technique,Entrant,à l'Acte,true
+MAPALORGTS8,ORANGE HLD,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAPALPVCCC1,PVCP,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAPALRSSCC1,RS & CONCIERGERIE,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAPALZZZZZ1,- Non affecté -,PALMIER,PALMIER,,,true
+MAMARENGCC2,Engie Home Service,MARINA,MARINA,Service client,Entrant,à l'Acte,true
+MAMARPMIOT1,Philip Morris International,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAATLENIOT3,ENI Coupure,ATLAS,ATLAS,Back Office,Entrant,à l'Acte,true
+MAMEDFRESA2,FREE ACF_ONLY,MEDINA,MEDINA,Service client,Entrant,à l'Heure,true
+MAATLBTLSA3,BOUYGUES TELECOM TLV AE,ATLAS,ATLAS,Télévente,Entrant,à l'Acte,true
+MAMARENGOT2,EHS SC,MARINA,MARINA,Service client,Entrant,à l'Acte,true
+MAMARPMICC1,PMI_B2B,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAATLCANCC1,CANAL+ SC,ATLAS,ATLAS,Service client,Entrant,à l'Acte,true
+MAATLCANSA1,CANAL+_AS_IMPAYES,ATLAS,ATLAS,Service client,Sortant,,true
+MAATLFRESA1,FREE TELEVENTE,ATLAS,ATLAS,Télévente,Sortant,,true
+MAMARCANSA1,CANAL+MD,MARINA,MARINA,Télévente,Sortant,,true
+MAMARCANSA2,CANAL+ RET,MARINA,MARINA,Rétention,Sortant,,true
+MAMARTESCC1,TECHSTYLE,MARINA,MARINA,Service client,Entrant,,true
+MAMEDFRECC6,FREE EVEREST,MEDINA,MEDINA,Rétention,Sortant,,true
+MAMEDFRESA5,FREE TELEVENTE,MEDINA,MEDINA,Télévente,Sortant,,true
+MAATLEITTS1,BTBD Support Technique,ATLAS,ATLAS,Service technique,Entrant,,true
+MAPALLAPCC2,LPM HL,PALMIER,PALMIER,Service client,Entrant,à l'Acte,true
+MAMEDBMRCC3,SARENZA RECOUVEMENT,MEDINA,MEDINA,Télévente,Sortant,,true
+MAMEDBMRCC2,SARENZA,MEDINA,MEDINA,Télévente,Sortant,,true
+MAATLHUASA1,Hueber Assurances,ATLAS,ATLAS,Service technique,Entrant,à l'Heure,true
+MAMEDBMRCC4,Assistance magasins Beaumanoir,MEDINA,MEDINA,Service client,Entrant,à l'Heure,true
+MAMARENGSA2,EHS TLV,MARINA,MARINA,Télévente,Sortant,,true
+MAATLCANSA2,CANAL AS SOLUTION,ATLAS,ATLAS,Service client,Sortant,,true
+MAMARMMBCC1,MY MONEY BANK,MARINA,MARINA,Service client,Entrant,,true
+MAATLMMBCC1,MY MONEY BANK,ATLAS,ATLAS,Service client,Entrant,,true
+MAMARITACC1,ITA Airways,MARINA,MARINA,Service client,Entrant,à l'Acte,true
+MAMARVORCC1,VORWERK,MARINA,MARINA,Service client,Entrant,à l'Heure,true
+MAMEDMMBCC1,MY MONEY BANK,MEDINA,MEDINA,Service client,Entrant,,true
+MAPALMMBCC1,MY MONEY BANK,PALMIER,PALMIER,Service client,Entrant,,true
+MAATLBTLBO1,BOUYGUES TELECOM RECOUVREMENT SIEGE,ATLAS,ATLAS,,,true
+MAATLBTLBO2,BOUYGUES TELECOM  TLV LEAD SIEGE,ATLAS,ATLAS,,,true
+MAATLENICC7,ENI RECOUVREMENT SIEGE,ATLAS,ATLAS,,,true
+MAATLENICC8,ENI SC SIEGE,ATLAS,ATLAS,,,true
+MAATLENIOT2,ENI TV SIEGE,ATLAS,ATLAS,,,true
+MAATLNEWOT1,NEW LOGO,ATLAS,ATLAS,,,true
+MAMARENGOT1,ENGIE RECOUVREMENT SIEGE,MARINA,MARINA,,,true
+MAMEDFRECC4,NEW BIZ FREE MB SIEGE,MEDINA,MEDINA,,,true
+MAMEDIBECC2,IBERDROLA FDALA,MEDINA,MEDINA,Télévente,Sortant,,true
+MAMEDIBECC3,IBERDROLA SC,MEDINA,MEDINA,Service client,Entrant,,true
+MAPALSGTCC1,SOGETREL,PALMIER,PALMIER,,,true
+MAPALMDPCC1,MAIRIE DE PARIS,PALMIER,PALMIER,,,true
+MAMARNEWZZ1,NEW LOGO,MARINA,MARINA,,,true
+MAPALPATCC1,Opération CANDIA,PALMIER,PALMIER,,,true
+MAPALPVCCC3,PVCP GERMANO,PALMIER,PALMIER,,,true
+MAPALPVCCC4,PVCP GERMANO,PALMIER,PALMIER,,,true
+MAMARNEWZZ2,CA Nego Revalorisation,MARINA,MARINA,,,true
+MAMARSMCCC1,SMCP,MARINA,MARINA,,,true
+MAPALVOOSA1,VOO_AT,PALMIER,PALMIER,Service client,Entrant,,true
+MAATLPLECC1,PLENITUDE,ATLAS,ATLAS,Service client,Entrant,,true
+MAMARENGCC10,Engie DCP Cross Mig,MARINA,MARINA,Service client,Entrant,,true
+MAMEDCANSA1,CANAL+ MD,MEDINA,MEDINA,Télévente,Sortant,,true
+MAMARGKHBO1,GEKKO,MARINA,MARINA,Back Office,Entrant,,true
