@@ -2,13 +2,22 @@
 
 ## Overview
 
-SHIVA is a comprehensive BPO (Business Process Outsourcing) operations dashboard that centralizes KPI monitoring, provides real-time alerts, and delivers actionable insights for multi-site customer service management. The system tracks performance across three operational sites (Palmier, Marina, and Maarif) and six operational programs, monitoring key metrics organized into three KPI families:
+SHIVA is a comprehensive BPO (Business Process Outsourcing) operations dashboard that centralizes KPI monitoring, provides real-time alerts, and delivers actionable insights for multi-site customer service management. The system tracks performance across four operational sites (Palmier, Marina, Maarif, Atlas) with a complete hierarchical role system.
 
-- **Finance**: Revenue, Cost per Contact, Margin
-- **Production**: AHT (Average Handle Time), Occupancy, QA Score  
-- **RH (Human Resources)**: Turnover Rate, Absenteeism, Headcount
+**Architecture hiérarchique 5 niveaux fonctionnelle :**
+- **CEO** : Vue exécutive globale avec KPIs consolidés
+- **Directeur** : Pilotage site & activités avec KPIs détaillés par site
+- **Resp. Activité** : Gestion opérationnelle par activité
+- **ROP** : Supervision temps réel plateau
+- **Superviseur** : Coaching équipe & qualité
 
-The application now supports categorized KPI analysis with 30 days of historical data for each site/program/category combination.
+**KPIs organisés en 4 domaines :**
+- **Finance**: Budget, CA, Marge, Ratio CA/Budget (conversion EUR complète)
+- **Production**: AHT, Occupancy, QA Score  
+- **RH**: Heures travaillées, Productivité, Disponibilité, Absentéisme
+- **Qualité**: Satisfaction client, Conformité processus
+
+The application supports full role-based access with adaptive navigation, authentic BPO data integration, and 30 days of historical KPI data with PostgreSQL persistence.
 
 ## User Preferences
 
@@ -37,8 +46,9 @@ The system follows a monorepo structure with clear separation of concerns:
 ### Frontend Architecture
 - **Component Structure**: Organized into layout, dashboard, and UI components
 - **State Management**: TanStack Query for server state management with real-time updates
-- **Routing**: Wouter for lightweight client-side routing
+- **Routing**: Wouter for lightweight client-side routing + AutoRouter for role-based redirection
 - **Authentication**: JWT-based auth with httpOnly cookies for security
+- **Role Management**: Simulateur de rôle avec localStorage + sidebar adaptatif par rôle
 
 ### Backend Architecture
 - **API Design**: Dual-layer REST APIs - legacy `/api/*` + new PostgreSQL `/api/db/*` endpoints
@@ -118,6 +128,33 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Type Safety**: Full TypeScript coverage prevents runtime errors in production
 
 ## Recent Changes (July 24, 2025)
+
+### 🎯 CORRECTION CRITIQUE : SIMULATEUR DE RÔLE FONCTIONNEL
+- **Problème résolu** : Le simulateur de rôle ne changeait pas les vues - tous les rôles affichaient la vue CEO
+- **AutoRouter intégré** : Composant de routage automatique ajouté dans App.tsx pour redirection selon le rôle
+- **Sidebar adaptatif** : Menu de navigation modifié pour s'adapter au rôle sélectionné
+  - CEO : Site Details, Alerts, Analytics + Vue Exécutive + Finance/Production/RH
+  - Directeur : Site Details, Alerts + Vue Directeur + Finance/Production
+  - ROP/Superviseur : Alerts uniquement + leur dashboard spécifique
+- **Routes corrigées** : Alignement des routes avec le mapping AutoRouter (/rop/control, /supervisor/pilotage)
+- **useSetUserRole amélioré** : Déclenchement d'événement storage + rechargement pour activation
+- **Interface clarifiée** : Titre "NAVIGATION (rôle actuel)" pour montrer le contexte
+
+### 💰 CONVERSION MONÉTAIRE COMPLÈTE MAD → EUR
+- **Toute la plateforme** : Conversion de tous les montants financiers de MAD vers EUR
+- **Taux appliqué** : 1 MAD = 0.091 EUR (taux réaliste 2025)
+- **Cohérence totale** : Budget 1.4M€, CA 1.5M€, CM 31.2%, CA/heure 26.1€
+- **Formats unifiés** : Affichage en K€ pour les grands montants, € pour les détails
+
+### 📊 INTÉGRATION KPIS ÉTENDUS CEO → DIRECTEUR
+- **Mêmes KPIs que CEO** : 12 indicateurs identiques (7 Finance + 5 RH) pour la vue directeur
+- **Filtrage intelligent par site** : Multiplicateurs spécifiques par site
+  - Palmier : +15% (site performant)
+  - Marina : +8% (site moyen+)
+  - Atlas : -8% (site en amélioration)
+  - Maarif : -15% (site en développement)
+- **ExtendedKpiSection réutilisé** : Composant CEO adapté avec logique de filtrage
+- **Interface adaptative** : Titre change selon le site sélectionné ("Tous les sites" ou "Site Palmier")
 
 ### 🗄️ MIGRATION POSTGRESQL + DRIZZLE ORM COMPLÈTE
 - **Structure PostgreSQL complète** : 4 tables (sites, activities, kpi_records, thresholds) avec relations
