@@ -415,11 +415,6 @@ export default function DirectorOverviewClean() {
         <SmartAiAssistant 
           isOpen={isAiOpen} 
           onClose={closeAssistant}
-          context={{
-            role: 'Director',
-            siteId: context.siteId,
-            kpiData: mockData
-          }}
         />
 
         {/* Bouton Assistant IA */}

@@ -116,7 +116,26 @@ The system follows a monorepo structure with clear separation of concerns:
 - **API Structure**: RESTful design supports load balancing and caching
 - **Type Safety**: Full TypeScript coverage prevents runtime errors in production
 
-## Recent Changes (July 21, 2025)
+## Recent Changes (July 24, 2025)
+
+✓ **Navigation Site → Directeur Corrigée avec Mapping Authentique**
+- **Correction erreur lazy loading** : Résolution du problème de composant React avec import direct
+- **Mapping site → activité authentique** : Utilisation des vraies données selon jobcodes fournis
+  - Palmier (BU PALMIER) : Orange Convergent Service Client (MAPALORGCC4)
+  - Marina (BU MARINA) : Engie TLV (MAMARENGSA1) 
+  - Maarif/Medina (BU MEDINA) : Free Everest (MAMEDFRECC1)
+  - Atlas (BU ATLAS) : Bouygues Telecom SC + SFR (CQTE/LEADS/PARC)
+- **Navigation cliquable** : Cartes de site CEO dashboard redirigent vers vue directeur avec filtrage
+- **Interface améliorée** : Titre dynamique avec nom du site, sections spécialisées par BU
+- **Bug fixes** : Correction erreur `toLowerCase()` dans useSmartAiContext avec vérification role
+
+✓ **Architecture Mobile Optimisée Maintenue**
+- **Sidebar responsive** : Hamburger menu pour mobile, sidebar complète desktop
+- **Système d'alertes mobile** : Bouton flottant + modal popup au lieu de panel fixe
+- **Effets visuels** : Hover avec transformation et bordure bleue sur cartes sites
+- **Mapping automatique** : Correspondance nom site ↔ ID (Palmier=1, Marina=2, etc.)
+
+## Recent Changes (July 21, 2025) - Intégrations IA & Hiérarchie
 
 ✓ **Chatbot IA Contextuel Intégré et Optimisé**
 - **SmartAiAssistant** : Interface drawer moderne avec bouton flottant

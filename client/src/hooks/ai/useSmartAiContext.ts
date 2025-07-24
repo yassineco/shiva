@@ -36,8 +36,8 @@ export function useSmartAiContext({ role, context, currentPageData }: UseSmartAi
 
   // Récupération des KPIs selon le rôle
   const { data: roleKpiData } = useQuery({
-    queryKey: [`/api/kpis/${role.toLowerCase()}`, context],
-    enabled: true
+    queryKey: [`/api/kpis/${role?.toLowerCase() || 'default'}`, context],
+    enabled: !!role
   });
 
   // Construction du chemin hiérarchique
