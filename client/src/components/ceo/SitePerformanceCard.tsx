@@ -3,6 +3,8 @@ import { Badge } from '../ui/badge';
 import { Progress } from '../ui/progress';
 import { Users, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { SiteKpiDetail } from '../site/SiteKpiDetail';
+import { useState } from 'react';
 
 interface SiteData {
   name: string;
@@ -23,6 +25,7 @@ interface SitePerformanceCardProps {
 }
 
 export function SitePerformanceCard({ sites, onSiteClick }: SitePerformanceCardProps) {
+  const [selectedSite, setSelectedSite] = useState<SiteData | null>(null);
   const getTrendIcon = (trend: string) => {
     switch (trend) {
       case 'up':
@@ -72,7 +75,10 @@ export function SitePerformanceCard({ sites, onSiteClick }: SitePerformanceCardP
             >
               <Card 
                 className="border border-gray-200 hover:shadow-md transition-all duration-200 h-full cursor-pointer hover:scale-105 hover:border-blue-300"
-                onClick={() => onSiteClick && onSiteClick(site.name)}
+                onClick={() => {
+                  setSelectedSite(site);
+                  onSiteClick && onSiteClick(site.name);
+                }}
               >
                 <CardHeader className="pb-4">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -149,6 +155,28 @@ export function SitePerformanceCard({ sites, onSiteClick }: SitePerformanceCardP
           ))}
         </div>
       </CardContent>
+      
+      {/* Modal de détail des KPIs du site */}
+      {selectedSite && (
+        <SiteKpiDetail
+          siteName={selectedSite.name}
+          siteData={{
+            completudeBudget: selectedSite.completudeBudget,
+            caRealise: selectedSite.caRealise,
+            budget: selectedSite.budget,
+            budgetRestant: selectedSite.budget - selectedSite.caRealise,
+            budgetRestantPercent: ((selectedSite.budget - selectedSite.caRealise) / selectedSite.budget) * 100,
+            ratioEncadrement: selectedSite.ratioEncadrement,
+            ratioEncadrementN1: selectedSite.ratioEncadrementN1,
+            ratioEncadrementChange: selectedSite.ratioEncadrement - selectedSite.ratioEncadrementN1,
+            effectifManagers: selectedSite.effectifManagers,
+            effectifAgents: selectedSite.effectifAgents,
+            performance: selectedSite.performance,
+            trend: selectedSite.trend
+          }}
+          onClose={() => setSelectedSite(null)}
+        />
+      )}
     </Card>
   );
 }

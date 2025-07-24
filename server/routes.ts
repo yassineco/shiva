@@ -569,6 +569,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mount new PostgreSQL routes with prefix /api/db
   app.use("/api/db", newRoutes);
 
+  // Site-specific KPI routes - intégration directe
+  app.get('/api/site/:siteName/kpis', authenticateToken, (req, res) => {
+    const { siteName } = req.params;
+    
+    const SITE_KPI_DATA = {
+      'Palmier': {
+        completudeBudget: 95.2,
+        caRealise: 15200000,
+        budget: 16000000,
+        budgetRestant: 800000,
+        budgetRestantPercent: 4.8,
+        ratioEncadrement: 12.5,
+        ratioEncadrementN1: 14.2,
+        ratioEncadrementChange: -1.7,
+        effectifManagers: 28,
+        effectifAgents: 196,
+        performance: 95.2,
+        trend: 'up' as const
+      },
+      'Marina': {
+        completudeBudget: 102.3,
+        caRealise: 12800000,
+        budget: 12500000,
+        budgetRestant: -300000,
+        budgetRestantPercent: -2.3,
+        ratioEncadrement: 11.8,
+        ratioEncadrementN1: 13.1,
+        ratioEncadrementChange: -1.3,
+        effectifManagers: 22,
+        effectifAgents: 164,
+        performance: 102.3,
+        trend: 'up' as const
+      },
+      'Atlas': {
+        completudeBudget: 89.1,
+        caRealise: 12100000,
+        budget: 13580000,
+        budgetRestant: 1480000,
+        budgetRestantPercent: 10.9,
+        ratioEncadrement: 13.2,
+        ratioEncadrementN1: 12.8,
+        ratioEncadrementChange: 0.4,
+        effectifManagers: 18,
+        effectifAgents: 118,
+        performance: 89.1,
+        trend: 'stable' as const
+      },
+      'Maarif': {
+        completudeBudget: 87.3,
+        caRealise: 4700000,
+        budget: 5385000,
+        budgetRestant: 685000,
+        budgetRestantPercent: 12.7,
+        ratioEncadrement: 15.1,
+        ratioEncadrementN1: 16.3,
+        ratioEncadrementChange: -1.2,
+        effectifManagers: 12,
+        effectifAgents: 67,
+        performance: 87.3,
+        trend: 'up' as const
+      }
+    };
+    
+    const siteData = SITE_KPI_DATA[siteName as keyof typeof SITE_KPI_DATA];
+    
+    if (!siteData) {
+      return res.status(404).json({
+        success: false,
+        message: `Site ${siteName} not found`,
+        availableSites: Object.keys(SITE_KPI_DATA)
+      });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        siteName,
+        basicKpis: siteData,
+        metadata: {
+          lastUpdated: new Date().toISOString(),
+          dataSource: 'mock'
+        }
+      }
+    });
+  });
+
   const httpServer = createServer(app);
   
   // Setup WebSocket for real-time alerts

@@ -51,7 +51,7 @@ export default function CeoDashboard() {
     }
   };
 
-  // Données détaillées des sites pour le composant SitePerformanceCard
+  // Données détaillées des sites pour le composant SitePerformanceCard avec KPIs étendus
   const sitePerformanceData = [
     {
       name: 'Palmier',
@@ -62,7 +62,7 @@ export default function CeoDashboard() {
       ratioEncadrementN1: 14.2,
       effectifManagers: 28,
       effectifAgents: 196,
-      performance: 95,
+      performance: 95.2,
       trend: 'up' as const
     },
     {
