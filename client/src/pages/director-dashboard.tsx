@@ -45,6 +45,67 @@ import ExtendedKpiSection from '../components/kpi/ExtendedKpiSection';
 
 const COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6'];
 
+// Composant pour les KPIs étendus spécifiques au directeur
+function DirectorExtendedKpis({ selectedSite, selectedPeriod, isLoading }: { selectedSite: string, selectedPeriod: string, isLoading: boolean }) {
+  // Utilisation des mêmes KPIs que le CEO mais filtrés par site
+  const extendedKpiData = [
+    // Finance étendus (conversion MAD → EUR)
+    { name: 'budget', label: 'Budget', value: 1438000, unit: 'EUR', domain: 'Finance', trend: 2.1, target: 1456000, status: 'good' as const },
+    { name: 'revenue', label: 'Chiffres d\'Affaires', value: 1503600, unit: 'EUR', domain: 'Finance', trend: 4.5, target: 1438000, status: 'good' as const },
+    { name: 'ca_vs_budget', label: 'CA / Budget', value: 1.045, unit: 'ratio', domain: 'Finance', trend: 2.3, target: 1.0, status: 'good' as const },
+    { name: 'cm_budgeted', label: '% CM Budgeté', value: 30.0, unit: '%', domain: 'Finance', trend: 0, target: 30.0, status: 'good' as const },
+    { name: 'cm_realized', label: '% CM Réalisé', value: 31.2, unit: '%', domain: 'Finance', trend: 3.8, target: 30.0, status: 'good' as const },
+    { name: 'cm_gap', label: 'Écart % CM', value: 1.2, unit: '%', domain: 'Finance', trend: 3.8, status: 'good' as const },
+    { name: 'ca_per_hour', label: 'CA / Heures Travaillées', value: 26.1, unit: 'EUR', domain: 'Finance', trend: 2.7, target: 25.5, status: 'good' as const },
+    
+    // RH étendus
+    { name: 'hours_worked', label: 'Heures Travaillées', value: 5760, unit: 'hours', domain: 'RH', trend: 1.2, target: 5800, status: 'good' as const },
+    { name: 'credit_hours', label: 'Dont Heures de Crédit', value: 185, unit: 'hours', domain: 'RH', trend: -2.1, target: 200, status: 'good' as const },
+    { name: 'absenteeism_rate', label: 'Taux d\'Absentéisme', value: 6.8, unit: '%', domain: 'RH', trend: -1.2, target: 8.0, status: 'good' as const },
+    { name: 'productivity_rate', label: 'Taux de Productivité', value: 87.3, unit: '%', domain: 'RH', trend: 2.1, target: 85.0, status: 'good' as const },
+    { name: 'availability_rate', label: 'Taux de Disponibilité', value: 94.1, unit: '%', domain: 'RH', trend: 1.5, target: 92.0, status: 'good' as const }
+  ];
+
+  // Filtrer par site si sélectionné (simulation)
+  const filteredKpis = selectedSite !== 'all' ? 
+    extendedKpiData.map(kpi => ({
+      ...kpi,
+      // Ajuster les valeurs selon le site sélectionné
+      value: getSiteSpecificValue(kpi.value, selectedSite, kpi.unit)
+    })) : extendedKpiData;
+
+  return (
+    <div className="bg-gray-50 p-6 rounded-lg border-2 border-indigo-200">
+      <div className="text-sm text-indigo-600 mb-4">
+        📊 KPIs Étendus - {selectedSite === 'all' ? 'Tous les sites' : `Site ${selectedSite.charAt(0).toUpperCase() + selectedSite.slice(1)}`}
+      </div>
+      <ExtendedKpiSection 
+        kpiData={filteredKpis}
+        isLoading={isLoading}
+      />
+    </div>
+  );
+}
+
+// Fonction pour ajuster les valeurs par site
+function getSiteSpecificValue(baseValue: number, site: string, unit: string): number {
+  const siteMultipliers = {
+    palmier: 1.15,  // Site performant
+    marina: 1.08,   // Site moyen+
+    atlas: 0.92,    // Site en amélioration
+    maarif: 0.85    // Site en développement
+  };
+  
+  const multiplier = siteMultipliers[site] || 1.0;
+  
+  // Pour les pourcentages, appliquer une variation plus modérée
+  if (unit === '%' || unit === 'ratio') {
+    return Number((baseValue * (0.95 + (multiplier - 1) * 0.3)).toFixed(2));
+  }
+  
+  return Math.round(baseValue * multiplier);
+}
+
 export default function DirectorDashboard() {
   const [selectedSite, setSelectedSite] = useState<string>('all');
   const [selectedPeriod, setSelectedPeriod] = useState<string>('month');
@@ -583,29 +644,11 @@ export default function DirectorDashboard() {
           <h2 className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">KPIs Finance & RH Détaillés</h2>
         </div>
         
-        <div className="bg-gray-50 p-6 rounded-lg border-2 border-indigo-200">
-          <div className="text-sm text-indigo-600 mb-4">🔍 DEBUG: Section KPIs Étendus - Directeur</div>
-          <ExtendedKpiSection 
-            kpiData={[
-              // Finance KPIs pour Directeur (en Euros)
-              { name: 'budget_total', label: 'Budget Total Sites', value: 4325000, unit: 'EUR', domain: 'Finance', status: 'good' },
-              { name: 'ca_realise', label: 'CA Réalisé', value: 4182000, unit: 'EUR', domain: 'Finance', status: 'good' },
-              { name: 'ca_vs_budget', label: 'CA vs Budget', value: 96.7, unit: '%', domain: 'Finance', status: 'good' },
-              { name: 'cm_moyen', label: 'CM Moyen', value: 29.8, unit: '%', domain: 'Finance', status: 'good' },
-              { name: 'ecart_cm', label: 'Écart CM Budget', value: 1.2, unit: '%', domain: 'Finance', status: 'good' },
-              { name: 'ca_par_heure', label: 'CA par Heure', value: 25.3, unit: 'EUR', domain: 'Finance', status: 'warning' },
-              
-              // RH KPIs pour Directeur
-              { name: 'heures_travaillees', label: 'Heures Travaillées', value: 16153, unit: 'hours', domain: 'RH', status: 'good' },
-              { name: 'heures_credit', label: 'Heures Crédit', value: 685, unit: 'hours', domain: 'RH', status: 'warning' },
-              { name: 'taux_absence', label: 'Taux Absence Global', value: 6.5, unit: '%', domain: 'RH', status: 'warning' },
-              { name: 'productivite', label: 'Productivité Moyenne', value: 84.9, unit: '%', domain: 'RH', status: 'good' },
-              { name: 'disponibilite', label: 'Disponibilité Moyenne', value: 93.5, unit: '%', domain: 'RH', status: 'good' },
-              { name: 'effectif_total', label: 'Effectif Total', value: 545, unit: 'agents', domain: 'RH', status: 'good' }
-            ]}
-            isLoading={isLoading}
-          />
-        </div>
+        <DirectorExtendedKpis 
+          selectedSite={selectedSite}
+          selectedPeriod={selectedPeriod}
+          isLoading={isLoading}
+        />
       </motion.section>
 
       {/* AI Assistant Drawer */}
