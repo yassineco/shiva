@@ -19,9 +19,10 @@ interface SiteData {
 
 interface SitePerformanceCardProps {
   sites: SiteData[];
+  onSiteClick?: (siteName: string) => void;
 }
 
-export function SitePerformanceCard({ sites }: SitePerformanceCardProps) {
+export function SitePerformanceCard({ sites, onSiteClick }: SitePerformanceCardProps) {
   const getTrendIcon = (trend: string) => {
     switch (trend) {
       case 'up':
@@ -69,7 +70,10 @@ export function SitePerformanceCard({ sites }: SitePerformanceCardProps) {
               transition={{ delay: index * 0.1 }}
               className="w-full"
             >
-              <Card className="border border-gray-200 hover:shadow-md transition-shadow h-full">
+              <Card 
+                className="border border-gray-200 hover:shadow-md transition-all duration-200 h-full cursor-pointer hover:scale-105 hover:border-blue-300"
+                onClick={() => onSiteClick && onSiteClick(site.name)}
+              >
                 <CardHeader className="pb-4">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center space-x-2">

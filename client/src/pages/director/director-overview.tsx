@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Building, Users, TrendingUp, AlertTriangle, ArrowDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -21,6 +21,21 @@ export default function DirectorOverview() {
     period: 'M',
     siteId: 1 // Par défaut sur le premier site
   });
+
+  // Récupération des paramètres URL pour le filtrage par site
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const siteIdParam = urlParams.get('siteId');
+    const siteNameParam = urlParams.get('siteName');
+    
+    if (siteIdParam) {
+      setContext(prev => ({ 
+        ...prev, 
+        siteId: parseInt(siteIdParam),
+        siteName: siteNameParam || undefined
+      }));
+    }
+  }, []);
 
   const { data: kpiData, isLoading } = useGetKpiByRole('Director', context);
 
@@ -187,10 +202,10 @@ export default function DirectorOverview() {
         >
           <div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-              Cockpit Directeur de Site
+              Vue Directeur - Site {context.siteName || (context.siteId === 1 ? 'Palmier' : context.siteId === 2 ? 'Marina' : context.siteId === 3 ? 'Maarif' : 'Atlas')}
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Pilotage opérationnel et performance des activités
+              Détail des activités opérationnelles - {context.siteName ? `Focus sur ${context.siteName}` : 'Vue site spécifique'}
             </p>
           </div>
           <div className="flex items-center space-x-2">

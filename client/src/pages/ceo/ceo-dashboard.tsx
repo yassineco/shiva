@@ -28,8 +28,19 @@ export default function CeoDashboard() {
   const { data: realisticData, isLoading: isRealisticLoading } = useRealisticCeoKpis();
   const { data: mappingData } = useActivityMapping();
 
-  const handleZoomToSite = (siteId: number, siteName: string) => {
-    setLocation(`/director/overview?siteId=${siteId}`);
+  const handleZoomToSite = (siteName: string) => {
+    // Mapper les noms de sites vers leurs IDs
+    const siteIdMap: { [key: string]: number } = {
+      'Palmier': 1,
+      'Marina': 2, 
+      'Maarif': 3,
+      'Atlas': 4
+    };
+    
+    const siteId = siteIdMap[siteName];
+    if (siteId) {
+      setLocation(`/director/overview?siteId=${siteId}&siteName=${encodeURIComponent(siteName)}`);
+    }
   };
 
   const handleNavigate = (level: string, newContext: Partial<KpiContext>) => {
@@ -362,7 +373,7 @@ export default function CeoDashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <SitePerformanceCard sites={sitePerformanceData} />
+          <SitePerformanceCard sites={sitePerformanceData} onSiteClick={handleZoomToSite} />
         </motion.div>
 
         {/* Indicateur global du ratio d'encadrement */}
