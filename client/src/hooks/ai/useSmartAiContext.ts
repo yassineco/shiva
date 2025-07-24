@@ -191,6 +191,6 @@ export function useSmartAiContext({ role, context, currentPageData }: UseSmartAi
     kpiData,
     performanceData,
     hierarchyPath,
-    period: context.period
+    period: context?.period || 'week'
   };
 }
