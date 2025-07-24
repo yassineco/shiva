@@ -239,7 +239,7 @@ export default function CeoDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
         >
           <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -297,7 +297,7 @@ export default function CeoDashboard() {
           </Card>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Revenue Trend */}
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
@@ -309,7 +309,7 @@ export default function CeoDashboard() {
                 <CardTitle>Évolution du CA (6 mois)</CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={250}>
                   <AreaChart data={revenueData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
@@ -334,7 +334,7 @@ export default function CeoDashboard() {
                 <CardTitle>COPC Radar Global</CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={250}>
                   <RadarChart data={radarData}>
                     <PolarGrid />
                     <PolarAngleAxis dataKey="dimension" className="text-xs" />
@@ -425,8 +425,6 @@ export default function CeoDashboard() {
 
       {/* Assistant IA */}
       <SmartAiAssistant
-        isOpen={isAiOpen}
-        onClose={closeAssistant}
         role="CEO"
         context={context}
         currentPageData={kpiData}

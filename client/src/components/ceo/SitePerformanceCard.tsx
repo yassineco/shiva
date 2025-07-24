@@ -52,30 +52,31 @@ export function SitePerformanceCard({ sites }: SitePerformanceCardProps) {
   };
 
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
-          <Users className="h-5 w-5 text-blue-600" />
+          <Users className="h-5 w-5 text-blue-600 flex-shrink-0" />
           <span>Performance par Site</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
           {sites.map((site, index) => (
             <motion.div
               key={site.name}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
+              className="w-full"
             >
-              <Card className="border border-gray-200 hover:shadow-md transition-shadow">
+              <Card className="border border-gray-200 hover:shadow-md transition-shadow h-full">
                 <CardHeader className="pb-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center space-x-2">
                       <h3 className="text-lg font-semibold text-gray-800">{site.name}</h3>
                       <Badge 
                         variant="outline" 
-                        className={`${getCompletionColor(site.completudeBudget)} text-white border-none`}
+                        className={`${getCompletionColor(site.completudeBudget)} text-white border-none flex-shrink-0`}
                       >
                         {site.performance}%
                       </Badge>
@@ -84,22 +85,22 @@ export function SitePerformanceCard({ sites }: SitePerformanceCardProps) {
                   </div>
                 </CardHeader>
                 
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-4 flex-1">
                   {/* Complétude Budget */}
                   <div className="space-y-2">
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
                       <span className="text-sm font-medium text-gray-600">Complétude Budget</span>
                       <span className="text-lg font-bold text-gray-800">{site.completudeBudget}%</span>
                     </div>
                     <Progress 
                       value={site.completudeBudget} 
-                      className="h-2"
+                      className="h-2 w-full"
                       indicatorClassName={getCompletionColor(site.completudeBudget)}
                     />
                   </div>
 
                   {/* CA Réalisé */}
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
                     <span className="text-sm font-medium text-gray-600">CA Réalisé</span>
                     <span className="text-lg font-bold text-green-600">
                       {(site.caRealise / 1000000).toFixed(1)}M€
@@ -108,7 +109,7 @@ export function SitePerformanceCard({ sites }: SitePerformanceCardProps) {
 
                   {/* Budget et Restant */}
                   <div className="bg-gray-50 p-3 rounded-lg">
-                    <div className="flex justify-between text-sm">
+                    <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-sm">
                       <span className="text-gray-600">Budget: {(site.budget / 1000000).toFixed(1)}M€</span>
                       <span className="text-blue-600 font-medium">
                         {(100 - site.completudeBudget).toFixed(1)}% restant
@@ -118,20 +119,22 @@ export function SitePerformanceCard({ sites }: SitePerformanceCardProps) {
 
                   {/* Ratio d'Encadrement */}
                   <div className="border-t pt-3">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <div className="text-sm font-medium text-gray-600">Ratio Encadrement</div>
-                        <div className="text-sm text-gray-500">
-                          vs {site.ratioEncadrementN1}% (N-1) • {site.effectifManagers}M/{site.effectifAgents}A
+                    <div className="flex flex-col gap-2">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-gray-600">Ratio Encadrement</div>
+                          <div className="text-xs text-gray-500 break-words">
+                            vs {site.ratioEncadrementN1}% (N-1) • {site.effectifManagers}M/{site.effectifAgents}A
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center space-x-1">
-                          <span className="text-lg font-bold text-gray-800">{site.ratioEncadrement}%</span>
-                          <span className={`text-sm font-medium ${getTrendColor(site.trend)}`}>
-                            {site.trend === 'up' ? '+' : site.trend === 'down' ? '-' : '±'}
-                            {Math.abs(site.ratioEncadrement - site.ratioEncadrementN1).toFixed(1)}%
-                          </span>
+                        <div className="text-left sm:text-right flex-shrink-0">
+                          <div className="flex items-center space-x-1">
+                            <span className="text-lg font-bold text-gray-800">{site.ratioEncadrement}%</span>
+                            <span className={`text-sm font-medium ${getTrendColor(site.trend)}`}>
+                              {site.trend === 'up' ? '+' : site.trend === 'down' ? '-' : '±'}
+                              {Math.abs(site.ratioEncadrement - site.ratioEncadrementN1).toFixed(1)}%
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
