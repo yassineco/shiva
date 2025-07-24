@@ -89,7 +89,7 @@ function DirectorExtendedKpis({ selectedSite, selectedPeriod, isLoading }: { sel
 
 // Fonction pour ajuster les valeurs par site
 function getSiteSpecificValue(baseValue: number, site: string, unit: string): number {
-  const siteMultipliers = {
+  const siteMultipliers: { [key: string]: number } = {
     palmier: 1.15,  // Site performant
     marina: 1.08,   // Site moyen+
     atlas: 0.92,    // Site en amélioration
@@ -644,11 +644,18 @@ export default function DirectorDashboard() {
           <h2 className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">KPIs Finance & RH Détaillés</h2>
         </div>
         
-        <DirectorExtendedKpis 
-          selectedSite={selectedSite}
-          selectedPeriod={selectedPeriod}
-          isLoading={isLoading}
-        />
+        {/* Test d'affichage direct */}
+        <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300 min-h-[400px]">
+          <div className="text-lg font-bold text-blue-800 mb-4">
+            🔍 TEST: KPIs Étendus pour {selectedSite === 'all' ? 'Tous les sites' : `Site ${selectedSite.charAt(0).toUpperCase() + selectedSite.slice(1)}`}
+          </div>
+          
+          <DirectorExtendedKpis 
+            selectedSite={selectedSite}
+            selectedPeriod={selectedPeriod}
+            isLoading={isLoading}
+          />
+        </div>
       </motion.section>
 
       {/* AI Assistant Drawer */}

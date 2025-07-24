@@ -152,8 +152,10 @@ export default function ExtendedKpiSection({ kpiData, timeSeriesData, isLoading 
   ];
 
   return (
-    <div className="space-y-8 bg-white p-6 rounded-lg shadow-md border">
-      <div className="text-sm text-green-600 mb-2">✅ ExtendedKpiSection Component Loaded - {kpiData.length} KPIs</div>
+    <div className="space-y-8 bg-white p-6 rounded-lg shadow-lg border-2 border-green-300 min-h-[600px]">
+      <div className="text-lg font-bold text-green-800 mb-4 bg-green-100 p-3 rounded">
+        ✅ COMPOSANT EXTENDED KPI SECTION CHARGÉ - {kpiData.length} KPIs
+      </div>
       
       {/* Section Finance Avancée */}
       <div>
