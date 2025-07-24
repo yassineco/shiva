@@ -110,11 +110,22 @@ export default function RealisticDemo() {
               <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-3xl font-bold">{ceoData.totalHeadcount}</div>
-                      <div className="text-sm opacity-90">Effectif Total</div>
+                    <div className="flex-1">
+                      <div className="text-3xl font-bold">80M / 545A</div>
+                      <div className="text-sm opacity-90">Effectif Total : {ceoData.totalHeadcount}</div>
+                      {/* Explication détaillée inline */}
+                      <div className="mt-3 p-2 bg-white/10 rounded border border-white/20">
+                        <div className="text-xs space-y-1">
+                          <div className="font-medium">Répartition organisationnelle :</div>
+                          <div>• <span className="font-semibold">80 Managers</span> (personnel d'encadrement)</div>
+                          <div>• <span className="font-semibold">545 Agents</span> (personnel opérationnel)</div>
+                          <div className="text-white/90 font-medium mt-1 pt-1 border-t border-white/20">
+                            🎯 Ratio optimal : 1 manager pour 7 agents (12.8%)
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <Users className="h-8 w-8 opacity-80" />
+                    <Users className="h-8 w-8 opacity-80 ml-4" />
                   </div>
                 </CardContent>
               </Card>

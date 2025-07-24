@@ -199,12 +199,23 @@ export default function CeoDashboard() {
 
           <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">ROI Global</CardTitle>
-              <BarChart3 className="h-4 w-4" />
+              <CardTitle className="text-sm font-medium">Effectifs Totaux</CardTitle>
+              <Users className="h-4 w-4" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{mockData.roi}%</div>
-              <p className="text-xs opacity-80">Excellence opérationnelle</p>
+              <div className="text-2xl font-bold">80M / 545A</div>
+              <p className="text-xs opacity-80">625 collaborateurs</p>
+              {/* Explication détaillée */}
+              <div className="mt-3 p-2 bg-white/10 rounded border border-white/20">
+                <div className="text-xs space-y-1">
+                  <div className="font-medium">Répartition :</div>
+                  <div>• <span className="font-semibold">80 Managers</span> (encadrement)</div>
+                  <div>• <span className="font-semibold">545 Agents</span> (opérationnels)</div>
+                  <div className="text-white/90 font-medium mt-1 pt-1 border-t border-white/20">
+                    Ratio d'encadrement : 1 manager pour 7 agents
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
