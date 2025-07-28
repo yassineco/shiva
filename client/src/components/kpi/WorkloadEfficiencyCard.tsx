@@ -176,39 +176,39 @@ export function WorkloadEfficiencyCard({
         </div>
 
         {/* Statuts et interprétation */}
-        <div className="flex-grow flex flex-col justify-end">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className={clsx(
-                "font-medium",
-                {
-                  "text-green-600": statusRentabilite.color === 'success',
-                  "text-blue-600": statusRentabilite.color === 'good',
-                  "text-yellow-600": statusRentabilite.color === 'warning',
-                  "text-red-600": statusRentabilite.color === 'danger',
-                }
-              )}>
-                {statusRentabilite.text}
-              </span>
-              {statusRentabilite.color === 'success' ? (
-                <CheckCircle className="h-4 w-4 text-green-600" />
-              ) : statusRentabilite.color === 'danger' ? (
-                <AlertTriangle className="h-4 w-4 text-red-600" />
-              ) : (
-                <TrendingUp className="h-4 w-4 text-yellow-600" />
-              )}
-            </div>
-            
-            <p className="text-xs font-medium text-center text-gray-700">
-              {getInterpretation()}
-            </p>
-            
-            {data.period && (
-              <p className="text-xs text-gray-500 text-center bg-gray-100 px-2 py-1 rounded-full">
-                {data.period}
-              </p>
+        <div className="mt-auto">
+          <div className="flex items-center justify-between text-xs mb-2">
+            <span className={clsx(
+              "font-medium truncate",
+              {
+                "text-green-600": statusRentabilite.color === 'success',
+                "text-blue-600": statusRentabilite.color === 'good',
+                "text-yellow-600": statusRentabilite.color === 'warning',
+                "text-red-600": statusRentabilite.color === 'danger',
+              }
+            )}>
+              {statusRentabilite.text}
+            </span>
+            {statusRentabilite.color === 'success' ? (
+              <CheckCircle className="h-3 w-3 text-green-600" />
+            ) : statusRentabilite.color === 'danger' ? (
+              <AlertTriangle className="h-3 w-3 text-red-600" />
+            ) : (
+              <TrendingUp className="h-3 w-3 text-yellow-600" />
             )}
           </div>
+          
+          <p className="text-xs font-medium text-center text-gray-700 truncate mb-2">
+            {getInterpretation()}
+          </p>
+          
+          {data.period && (
+            <div className="text-center">
+              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                {data.period}
+              </span>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

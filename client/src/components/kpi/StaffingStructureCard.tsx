@@ -185,11 +185,13 @@ export function StaffingStructureCard({ data, className }: StaffingStructureCard
         </div>
 
         {/* Période */}
-        <div className="flex-grow flex items-end justify-center">
+        <div className="mt-auto pt-2">
           {data.period && (
-            <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-              {data.period}
-            </span>
+            <div className="text-center">
+              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                {data.period}
+              </span>
+            </div>
           )}
         </div>
       </CardContent>

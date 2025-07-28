@@ -137,9 +137,9 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
         </div>
 
         {/* Interprétation */}
-        <div className="flex-grow flex flex-col justify-end pt-1">
+        <div className="mt-auto pt-2">
           <p className={clsx(
-            "text-xs font-medium text-center",
+            "text-xs font-medium text-center truncate mb-2",
             {
               "text-green-600": status.color === 'success' || status.color === 'good',
               "text-yellow-600": status.color === 'warning',
@@ -150,9 +150,11 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
           </p>
           
           {data.period && (
-            <p className="text-xs text-gray-500 text-center mt-1 bg-gray-100 px-2 py-1 rounded-full">
-              {data.period}
-            </p>
+            <div className="text-center">
+              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                {data.period}
+              </span>
+            </div>
           )}
         </div>
       </CardContent>

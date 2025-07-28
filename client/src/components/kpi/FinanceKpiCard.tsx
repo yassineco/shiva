@@ -153,34 +153,34 @@ export function FinanceKpiCard({ data, className }: FinanceKpiCardProps) {
         </div>
 
         {/* Indicateur de tendance et statut */}
-        <div className="flex-grow flex flex-col justify-end">
-          <div className="flex items-center justify-between pt-2">
-            <div className="flex items-center space-x-2">
-              {ratio >= 100 ? (
-                <TrendingUp className="h-4 w-4 text-green-600" />
-              ) : ratio >= 85 ? (
-                <Minus className="h-4 w-4 text-yellow-600" />
-              ) : (
-                <TrendingDown className="h-4 w-4 text-red-600" />
-              )}
-              <span className={clsx(
-                "text-sm font-medium",
-                {
-                  "text-green-600": status.color === 'success',
-                  "text-yellow-600": status.color === 'warning',
-                  "text-red-600": status.color === 'danger',
-                }
-              )}>
-                {status.text}
-              </span>
-            </div>
-            
-            {data.period && (
+        <div className="mt-auto">
+          <div className="flex items-center space-x-2 mb-2">
+            {ratio >= 100 ? (
+              <TrendingUp className="h-4 w-4 text-green-600" />
+            ) : ratio >= 85 ? (
+              <Minus className="h-4 w-4 text-yellow-600" />
+            ) : (
+              <TrendingDown className="h-4 w-4 text-red-600" />
+            )}
+            <span className={clsx(
+              "text-xs font-medium truncate",
+              {
+                "text-green-600": status.color === 'success',
+                "text-yellow-600": status.color === 'warning',
+                "text-red-600": status.color === 'danger',
+              }
+            )}>
+              {status.text}
+            </span>
+          </div>
+          
+          {data.period && (
+            <div className="text-center">
               <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
                 {data.period}
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
