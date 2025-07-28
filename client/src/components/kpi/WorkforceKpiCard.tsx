@@ -87,10 +87,10 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
         </CardTitle>
       </CardHeader>
       
-      <CardContent className="space-y-4 flex flex-col h-full">
+      <CardContent className="space-y-3 flex flex-col h-full">
         {/* Taux d'Absence */}
-        <div className={clsx("p-3 rounded-lg", absenceStatus.bgColor)}>
-          <div className="flex items-center justify-between mb-2">
+        <div className={clsx("p-2 rounded-lg", absenceStatus.bgColor)}>
+          <div className="flex items-center justify-between mb-1">
             <div className="flex items-center space-x-2">
               <UserX className="h-4 w-4 text-gray-600" />
               <span className="text-sm font-medium">Taux d'Absence</span>
@@ -122,8 +122,8 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
         </div>
 
         {/* Taux de Productivité */}
-        <div className={clsx("p-3 rounded-lg", productiviteStatus.bgColor)}>
-          <div className="flex items-center justify-between mb-2">
+        <div className={clsx("p-2 rounded-lg", productiviteStatus.bgColor)}>
+          <div className="flex items-center justify-between mb-1">
             <div className="flex items-center space-x-2">
               <Zap className="h-4 w-4 text-gray-600" />
               <span className="text-sm font-medium">Taux de Productivité</span>
@@ -155,8 +155,8 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
         </div>
 
         {/* Taux de Disponibilité */}
-        <div className={clsx("p-3 rounded-lg", disponibiliteStatus.bgColor)}>
-          <div className="flex items-center justify-between mb-2">
+        <div className={clsx("p-2 rounded-lg", disponibiliteStatus.bgColor)}>
+          <div className="flex items-center justify-between mb-1">
             <div className="flex items-center space-x-2">
               <Clock className="h-4 w-4 text-gray-600" />
               <span className="text-sm font-medium">Taux de Disponibilité</span>
