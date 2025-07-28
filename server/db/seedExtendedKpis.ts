@@ -1,190 +1,253 @@
-import { db } from "../db";
-import { sites, kpiData as kpiRecords } from "@shared/schema";
-import { nanoid } from "nanoid";
+// Script pour peupler la base avec les KPIs étendus
+import { db } from '../db.js';
+import { extendedKpis, sites, programs } from '@shared/schema';
+import { KPI_DEFINITIONS } from './kpi-definitions.js';
 
-// Import correct table from the actual schema
-const activities = sites; // Using sites as placeholder since activities doesn't exist in current schema
+async function seedExtendedKpis() {
+  console.log('🌱 Seeding Extended KPIs...');
 
-// Mapping des nouveaux KPIs avec leurs libellés et métadonnées
-export const EXTENDED_KPI_MAPPING = {
-  // Finance étendus
-  budget: { label: "Budget", domain: "Finance", unit: "MAD", type: "value" },
-  revenue: { label: "Chiffres d'Affaires", domain: "Finance", unit: "MAD", type: "value" },
-  ca_vs_budget: { label: "CA / Budget", domain: "Finance", unit: "%", type: "ratio" },
-  cm_budgeted: { label: "% CM Budgeté", domain: "Finance", unit: "%", type: "percentage" },
-  cm_realized: { label: "% CM Réalisé", domain: "Finance", unit: "%", type: "percentage" },
-  cm_gap: { label: "Écart % CM", domain: "Finance", unit: "%", type: "delta" },
-  ca_per_hour: { label: "CA / Heures Travaillées", domain: "Finance", unit: "MAD", type: "ratio" },
-  
-  // RH étendus
-  hours_worked: { label: "Heures Travaillées", domain: "RH", unit: "Heures", type: "value" },
-  credit_hours: { label: "Dont Heures de Crédit", domain: "RH", unit: "Heures", type: "value" },
-  absenteeism_rate: { label: "Taux d'Absence", domain: "RH", unit: "%", type: "percentage" },
-  productivity_rate: { label: "Taux de Productivité", domain: "RH", unit: "%", type: "percentage" },
-  availability_rate: { label: "Taux de Dispo", domain: "RH", unit: "%", type: "percentage" }
-} as const;
+  // Récupérer les sites existants
+  const allSites = await db.select().from(sites);
+  const allPrograms = await db.select().from(programs);
 
-// Fonctions de génération de valeurs réalistes par type de KPI
-function generateKpiValue(kpiName: keyof typeof EXTENDED_KPI_MAPPING, siteIndex: number, dayOffset: number): number {
-  const baseVariation = Math.sin((dayOffset / 30) * Math.PI * 2) * 0.1; // Variation saisonnière
-  const randomVariation = (Math.random() - 0.5) * 0.15; // Variation aléatoire ±7.5%
-  
-  const ranges = {
-    budget: { min: 500000, max: 2000000, trend: 0 },
-    revenue: { min: 400000, max: 1800000, trend: baseVariation },
-    ca_vs_budget: { min: 0.8, max: 1.2, trend: baseVariation * 0.5 },
-    cm_budgeted: { min: 25, max: 40, trend: 0 },
-    cm_realized: { min: 20, max: 45, trend: baseVariation },
-    cm_gap: { min: -10, max: 10, trend: baseVariation },
-    ca_per_hour: { min: 150, max: 400, trend: baseVariation * 0.8 },
-    hours_worked: { min: 1200, max: 2400, trend: baseVariation * 0.3 },
-    credit_hours: { min: 100, max: 300, trend: randomVariation },
-    absenteeism_rate: { min: 3, max: 12, trend: -baseVariation },
-    productivity_rate: { min: 65, max: 95, trend: baseVariation * 0.6 },
-    availability_rate: { min: 80, max: 98, trend: baseVariation * 0.4 }
-  };
-
-  const range = ranges[kpiName];
-  const siteMultiplier = 1 + (siteIndex * 0.1); // Sites différents ont des performances différentes
-  
-  let baseValue = range.min + Math.random() * (range.max - range.min);
-  baseValue *= (1 + range.trend + randomVariation) * siteMultiplier;
-  
-  return Math.max(range.min, Math.min(range.max, Number(baseValue.toFixed(2))));
-}
-
-// Fonction pour calculer les KPIs dérivés
-function calculateDerivedKpis(kpiValues: Record<string, number>): Record<string, number> {
-  const derived = { ...kpiValues };
-  
-  // CA / Budget ratio
-  if (derived.revenue && derived.budget) {
-    derived.ca_vs_budget = Number((derived.revenue / derived.budget).toFixed(3));
+  if (allSites.length === 0 || allPrograms.length === 0) {
+    console.log('❌ Sites ou programmes manquants. Veuillez d\'abord exécuter les autres scripts de seed.');
+    return;
   }
-  
-  // Écart CM = CM réalisé - CM budgeté
-  if (derived.cm_realized && derived.cm_budgeted) {
-    derived.cm_gap = Number((derived.cm_realized - derived.cm_budgeted).toFixed(2));
-  }
-  
-  // CA par heure = Revenue / Heures travaillées
-  if (derived.revenue && derived.hours_worked) {
-    derived.ca_per_hour = Number((derived.revenue / derived.hours_worked).toFixed(2));
-  }
-  
-  return derived;
-}
 
-export async function generateExtendedKpiRecords(siteIds: string[], activityIds: string[]): Promise<any[]> {
-  const kpiData: any[] = [];
-  const kpiNames = Object.keys(EXTENDED_KPI_MAPPING) as (keyof typeof EXTENDED_KPI_MAPPING)[];
-  
-  console.log(`📊 Generating extended KPI data for ${siteIds.length} sites, ${activityIds.length} activities...`);
-  
-  // Générer 30 jours de données
+  const today = new Date();
+  const kpiRecords = [];
+
+  // Générer des données pour les 30 derniers jours
   for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
-    const date = new Date();
+    const date = new Date(today);
     date.setDate(date.getDate() - dayOffset);
-    
-    for (let siteIndex = 0; siteIndex < siteIds.length; siteIndex++) {
-      const siteId = siteIds[siteIndex];
-      
-      // Prendre quelques activités par site pour ne pas surcharger
-      const siteBatchSize = Math.min(3, activityIds.length);
-      const siteActivities = activityIds.slice(0, siteBatchSize);
-      
-      for (const activityId of siteActivities) {
-        // Générer valeurs de base pour tous les KPIs
-        const rawKpiValues: Record<string, number> = {};
-        
-        for (const kpiName of kpiNames) {
-          rawKpiValues[kpiName] = generateKpiValue(kpiName, siteIndex, dayOffset);
-        }
-        
-        // Calculer les KPIs dérivés
-        const calculatedKpis = calculateDerivedKpis(rawKpiValues);
-        
-        // Créer les enregistrements pour chaque KPI
-        for (const [kpiName, value] of Object.entries(calculatedKpis)) {
-          const kpiMeta = EXTENDED_KPI_MAPPING[kpiName as keyof typeof EXTENDED_KPI_MAPPING];
+
+    for (const site of allSites) {
+      for (const program of allPrograms) {
+        // Générer des KPIs financiers réalistes
+        const financeKpis = {
+          id: undefined,
+          siteId: site.id,
+          programId: program.id,
+          date,
+          category: 'finance' as const,
           
-          kpiData.push({
-            id: nanoid(),
-            siteId,
-            activityId,
-            domain: kpiMeta.domain,
-            name: kpiName,
-            value: value,
-            unit: kpiMeta.unit,
-            date: date.toISOString(),
-            isCritical: Math.random() < 0.05, // 5% de KPIs critiques
-            createdAt: new Date().toISOString()
-          });
-        }
+          // Valeurs financières basées sur le site (multiplicateurs)
+          budget: generateFinanceValue(site.name, 'budget', dayOffset),
+          chiffre_affaires: generateFinanceValue(site.name, 'ca', dayOffset),
+          ca_budget_ratio: generateFinanceValue(site.name, 'ca_ratio', dayOffset),
+          cm_budgete_pct: generateFinanceValue(site.name, 'cm_budget', dayOffset),
+          cm_realise_pct: generateFinanceValue(site.name, 'cm_realise', dayOffset),
+          ecart_cm: generateFinanceValue(site.name, 'ecart_cm', dayOffset),
+          ca_heures_travaillees: generateFinanceValue(site.name, 'ca_heure', dayOffset),
+          opex: generateFinanceValue(site.name, 'opex', dayOffset),
+          
+          // Autres KPIs par défaut null pour cette catégorie
+          heures_travaillees: null,
+          heures_credit_pct: null,
+          taux_absence: null,
+          taux_productivite: null,
+          taux_dispo: null,
+          etp_agent: null,
+          etp_encadrement: null,
+          ratio_encadrement: null,
+          heures_assistance: null,
+          heures_support: null,
+          heures_improduction: null,
+          pct_ass_sup_imp: null,
+          etp_ass_sup: null,
+          taux_productivite_hors_ass: null,
+          ratio_encadrement_avec_ass: null,
+          pct_encadr_cp: null,
+          pct_encadr_cqf: null,
+          pct_encadr_cq_cqf: null,
+          conv_surplus_dispo: null,
+          dmt: null,
+          qs: null,
+        };
+
+        // Générer des KPIs RH réalistes
+        const rhKpis = {
+          id: undefined,
+          siteId: site.id,
+          programId: program.id,
+          date,
+          category: 'rh' as const,
+          
+          // KPIs RH
+          heures_travaillees: generateRhValue(site.name, 'heures_travaillees', dayOffset),
+          heures_credit_pct: generateRhValue(site.name, 'heures_credit_pct', dayOffset),
+          taux_absence: generateRhValue(site.name, 'taux_absence', dayOffset),
+          taux_productivite: generateRhValue(site.name, 'taux_productivite', dayOffset),
+          taux_dispo: generateRhValue(site.name, 'taux_dispo', dayOffset),
+          etp_agent: generateRhValue(site.name, 'etp_agent', dayOffset),
+          etp_encadrement: generateRhValue(site.name, 'etp_encadrement', dayOffset),
+          ratio_encadrement: generateRhValue(site.name, 'ratio_encadrement', dayOffset),
+          heures_assistance: generateRhValue(site.name, 'heures_assistance', dayOffset),
+          heures_support: generateRhValue(site.name, 'heures_support', dayOffset),
+          heures_improduction: generateRhValue(site.name, 'heures_improduction', dayOffset),
+          pct_ass_sup_imp: generateRhValue(site.name, 'pct_ass_sup_imp', dayOffset),
+          etp_ass_sup: generateRhValue(site.name, 'etp_ass_sup', dayOffset),
+          taux_productivite_hors_ass: generateRhValue(site.name, 'taux_productivite_hors_ass', dayOffset),
+          ratio_encadrement_avec_ass: generateRhValue(site.name, 'ratio_encadrement_avec_ass', dayOffset),
+          pct_encadr_cp: generateRhValue(site.name, 'pct_encadr_cp', dayOffset),
+          pct_encadr_cqf: generateRhValue(site.name, 'pct_encadr_cqf', dayOffset),
+          pct_encadr_cq_cqf: generateRhValue(site.name, 'pct_encadr_cq_cqf', dayOffset),
+          
+          // Autres KPIs par défaut null pour cette catégorie
+          budget: null,
+          chiffre_affaires: null,
+          ca_budget_ratio: null,
+          cm_budgete_pct: null,
+          cm_realise_pct: null,
+          ecart_cm: null,
+          ca_heures_travaillees: null,
+          opex: null,
+          conv_surplus_dispo: null,
+          dmt: null,
+          qs: null,
+        };
+
+        // Générer des KPIs Production et Qualité
+        const productionQualiteKpis = {
+          id: undefined,
+          siteId: site.id,
+          programId: program.id,
+          date,
+          category: 'production' as const,
+          
+          // KPIs Production et Qualité
+          conv_surplus_dispo: generateProductionValue(site.name, 'conv_surplus_dispo', dayOffset),
+          dmt: generateProductionValue(site.name, 'dmt', dayOffset),
+          qs: generateQualiteValue(site.name, 'qs', dayOffset),
+          
+          // Autres KPIs par défaut null
+          budget: null,
+          chiffre_affaires: null,
+          ca_budget_ratio: null,
+          cm_budgete_pct: null,
+          cm_realise_pct: null,
+          ecart_cm: null,
+          ca_heures_travaillees: null,
+          opex: null,
+          heures_travaillees: null,
+          heures_credit_pct: null,
+          taux_absence: null,
+          taux_productivite: null,
+          taux_dispo: null,
+          etp_agent: null,
+          etp_encadrement: null,
+          ratio_encadrement: null,
+          heures_assistance: null,
+          heures_support: null,
+          heures_improduction: null,
+          pct_ass_sup_imp: null,
+          etp_ass_sup: null,
+          taux_productivite_hors_ass: null,
+          ratio_encadrement_avec_ass: null,
+          pct_encadr_cp: null,
+          pct_encadr_cqf: null,
+          pct_encadr_cq_cqf: null,
+        };
+
+        kpiRecords.push(financeKpis, rhKpis, productionQualiteKpis);
       }
     }
   }
+
+  // Insérer les données en batch
+  console.log(`Insertion de ${kpiRecords.length} enregistrements KPI étendus...`);
+  await db.insert(extendedKpis).values(kpiRecords);
+
+  console.log('✅ Extended KPIs seeded successfully!');
+}
+
+// Fonctions de génération de données réalistes
+function generateFinanceValue(siteName: string, type: string, dayOffset: number): string {
+  const siteMultipliers = {
+    'Palmier': 1.15,
+    'Marina': 1.08,
+    'Atlas': 0.92,
+    'Maarif': 0.85
+  };
   
-  console.log(`✅ Generated ${kpiData.length} extended KPI records`);
-  return kpiData;
+  const multiplier = siteMultipliers[siteName as keyof typeof siteMultipliers] || 1.0;
+  const variation = Math.sin(dayOffset * 0.1) * 0.05; // Variation cyclique
+  
+  const baseValues = {
+    budget: 120000 * multiplier,
+    ca: 118000 * multiplier * (1 + variation),
+    ca_ratio: 98.5 * (1 + variation),
+    cm_budget: 32.5,
+    cm_realise: 31.8 * (1 + variation * 0.5),
+    ecart_cm: -0.7 + variation,
+    ca_heure: 26.1 * multiplier,
+    opex: 85000 * multiplier
+  };
+  
+  return (baseValues[type as keyof typeof baseValues] || 0).toFixed(2);
 }
 
-// Script de seeding des KPIs étendus
-export async function seedExtendedKpis() {
-  try {
-    console.log('🚀 Starting extended KPI seeding...');
-    
-    // Récupérer les sites et activités existants
-    const allSites = await db.select().from(sites);
-    const allActivities = await db.select().from(activities).limit(10); // Limiter pour les tests
-    
-    if (allSites.length === 0 || allActivities.length === 0) {
-      throw new Error('No sites or activities found. Please run main seed first.');
-    }
-    
-    const siteIds = allSites.map(site => site.id);
-    const activityIds = allActivities.map(activity => activity.id);
-    
-    console.log(`📍 Found ${siteIds.length} sites and ${activityIds.length} activities`);
-    
-    // Générer les données KPI étendues
-    const extendedKpiData = await generateExtendedKpiRecords(siteIds, activityIds);
-    
-    // Insérer par chunks
-    const chunkSize = 500;
-    let totalInserted = 0;
-    
-    for (let i = 0; i < extendedKpiData.length; i += chunkSize) {
-      const chunk = extendedKpiData.slice(i, i + chunkSize);
-      await db.insert(kpiRecords).values(chunk);
-      totalInserted += chunk.length;
-      console.log(`📈 Inserted ${totalInserted}/${extendedKpiData.length} extended KPI records...`);
-    }
-    
-    console.log('🎉 Extended KPI seeding completed successfully!');
-    console.log(`📊 Summary: ${totalInserted} records added across ${siteIds.length} sites`);
-    
-    return { 
-      insertedRecords: totalInserted, 
-      sites: siteIds.length, 
-      activities: activityIds.length 
-    };
-    
-  } catch (error) {
-    console.error('❌ Extended KPI seeding failed:', error);
-    throw error;
-  }
+function generateRhValue(siteName: string, type: string, dayOffset: number): string {
+  const siteMultipliers = {
+    'Palmier': 1.05,
+    'Marina': 1.02,
+    'Atlas': 0.98,
+    'Maarif': 0.95
+  };
+  
+  const multiplier = siteMultipliers[siteName as keyof typeof siteMultipliers] || 1.0;
+  const variation = Math.cos(dayOffset * 0.08) * 0.03;
+  
+  const baseValues = {
+    heures_travaillees: 4520 * multiplier,
+    heures_credit_pct: 8.5 + variation,
+    taux_absence: 6.8 - variation,
+    taux_productivite: 84.2 * (1 + variation),
+    taux_dispo: 93.1 * (1 + variation * 0.5),
+    etp_agent: 196 * multiplier,
+    etp_encadrement: 28 * multiplier,
+    ratio_encadrement: 12.5,
+    heures_assistance: 150 * multiplier,
+    heures_support: 120 * multiplier,
+    heures_improduction: 45 * multiplier,
+    pct_ass_sup_imp: 7.2 + variation,
+    etp_ass_sup: 8.5 * multiplier,
+    taux_productivite_hors_ass: 91.4 * (1 + variation),
+    ratio_encadrement_avec_ass: 14.8,
+    pct_encadr_cp: 15.2,
+    pct_encadr_cqf: 12.8,
+    pct_encadr_cq_cqf: 28.0
+  };
+  
+  return (baseValues[type as keyof typeof baseValues] || 0).toFixed(2);
 }
 
-// Run seeding if called directly
+function generateProductionValue(siteName: string, type: string, dayOffset: number): string {
+  const variation = Math.sin(dayOffset * 0.12) * 0.04;
+  
+  const baseValues = {
+    conv_surplus_dispo: 15.6 * (1 + variation),
+    dmt: 485.2 * (1 + variation * 0.3)
+  };
+  
+  return (baseValues[type as keyof typeof baseValues] || 0).toFixed(2);
+}
+
+function generateQualiteValue(siteName: string, type: string, dayOffset: number): string {
+  const variation = Math.cos(dayOffset * 0.15) * 0.02;
+  
+  const baseValues = {
+    qs: 88.5 * (1 + variation)
+  };
+  
+  return (baseValues[type as keyof typeof baseValues] || 0).toFixed(2);
+}
+
+// Exécuter le script si appelé directement
 if (import.meta.url === `file://${process.argv[1]}`) {
-  seedExtendedKpis()
-    .then(result => {
-      console.log('Extended KPI seeding result:', result);
-      process.exit(0);
-    })
-    .catch(error => {
-      console.error('Extended KPI seeding error:', error);
-      process.exit(1);
-    });
+  seedExtendedKpis().catch(console.error).finally(() => process.exit());
 }
+
+export { seedExtendedKpis };

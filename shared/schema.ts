@@ -2,8 +2,8 @@ import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, pgE
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Enum for KPI categories
-export const kpiCategoryEnum = pgEnum("kpi_category", ["Finance", "Production", "RH", "Qualite", "Televente"]);
+// Enum for KPI categories (extended)
+export const kpiCategoryEnum = pgEnum("kpi_category", ["finance", "production", "rh", "qualite", "televente"]);
 
 // Enum for KPI alert levels
 export const alertLevelEnum = pgEnum("alert_level", ["A_Surveiller", "Alarmant", "Critique"]);
@@ -71,6 +71,54 @@ export const alertRules = pgTable("alert_rules", {
 });
 
 // Triggered alerts table
+// Table des KPIs étendus (nouveaux KPIs intégrés)
+export const extendedKpis = pgTable("extended_kpis", {
+  id: serial("id").primaryKey(),
+  siteId: integer("site_id").references(() => sites.id),
+  programId: integer("program_id").references(() => programs.id),
+  date: timestamp("date").notNull(),
+  category: kpiCategoryEnum("category").notNull(),
+  
+  // KPIs Financiers
+  budget: decimal("budget", { precision: 12, scale: 2 }),
+  chiffre_affaires: decimal("chiffre_affaires", { precision: 12, scale: 2 }),
+  ca_budget_ratio: decimal("ca_budget_ratio", { precision: 5, scale: 2 }),
+  cm_budgete_pct: decimal("cm_budgete_pct", { precision: 5, scale: 2 }),
+  cm_realise_pct: decimal("cm_realise_pct", { precision: 5, scale: 2 }),
+  ecart_cm: decimal("ecart_cm", { precision: 5, scale: 2 }),
+  ca_heures_travaillees: decimal("ca_heures_travaillees", { precision: 8, scale: 2 }),
+  opex: decimal("opex", { precision: 12, scale: 2 }),
+  
+  // KPIs RH
+  heures_travaillees: decimal("heures_travaillees", { precision: 8, scale: 2 }),
+  heures_credit_pct: decimal("heures_credit_pct", { precision: 5, scale: 2 }),
+  taux_absence: decimal("taux_absence", { precision: 5, scale: 2 }),
+  taux_productivite: decimal("taux_productivite", { precision: 5, scale: 2 }),
+  taux_dispo: decimal("taux_dispo", { precision: 5, scale: 2 }),
+  etp_agent: decimal("etp_agent", { precision: 6, scale: 2 }),
+  etp_encadrement: decimal("etp_encadrement", { precision: 6, scale: 2 }),
+  ratio_encadrement: decimal("ratio_encadrement", { precision: 5, scale: 2 }),
+  heures_assistance: decimal("heures_assistance", { precision: 8, scale: 2 }),
+  heures_support: decimal("heures_support", { precision: 8, scale: 2 }),
+  heures_improduction: decimal("heures_improduction", { precision: 8, scale: 2 }),
+  pct_ass_sup_imp: decimal("pct_ass_sup_imp", { precision: 5, scale: 2 }),
+  etp_ass_sup: decimal("etp_ass_sup", { precision: 6, scale: 2 }),
+  taux_productivite_hors_ass: decimal("taux_productivite_hors_ass", { precision: 5, scale: 2 }),
+  ratio_encadrement_avec_ass: decimal("ratio_encadrement_avec_ass", { precision: 5, scale: 2 }),
+  pct_encadr_cp: decimal("pct_encadr_cp", { precision: 5, scale: 2 }),
+  pct_encadr_cqf: decimal("pct_encadr_cqf", { precision: 5, scale: 2 }),
+  pct_encadr_cq_cqf: decimal("pct_encadr_cq_cqf", { precision: 5, scale: 2 }),
+  
+  // KPIs Production
+  conv_surplus_dispo: decimal("conv_surplus_dispo", { precision: 5, scale: 2 }),
+  dmt: decimal("dmt", { precision: 6, scale: 2 }), // Durée en minutes
+  
+  // KPIs Qualité
+  qs: decimal("qs", { precision: 5, scale: 2 }),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // KPI Glossary table pour les définitions et seuils
 export const kpiGlossary = pgTable("kpi_glossary", {
   id: serial("id").primaryKey(),
@@ -119,6 +167,7 @@ export const insertKpiDataSchema = createInsertSchema(kpiData).omit({ id: true, 
 export const insertAlertRuleSchema = createInsertSchema(alertRules).omit({ id: true, createdAt: true });
 export const insertTriggeredAlertSchema = createInsertSchema(triggeredAlerts).omit({ id: true, createdAt: true, acknowledgedAt: true });
 export const insertKpiGlossarySchema = createInsertSchema(kpiGlossary).omit({ id: true, createdAt: true });
+export const insertExtendedKpisSchema = createInsertSchema(extendedKpis).omit({ id: true, createdAt: true });
 
 // Types
 export type User = typeof users.$inferSelect;
@@ -133,6 +182,8 @@ export type AlertRule = typeof alertRules.$inferSelect;
 export type InsertAlertRule = z.infer<typeof insertAlertRuleSchema>;
 export type TriggeredAlert = typeof triggeredAlerts.$inferSelect;
 export type InsertTriggeredAlert = z.infer<typeof insertTriggeredAlertSchema>;
+export type ExtendedKpis = typeof extendedKpis.$inferSelect;
+export type InsertExtendedKpis = z.infer<typeof insertExtendedKpisSchema>;
 
 // Additional types for API responses
 export type KpiMetrics = {

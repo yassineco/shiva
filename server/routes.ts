@@ -655,6 +655,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Import et utilisation des routes KPIs étendus
+  const extendedKpisRoutes = await import('./routes/extendedKpis.js');
+  app.use('/api/extended-kpis', extendedKpisRoutes.default);
+
   const httpServer = createServer(app);
   
   // Setup WebSocket for real-time alerts
