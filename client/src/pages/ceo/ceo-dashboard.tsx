@@ -15,6 +15,7 @@ import { useLocation } from 'wouter';
 
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
+import { Radar6KpiCard } from '../../components/kpi/Radar6KpiCard';
 import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
@@ -302,6 +303,40 @@ export default function CeoDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
+              {/* Radar Diagnostic Mensuel */}
+              <div className="mb-6">
+                <Radar6KpiCard 
+                  data={{
+                    completudeBudget: selectedPeriod === 'current-month' ? 93.8 : 
+                                      selectedPeriod === 'last-month' ? 98.5 :
+                                      selectedPeriod === 'current-quarter' ? 89.2 :
+                                      selectedPeriod === 'current-semester' ? 91.7 : 88.4,
+                    cmRealise: selectedPeriod === 'current-month' ? 30.2 : 
+                               selectedPeriod === 'last-month' ? 32.1 :
+                               selectedPeriod === 'current-quarter' ? 29.8 :
+                               selectedPeriod === 'current-semester' ? 31.4 : 30.8,
+                    caParHeure: selectedPeriod === 'current-month' ? 1400 : 
+                                selectedPeriod === 'last-month' ? 1210 :
+                                selectedPeriod === 'current-quarter' ? 1280 :
+                                selectedPeriod === 'current-semester' ? 1300 : 1250,
+                    tauxAbsence: selectedPeriod === 'current-month' ? 2.5 : 
+                                 selectedPeriod === 'last-month' ? 5.8 :
+                                 selectedPeriod === 'current-quarter' ? 3.2 :
+                                 selectedPeriod === 'current-semester' ? 4.1 : 3.8,
+                    tauxProductivite: selectedPeriod === 'current-month' ? 92.0 : 
+                                      selectedPeriod === 'last-month' ? 88.0 :
+                                      selectedPeriod === 'current-quarter' ? 90.5 :
+                                      selectedPeriod === 'current-semester' ? 89.2 : 91.1,
+                    assSupImp: selectedPeriod === 'current-month' ? 25.5 : 
+                               selectedPeriod === 'last-month' ? 28.2 :
+                               selectedPeriod === 'current-quarter' ? 22.8 :
+                               selectedPeriod === 'current-semester' ? 24.1 : 26.3,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className=""
+                />
+              </div>
+
               {/* Première ligne - 3 composants principaux */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 {/* Composant Finance compact */}
