@@ -49,7 +49,7 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
   return (
     <Card className={clsx(
       "rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300",
-      "border-l-4",
+      "border-l-4 h-80", // Hauteur fixe identique
       {
         "border-l-green-500 bg-gradient-to-br from-green-50 to-green-100": status.color === 'success' || status.color === 'good',
         "border-l-yellow-500 bg-gradient-to-br from-yellow-50 to-yellow-100": status.color === 'warning',
@@ -79,7 +79,7 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
         </CardTitle>
       </CardHeader>
       
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 flex flex-col h-full">
         {/* Valeurs principales */}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">
@@ -137,7 +137,7 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
         </div>
 
         {/* Interprétation */}
-        <div className="pt-1">
+        <div className="flex-grow flex flex-col justify-end pt-1">
           <p className={clsx(
             "text-xs font-medium text-center",
             {

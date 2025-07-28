@@ -307,7 +307,7 @@ export default function CeoDashboard() {
                     currency: 'EUR',
                     period: PERIOD_OPTIONS[selectedPeriod]
                   }}
-                  className="h-fit"
+                  className=""
                 />
                 
                 {/* Composant Marge Contributive */}
@@ -320,7 +320,7 @@ export default function CeoDashboard() {
                               selectedPeriod === 'current-semester' ? 31.4 : 30.8,
                     period: PERIOD_OPTIONS[selectedPeriod]
                   }}
-                  className="h-fit"
+                  className=""
                 />
               </div>
             </CardContent>
