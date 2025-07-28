@@ -22,31 +22,31 @@ import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
 import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
 import { PeriodFilter, type PeriodType, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
-// Mapping des activités par site basé sur jobcodes authentiques
+// Mapping des activités par site selon fichier jobcodes authentiques fourni
 const activitiesBySite = {
-  1: [ // Palmier - BU PALMIER (top activités principales)
-    { id: 1, name: "Orange Convergent Service Client", jobcode: "MAPALORGCC4", sector: "Service client" },
-    { id: 11, name: "La Poste Mobile SC", jobcode: "MAPALLAPCC1", sector: "Service client" },
-    { id: 12, name: "Orange TLV", jobcode: "MAPALORGCC5", sector: "Télévente" },
-    { id: 13, name: "Total Energie", jobcode: "MAPALDENBO1", sector: "Service client" },
+  1: [ // Palmier - BU PALMIER (activités principales du mapping)
+    { id: 1, name: "Orange Convergent Service Client", jobcode: "MAPALORGCC4", operation: "ORANGE AC", sector: "Service client" },
+    { id: 11, name: "La Poste Mobile SC", jobcode: "MAPALLAPCC1", operation: "LPM SC", sector: "Service client" },
+    { id: 12, name: "Orange TLV", jobcode: "MAPALORGCC5", operation: "ORANGE RCP", sector: "Télévente" },
+    { id: 13, name: "Direct Energie", jobcode: "MAPALDENBO1", operation: "TOTAL ENERGIE", sector: "Service client" },
   ],
-  2: [ // Marina - BU MARINA (top activités principales)
-    { id: 2, name: "Engie TLV", jobcode: "MAMARENGSA1", sector: "Télévente" },
-    { id: 21, name: "Engie SC", jobcode: "MAMARENGCC1", sector: "Service client" },
-    { id: 22, name: "Uber (Multi-activités)", jobcode: "MAMARUBRCC1", sector: "Service client" },
-    { id: 23, name: "Danone", jobcode: "MAMARDANCC1", sector: "Service client" },
+  2: [ // Marina - BU MARINA (activités principales du mapping)
+    { id: 2, name: "Engie TLV", jobcode: "MAMARENGSA1", operation: "ENGIE TLV AS", sector: "Télévente" },
+    { id: 21, name: "Engie SC", jobcode: "MAMARENGCC1", operation: "ENGIE SC", sector: "Service client" },
+    { id: 22, name: "Uber Data Entry", jobcode: "MAMARUBRCC1", operation: "UBER", sector: "Service client" },
+    { id: 23, name: "Danone", jobcode: "MAMARDANCC1", operation: "DANONE", sector: "Service client" },
   ],
-  3: [ // Maarif - BU MEDINA (top activités principales)
-    { id: 3, name: "Free Everest", jobcode: "MAMEDFRECC1", sector: "Rétention" },
-    { id: 31, name: "Free ACF", jobcode: "MAMEDFRECC2", sector: "Service client" },
-    { id: 32, name: "Free Télévente", jobcode: "MAMEDFRESA1", sector: "Télévente" },
-    { id: 33, name: "Beaumanoir", jobcode: "MAMEDBMRCC1", sector: "Service client" },
+  3: [ // Maarif - BU MEDINA (activités principales du mapping)
+    { id: 3, name: "Free Everest", jobcode: "MAMEDFRECC1", operation: "FREE RET", sector: "Rétention" },
+    { id: 31, name: "Free ACF", jobcode: "MAMEDFRECC2", operation: "FREE ACF", sector: "Service client" },
+    { id: 32, name: "Free Télévente", jobcode: "MAMEDFRESA1", operation: "FREE TLV", sector: "Télévente" },
+    { id: 33, name: "Beaumanoir", jobcode: "MAMEDBMRCC1", operation: "BEAUMANOIR", sector: "Service client" },
   ],
-  4: [ // Atlas - BU ATLAS (top activités principales)
-    { id: 4, name: "Bouygues Telecom SC", jobcode: "MAATLBTLCC1", sector: "Service client" },
-    { id: 41, name: "Bouygues Telecom TLV", jobcode: "MAATLBTLSA1", sector: "Télévente" },
-    { id: 42, name: "ENI SC", jobcode: "MAATLENICC5", sector: "Service client" },
-    { id: 43, name: "ENI TLV", jobcode: "MAATLENISA1", sector: "Télévente" },
+  4: [ // Atlas - BU ATLAS (activités principales du mapping)
+    { id: 4, name: "Bouygues Telecom SC", jobcode: "MAATLBTLCC1", operation: "BOUYGUES SC", sector: "Service client" },
+    { id: 41, name: "Bouygues Telecom TLV", jobcode: "MAATLBTLSA1", operation: "BOUYGUES TLV", sector: "Télévente" },
+    { id: 42, name: "ENI SC", jobcode: "MAATLENICC5", operation: "ENI SC", sector: "Service client" },
+    { id: 43, name: "ENI TLV", jobcode: "MAATLENISA1", operation: "ENI TLV", sector: "Télévente" },
   ]
 };
 
