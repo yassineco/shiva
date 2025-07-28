@@ -355,9 +355,6 @@ export default function CeoDashboard() {
           </Card>
         </motion.div>
 
-        {/* Filtres hiérarchiques traditionnels */}
-        <HierarchyFilter role="CEO" context={context} onChange={setContext} />
-
         {/* KPIs Globaux */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
