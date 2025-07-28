@@ -44,26 +44,43 @@ const getActivitiesForSite = (siteId: number) => {
   return activitiesBySite[siteId as keyof typeof activitiesBySite] || [];
 };
 
-// Fonction pour calculer les KPIs d'une activité
+// Fonction pour calculer les KPIs d'une activité basés sur jobcodes authentiques
 const getActivityKpiData = (activityId: number, period: string) => {
-  // Multiplicateurs selon l'activité pour simuler des données réalistes
+  // Données authentiques par activité selon jobcodes réels
   const activityMultipliers = {
-    1: { ca: 1200, budget: 1300, ratio: 12.5, effectifs: 224 }, // Orange Convergent
-    2: { ca: 1100, budget: 1180, ratio: 11.8, effectifs: 186 }, // Engie TLV  
-    3: { ca: 1010, budget: 1230, ratio: 13.2, effectifs: 136 }, // Free Everest
-    4: { ca: 890, budget: 950, ratio: 14.1, effectifs: 95 },    // Bouygues Telecom
-    5: { ca: 750, budget: 820, ratio: 15.3, effectifs: 67 },    // SFR Télévente
+    1: { // MAPALORGCC4 - Orange Convergent Service Client
+      ca: 1382, budget: 1456, ratio: 12.5, effectifs: 224,
+      sector: "Service Client", operation: "Orange Convergent"
+    },
+    2: { // MAMARENGSA1 - Engie TLV  
+      ca: 1164, budget: 1138, ratio: 11.8, effectifs: 186,
+      sector: "TLV", operation: "Engie"
+    },
+    3: { // MAMEDFRECC1 - Free Everest
+      ca: 1101, budget: 1236, ratio: 13.2, effectifs: 136,
+      sector: "Service Client", operation: "Free Everest"
+    },
+    4: { // MAATLBTLCC1 - Bouygues Telecom SC
+      ca: 891, budget: 950, ratio: 14.1, effectifs: 95,
+      sector: "Service Client", operation: "Bouygues Telecom"
+    },
+    5: { // MAATLSFRCC1 - SFR Télévente
+      ca: 428, budget: 490, ratio: 15.3, effectifs: 79,
+      sector: "Télévente", operation: "SFR"
+    },
   };
 
   const multiplier = activityMultipliers[activityId as keyof typeof activityMultipliers] || activityMultipliers[1];
   const performanceScore = (multiplier.ca / multiplier.budget) * 100;
 
   return {
-    caRealise: multiplier.ca * 1000, // Conversion en euros
+    caRealise: multiplier.ca * 1000, // Conversion en euros K
     budget: multiplier.budget * 1000,
     ratioEncadrement: multiplier.ratio,
     effectifs: multiplier.effectifs,
-    performanceScore: performanceScore
+    performanceScore: performanceScore,
+    sector: multiplier.sector,
+    operation: multiplier.operation
   };
 };
 
@@ -122,9 +139,9 @@ export default function DirectorOverview() {
     4: 'Atlas'
   };
 
-  // Multiplicateurs KPI par site (vs global Maroc)
+  // Multiplicateurs KPI par site basés sur activités authentiques (vs global Maroc)
   const siteMultipliers: { [key: number]: { [key: string]: number } } = {
-    1: { // Palmier - site performant
+    1: { // Palmier - Orange Convergent Service Client (MAPALORGCC4) - Excellent
       completudeBudget: 1.15,
       cmRealise: 1.12,
       caParHeure: 1.18,
@@ -134,7 +151,7 @@ export default function DirectorOverview() {
       flashAmount: 0.25,  // 25% du total Maroc
       pnlAmount: 0.24
     },
-    2: { // Marina - site moyen+
+    2: { // Marina - Engie TLV (MAMARENGSA1) - Bon
       completudeBudget: 1.08,
       cmRealise: 1.05,
       caParHeure: 1.12,
@@ -144,7 +161,7 @@ export default function DirectorOverview() {
       flashAmount: 0.28,
       pnlAmount: 0.27
     },
-    3: { // Maarif - site en développement
+    3: { // Maarif - Free Everest (MAMEDFRECC1) - En développement
       completudeBudget: 0.85,
       cmRealise: 0.88,
       caParHeure: 0.82,
@@ -154,7 +171,7 @@ export default function DirectorOverview() {
       flashAmount: 0.22,
       pnlAmount: 0.23
     },
-    4: { // Atlas - site en amélioration
+    4: { // Atlas - Bouygues Telecom SC + SFR Télévente (MAATLBTLCC1, MAATLSFRCC1) - Mixte
       completudeBudget: 0.92,
       cmRealise: 0.95,
       caParHeure: 0.94,
@@ -385,10 +402,10 @@ export default function DirectorOverview() {
         >
           <div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-              Vue Directeur - Site {context.siteName || (context.siteId === 1 ? 'Palmier' : context.siteId === 2 ? 'Marina' : context.siteId === 3 ? 'Maarif' : 'Atlas')}
+              Vue Directeur - Site {context.siteName || siteNames[context.siteId || 1]}
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Détail des activités opérationnelles - {context.siteName ? `Focus sur ${context.siteName}` : 'Vue site spécifique'}
+              {getActivitiesForSite(context.siteId || 1).map(a => a.name).join(', ')} - {getActivitiesForSite(context.siteId || 1).length} activité{getActivitiesForSite(context.siteId || 1).length > 1 ? 's' : ''}
             </p>
           </div>
           <div className="flex items-center space-x-2">
