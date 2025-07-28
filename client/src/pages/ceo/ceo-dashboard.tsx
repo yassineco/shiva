@@ -19,6 +19,7 @@ import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
 import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
+import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
 import { PeriodFilter, type PeriodType, getFinancialDataByPeriod, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function CeoDashboard() {
@@ -300,7 +301,7 @@ export default function CeoDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5 gap-6">
                 {/* Composant Finance compact */}
                 <FinanceKpiCard 
                   data={{
@@ -361,6 +362,26 @@ export default function CeoDashboard() {
                                        selectedPeriod === 'last-month' ? 22.0 :
                                        selectedPeriod === 'current-quarter' ? 16.8 :
                                        selectedPeriod === 'current-semester' ? 18.5 : 15.2,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className=""
+                />
+                
+                {/* Composant Structure Encadrement */}
+                <StaffingStructureCard 
+                  data={{
+                    etpAgent: selectedPeriod === 'current-month' ? 142 : 
+                              selectedPeriod === 'last-month' ? 156 :
+                              selectedPeriod === 'current-quarter' ? 148 :
+                              selectedPeriod === 'current-semester' ? 151 : 145,
+                    etpEncadrement: selectedPeriod === 'current-month' ? 12 : 
+                                    selectedPeriod === 'last-month' ? 15 :
+                                    selectedPeriod === 'current-quarter' ? 14 :
+                                    selectedPeriod === 'current-semester' ? 14 : 13,
+                    ratioEncadrementN1: selectedPeriod === 'current-month' ? 8.2 : 
+                                        selectedPeriod === 'last-month' ? 9.1 :
+                                        selectedPeriod === 'current-quarter' ? 8.8 :
+                                        selectedPeriod === 'current-semester' ? 9.0 : 8.6,
                     period: PERIOD_OPTIONS[selectedPeriod]
                   }}
                   className=""
