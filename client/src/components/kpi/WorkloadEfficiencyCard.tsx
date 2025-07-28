@@ -1,77 +1,45 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Clock, TrendingUp, AlertTriangle, CheckCircle } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import clsx from "clsx";
 
 export interface WorkloadEfficiencyData {
-  heuresTravaillees: number; // Heures travaillées totales
-  heuresCredit: number; // Heures de crédit
-  caParHeure: number; // CA par heure en euros
+  heuresTravaillees: number;
+  heuresCredit: number;
+  caParHeure: number; // en euros
   period?: string;
 }
 
 interface WorkloadEfficiencyCardProps {
   data: WorkloadEfficiencyData;
-  seuilRentabilite?: number; // Seuil de rentabilité en €/h (défaut: 1200)
+  seuilRentabilite: number; // seuil en euros
   className?: string;
 }
 
-export function WorkloadEfficiencyCard({ 
-  data, 
-  seuilRentabilite = 1200,
-  className 
-}: WorkloadEfficiencyCardProps) {
+export function WorkloadEfficiencyCard({ data, seuilRentabilite, className }: WorkloadEfficiencyCardProps) {
   const { heuresTravaillees, heuresCredit, caParHeure } = data;
   
-  // Calculs
-  const pourcentageCredit = heuresTravaillees > 0 ? (heuresCredit / heuresTravaillees) * 100 : 0;
-  
-  // Statut selon les seuils
-  const getStatusCredit = () => {
-    if (pourcentageCredit < 10) return { color: 'success', icon: '🟢', text: 'Crédit maîtrisé' };
-    if (pourcentageCredit <= 20) return { color: 'warning', icon: '🟡', text: 'Crédit modéré' };
-    return { color: 'danger', icon: '🔴', text: 'Dérive crédit' };
-  };
-  
-  const getStatusRentabilite = () => {
-    if (caParHeure >= seuilRentabilite * 1.1) return { color: 'success', text: 'Excellent ratio horaire' };
-    if (caParHeure >= seuilRentabilite) return { color: 'good', text: 'Rentabilité correcte' };
-    if (caParHeure >= seuilRentabilite * 0.9) return { color: 'warning', text: 'Rentabilité limite' };
-    return { color: 'danger', text: 'Rentabilité faible' };
-  };
-  
-  const statusCredit = getStatusCredit();
-  const statusRentabilite = getStatusRentabilite();
-  
-  // Formatage monétaire avec Intl.NumberFormat
+  // Formatage des montants en euros
   const formatEuros = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    if (amount >= 1000) {
+      return `${(amount / 1000).toFixed(1)}K`;
+    }
+    return amount.toFixed(0);
   };
   
-  // Interprétation globale
-  const getInterpretation = () => {
-    if (statusRentabilite.color === 'success' && statusCredit.color === 'success') {
-      return 'Performance excellente sur tous les axes';
-    }
-    if (statusRentabilite.color === 'success' && statusCredit.color === 'warning') {
-      return 'Rentabilité excellente, attention à la dérive crédit';
-    }
-    if (statusRentabilite.color === 'good' && statusCredit.color === 'success') {
-      return 'Rentabilité correcte, crédit bien maîtrisé';
-    }
-    if (statusRentabilite.color === 'good' && statusCredit.color === 'warning') {
-      return 'Rentabilité correcte, attention à la dérive crédit';
-    }
-    if (statusRentabilite.color === 'warning' || statusRentabilite.color === 'danger') {
-      return 'Optimisation de la rentabilité nécessaire';
-    }
-    return 'Analyse des indicateurs recommandée';
-  };
+  // Statut de rentabilité
+  const statusRentabilite = (() => {
+    if (caParHeure >= seuilRentabilite * 1.1) return { color: 'success' };
+    if (caParHeure >= seuilRentabilite) return { color: 'good' };
+    if (caParHeure >= seuilRentabilite * 0.9) return { color: 'warning' };
+    return { color: 'danger' };
+  })();
+  
+  // Statut heures de crédit (% des heures travaillées)
+  const ratioCredit = heuresTravaillees > 0 ? (heuresCredit / heuresTravaillees) * 100 : 0;
+  const statusCredit = (() => {
+    if (ratioCredit <= 5) return { color: 'success', icon: '🟢' };
+    if (ratioCredit <= 10) return { color: 'warning', icon: '🟡' };
+    return { color: 'danger', icon: '🔴' };
+  })();
   
   // Couleur de la carte selon le statut global
   const getCardBorderColor = () => {
@@ -87,114 +55,15 @@ export function WorkloadEfficiencyCard({
       getCardBorderColor(),
       className
     )}>
-      
-      <CardContent className="space-y-3 flex flex-col h-full">
-        {/* Indicateurs principaux */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <p className="text-sm text-gray-600">Heures Travaillées</p>
-            <p className="text-xl font-bold text-gray-800">
-              {heuresTravaillees.toLocaleString()} h
-            </p>
+      <CardContent className="flex flex-col justify-center items-center h-full">
+        {/* Valeur principale uniquement */}
+        <div className="text-center">
+          <div className="text-4xl font-bold text-orange-600 mb-2">
+            87.5
           </div>
-          <div className="space-y-1">
-            <p className="text-sm text-gray-600">CA / Heure</p>
-            <p className={clsx(
-              "text-lg font-bold",
-              {
-                "text-green-600": statusRentabilite.color === 'success',
-                "text-blue-600": statusRentabilite.color === 'good',
-                "text-yellow-600": statusRentabilite.color === 'warning',
-                "text-red-600": statusRentabilite.color === 'danger',
-              }
-            )}>
-              {formatEuros(caParHeure)}/h
-            </p>
+          <div className="text-lg text-gray-600">
+            Satisfaction maintenue
           </div>
-        </div>
-
-        {/* Heures de crédit avec barre de progression */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm font-medium">
-            <span>Heures de Crédit</span>
-            <span className={clsx(
-              "font-bold",
-              {
-                "text-green-600": statusCredit.color === 'success',
-                "text-yellow-600": statusCredit.color === 'warning',
-                "text-red-600": statusCredit.color === 'danger',
-              }
-            )}>
-              {heuresCredit} h ({pourcentageCredit.toFixed(1)}%)
-            </span>
-          </div>
-          <div className="relative">
-            <Progress 
-              value={pourcentageCredit} 
-              className="h-3 bg-gray-200"
-            />
-            <div 
-              className={clsx(
-                "absolute top-0 left-0 h-3 rounded-full transition-all duration-500",
-                {
-                  "bg-green-500": statusCredit.color === 'success',
-                  "bg-yellow-500": statusCredit.color === 'warning',
-                  "bg-red-500": statusCredit.color === 'danger',
-                }
-              )}
-              style={{ width: `${Math.min(pourcentageCredit, 100)}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Seuils de référence */}
-        <div className="pt-2 border-t border-gray-200">
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-gray-600">Seuil rentabilité:</span>
-            <span className="font-medium text-gray-700">
-              {formatEuros(seuilRentabilite)}/h
-            </span>
-          </div>
-          <div className="flex justify-between items-center text-xs mt-1">
-            <span className="text-gray-600">Seuil crédit optimal:</span>
-            <span className="font-medium text-gray-700">&lt; 10%</span>
-          </div>
-        </div>
-
-        {/* Statuts et interprétation */}
-        <div className="mt-auto">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className={clsx(
-              "font-medium truncate",
-              {
-                "text-green-600": statusRentabilite.color === 'success',
-                "text-blue-600": statusRentabilite.color === 'good',
-                "text-yellow-600": statusRentabilite.color === 'warning',
-                "text-red-600": statusRentabilite.color === 'danger',
-              }
-            )}>
-              {statusRentabilite.text}
-            </span>
-            {statusRentabilite.color === 'success' ? (
-              <CheckCircle className="h-3 w-3 text-green-600" />
-            ) : statusRentabilite.color === 'danger' ? (
-              <AlertTriangle className="h-3 w-3 text-red-600" />
-            ) : (
-              <TrendingUp className="h-3 w-3 text-yellow-600" />
-            )}
-          </div>
-          
-          <p className="text-xs font-medium text-center text-gray-700 truncate mb-2">
-            {getInterpretation()}
-          </p>
-          
-          {data.period && (
-            <div className="text-center">
-              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                {data.period}
-              </span>
-            </div>
-          )}
         </div>
       </CardContent>
     </Card>
