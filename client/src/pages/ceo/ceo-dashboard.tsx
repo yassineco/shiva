@@ -287,6 +287,69 @@ export default function CeoDashboard() {
           />
         </motion.div>
 
+        {/* KPIs Globaux */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+        >
+          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">CA Global</CardTitle>
+              <TrendingUp className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{(mockData.globalRevenue / 1000000).toFixed(1)}M€</div>
+              <p className="text-xs opacity-80">+12.5% vs N-1</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Marge Consolidée</CardTitle>
+              <Target className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{mockData.consolidatedMargin}%</div>
+              <p className="text-xs opacity-80">+2.1% vs objectif</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Effectifs Totaux</CardTitle>
+              <Users className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">80M / 545A</div>
+              <p className="text-xs opacity-80">625 collaborateurs</p>
+              {/* Explication détaillée */}
+              <div className="mt-3 p-2 bg-white/10 rounded border border-white/20">
+                <div className="text-xs space-y-1">
+                  <div className="font-medium">Répartition :</div>
+                  <div>• <span className="font-semibold">80 Managers</span> (encadrement)</div>
+                  <div>• <span className="font-semibold">545 Agents</span> (opérationnels)</div>
+                  <div className="text-white/90 font-medium mt-1 pt-1 border-t border-white/20">
+                    Ratio d'encadrement : 1 manager pour 7 agents
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">COPC Score</CardTitle>
+              <BarChart3 className="h-4 w-4" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">87.5</div>
+              <p className="text-xs opacity-80">Certification maintenue</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
         {/* Performance par Site (DEUXIÈME PRIORITÉ) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -355,68 +418,7 @@ export default function CeoDashboard() {
           </Card>
         </motion.div>
 
-        {/* KPIs Globaux */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-        >
-          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">CA Global</CardTitle>
-              <TrendingUp className="h-4 w-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{(mockData.globalRevenue / 1000000).toFixed(1)}M€</div>
-              <p className="text-xs opacity-80">+12.5% vs N-1</p>
-            </CardContent>
-          </Card>
 
-          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Marge Consolidée</CardTitle>
-              <Target className="h-4 w-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{mockData.consolidatedMargin}%</div>
-              <p className="text-xs opacity-80">+2.1% vs objectif</p>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Effectifs Totaux</CardTitle>
-              <Users className="h-4 w-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">80M / 545A</div>
-              <p className="text-xs opacity-80">625 collaborateurs</p>
-              {/* Explication détaillée */}
-              <div className="mt-3 p-2 bg-white/10 rounded border border-white/20">
-                <div className="text-xs space-y-1">
-                  <div className="font-medium">Répartition :</div>
-                  <div>• <span className="font-semibold">80 Managers</span> (encadrement)</div>
-                  <div>• <span className="font-semibold">545 Agents</span> (opérationnels)</div>
-                  <div className="text-white/90 font-medium mt-1 pt-1 border-t border-white/20">
-                    Ratio d'encadrement : 1 manager pour 7 agents
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">COPC Score</CardTitle>
-              <BarChart3 className="h-4 w-4" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">87.5</div>
-              <p className="text-xs opacity-80">Certification maintenue</p>
-            </CardContent>
-          </Card>
-        </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Revenue Trend */}
