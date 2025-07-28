@@ -593,7 +593,11 @@ export default function DirectorOverview() {
                                    performanceScore >= 75 ? 'text-orange-600 bg-orange-100' : 'text-red-600 bg-red-100';
                   
                   return (
-                    <Card key={activity.id} className="hover:shadow-md transition-shadow duration-200 border-l-4 border-blue-400">
+                    <Card 
+                      key={activity.id} 
+                      className="hover:shadow-lg hover:scale-105 transition-all duration-200 border-l-4 border-blue-400 cursor-pointer"
+                      onClick={() => setLocation(`/activity/${activity.id}`)}
+                    >
                       <CardContent className="p-4">
                         {/* Header avec nom activité et score */}
                         <div className="flex justify-between items-start mb-3">
@@ -630,6 +634,13 @@ export default function DirectorOverview() {
                             <span className="font-medium text-gray-700">
                               {activityData.effectifs}
                             </span>
+                          </div>
+                        </div>
+                        
+                        {/* Indication visuelle de clic */}
+                        <div className="mt-3 pt-2 border-t border-gray-200 dark:border-gray-700">
+                          <div className="flex items-center justify-center text-xs text-blue-600 font-medium">
+                            <span>Cliquez pour détails →</span>
                           </div>
                         </div>
                       </CardContent>

@@ -267,18 +267,37 @@ export default function ActivityManager() {
           </motion.div>
         </div>
 
-        {/* KPIs RH et Opérationnels */}
+        {/* Détails RH et Performance */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <WorkforceKpiCard 
-              period={selectedPeriod}
-              activityFilter={activityId}
-              title={`Équipe ${activityData.activity.name}`}
-            />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Users className="h-5 w-5 text-green-600" />
+                  <span>Équipe {activityData.activity.name}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                      {activityData.kpis.effectifs}
+                    </div>
+                    <div className="text-sm text-gray-600">Effectifs Total</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {activityData.kpis.ratioEncadrement}%
+                    </div>
+                    <div className="text-sm text-gray-600">Ratio Encadrement</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </motion.div>
 
           <motion.div
@@ -286,11 +305,30 @@ export default function ActivityManager() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
           >
-            <WorkloadEfficiencyCard 
-              period={selectedPeriod}
-              activityFilter={activityId}
-              title="Efficacité Opérationnelle"
-            />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <BarChart3 className="h-5 w-5 text-purple-600" />
+                  <span>Efficacité Opérationnelle</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-600">
+                      {activityData.kpis.aht > 0 ? `${activityData.kpis.aht}s` : 'N/A'}
+                    </div>
+                    <div className="text-sm text-gray-600">AHT Moyen</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-600">
+                      {activityData.kpis.fcr}%
+                    </div>
+                    <div className="text-sm text-gray-600">FCR</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </motion.div>
         </div>
 
@@ -301,11 +339,30 @@ export default function ActivityManager() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
           >
-            <FinanceKpiCard 
-              period={selectedPeriod}
-              activityFilter={activityId}
-              title="Résultats Financiers"
-            />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <TrendingUp className="h-5 w-5 text-green-600" />
+                  <span>Résultats Financiers</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-600">
+                      {(activityData.kpis.caRealise / 1000).toFixed(0)}K€
+                    </div>
+                    <div className="text-sm text-gray-600">CA Réalisé</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {(activityData.kpis.budget / 1000).toFixed(0)}K€
+                    </div>
+                    <div className="text-sm text-gray-600">Budget</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </motion.div>
 
           <motion.div
@@ -313,11 +370,30 @@ export default function ActivityManager() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.7 }}
           >
-            <ContribMarginCard 
-              period={selectedPeriod}
-              activityFilter={activityId}
-              title="Contribution Marginale"
-            />
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Target className="h-5 w-5 text-orange-600" />
+                  <span>Performance</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">
+                      {activityData.kpis.performanceScore}%
+                    </div>
+                    <div className="text-sm text-gray-600">Score Global</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {activityData.kpis.satisfaction}%
+                    </div>
+                    <div className="text-sm text-gray-600">Satisfaction</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </motion.div>
         </div>
 
