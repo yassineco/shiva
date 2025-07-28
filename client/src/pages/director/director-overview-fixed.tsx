@@ -29,13 +29,13 @@ export default function DirectorOverviewFixed() {
     return names[id as keyof typeof names] || 'Palmier';
   };
 
-  // Récupération des activités authentiques depuis PostgreSQL
+  // Récupération des activités authentiques BPO par site
   const { data: activities, isLoading: activitiesLoading } = useQuery({
-    queryKey: ['activities', siteId],
+    queryKey: ['activities-authentic', siteId],
     queryFn: async () => {
-      const response = await fetch(`/api/activities/${siteId}`);
+      const response = await fetch(`/api/activities/authentic/${siteId}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch activities');
+        throw new Error('Failed to fetch authentic activities');
       }
       return response.json();
     },
@@ -216,7 +216,10 @@ export default function DirectorOverviewFixed() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="mb-4 text-sm text-gray-600">
+                {activities?.length || 0} activités BPO authentiques • Site {siteName}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {activities && activities.length > 0 ? (
                   activities.map((activity: any, index: number) => (
                     <motion.div
