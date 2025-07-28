@@ -81,20 +81,7 @@ export function StaffingStructureCard({ data, className }: StaffingStructureCard
       getGlobalCardColor(),
       className
     )}>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-sm font-semibold">
-          <div className="flex items-center space-x-1">
-            <UserCog className="h-4 w-4 text-purple-600" />
-            <span className="truncate">Structure Encadrement</span>
-          </div>
-          <div className="flex items-center space-x-1">
-            <span className="text-xs">{getStatusIcon(statusRatio.color)}</span>
-            <span className="text-lg font-bold text-purple-700">
-              {ratioEncadrement.toFixed(1)}%
-            </span>
-          </div>
-        </CardTitle>
-      </CardHeader>
+
       
       <CardContent className="space-y-3 flex flex-col h-full">
         {/* Effectifs actuels */}

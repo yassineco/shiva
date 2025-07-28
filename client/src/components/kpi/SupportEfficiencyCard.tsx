@@ -119,20 +119,7 @@ export function SupportEfficiencyCard({ data, className }: SupportEfficiencyCard
         getCardBorderColor(),
         className
       )}>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center justify-between text-sm font-semibold">
-            <div className="flex items-center space-x-1">
-              <Wrench className="h-4 w-4 text-indigo-600" />
-              <span className="truncate">Efficacité Support</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <span className="text-xs">{globalStatus.icon}</span>
-              <span className="text-lg font-bold text-indigo-700">
-                {pourcentageAssSup.toFixed(1)}%
-              </span>
-            </div>
-          </CardTitle>
-        </CardHeader>
+
         
         <CardContent className="space-y-3 flex flex-col h-full">
           <div className="grid grid-cols-2 gap-4">

@@ -57,27 +57,7 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
       },
       className
     )}>
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-sm font-semibold">
-          <div className="flex items-center space-x-1">
-            <Target className="h-4 w-4 text-purple-600" />
-            <span className="truncate">% Marge Contributive</span>
-          </div>
-          <div className="flex items-center space-x-1">
-            <span className="text-xs">{status.icon}</span>
-            <span className={clsx(
-              "text-lg font-bold",
-              {
-                "text-green-700": status.color === 'success' || status.color === 'good',
-                "text-yellow-700": status.color === 'warning',
-                "text-red-700": status.color === 'danger',
-              }
-            )}>
-              {realized.toFixed(1)}%
-            </span>
-          </div>
-        </CardTitle>
-      </CardHeader>
+
       
       <CardContent className="space-y-3 flex flex-col h-full">
         {/* Valeurs principales */}
