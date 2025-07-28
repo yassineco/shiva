@@ -540,21 +540,7 @@ export default function CeoDashboard() {
           </Card>
         </motion.div>
 
-        {/* 🆕 Section KPIs Finance & RH Étendus - Test d'affichage */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="mt-8"
-        >
-          <div className="bg-yellow-100 p-4 rounded-lg mb-4">
-            <p className="text-yellow-800">🔍 Section KPIs Étendus - En test ({extendedKpiData.length} KPIs)</p>
-          </div>
-          <ExtendedKpiSection 
-            kpiData={extendedKpiData}
-            isLoading={false}
-          />
-        </motion.div>
+
       </div>
 
       {/* Assistant IA */}
