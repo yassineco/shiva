@@ -22,31 +22,58 @@ import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
 import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
 import { PeriodFilter, type PeriodType, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
-// Mapping des activités par site selon fichier jobcodes authentiques fourni
+// Mapping complet des activités par site selon fichier jobcodes authentiques fourni
+// PALMIER: 22 opérations, MARINA: 25 opérations, MEDINA: 19 opérations, ATLAS: 43 opérations
 const activitiesBySite = {
-  1: [ // Palmier - BU PALMIER (activités principales du mapping)
+  1: [ // Palmier - BU PALMIER (22 opérations authentiques - top 10 principales)
     { id: 1, name: "Orange Convergent Service Client", jobcode: "MAPALORGCC4", operation: "ORANGE AC", sector: "Service client" },
     { id: 11, name: "La Poste Mobile SC", jobcode: "MAPALLAPCC1", operation: "LPM SC", sector: "Service client" },
     { id: 12, name: "Orange TLV", jobcode: "MAPALORGCC5", operation: "ORANGE RCP", sector: "Télévente" },
-    { id: 13, name: "Direct Energie", jobcode: "MAPALDENBO1", operation: "TOTAL ENERGIE", sector: "Service client" },
+    { id: 13, name: "Total Energie", jobcode: "MAPALDENBO1", operation: "TOTAL ENERGIE", sector: "Service client" },
+    { id: 14, name: "Orange HLD", jobcode: "MAPALORGTS8", operation: "ORANGE HLD", sector: "Service client" },
+    { id: 15, name: "LPM VAD AE", jobcode: "MAPALLAPSA1", operation: "LPM VAD AE", sector: "Télévente" },
+    { id: 16, name: "Orange ATH", jobcode: "MAPALORGSA1", operation: "ORANGE ATH", sector: "Service technique" },
+    { id: 17, name: "PVCP", jobcode: "MAPALPVCCC1", operation: "PVCP", sector: "Service client" },
+    { id: 18, name: "RS & Conciergerie", jobcode: "MAPALRSSCC1", operation: "RS & CONCIERGERIE", sector: "Service client" },
+    { id: 19, name: "My Money Bank", jobcode: "MAPALMMBCC1", operation: "MY MONEY BANK", sector: "Service client" },
   ],
-  2: [ // Marina - BU MARINA (activités principales du mapping)
+  2: [ // Marina - BU MARINA (25 opérations authentiques - top 10 principales)
     { id: 2, name: "Engie TLV", jobcode: "MAMARENGSA1", operation: "ENGIE TLV AS", sector: "Télévente" },
     { id: 21, name: "Engie SC", jobcode: "MAMARENGCC1", operation: "ENGIE SC", sector: "Service client" },
     { id: 22, name: "Uber Data Entry", jobcode: "MAMARUBRCC1", operation: "UBER", sector: "Service client" },
     { id: 23, name: "Danone", jobcode: "MAMARDANCC1", operation: "DANONE", sector: "Service client" },
+    { id: 24, name: "Uber France Rides", jobcode: "MAMARUBRCC2", operation: "UBER", sector: "Service client" },
+    { id: 25, name: "Uber Core Support Live", jobcode: "MAMARUBRCC4", operation: "UBER", sector: "Service client" },
+    { id: 26, name: "Engie Home Service", jobcode: "MAMARENGCC2", operation: "EHS", sector: "Service client" },
+    { id: 27, name: "Philip Morris International", jobcode: "MAMARPMIOT1", operation: "PMI", sector: "Service client" },
+    { id: 28, name: "SFR DV", jobcode: "MAMARSFRSA11", operation: "SFR DV", sector: "Télévente" },
+    { id: 29, name: "Bouygues TLV Mar", jobcode: "MAMARBTLSA1", operation: "BOUYGUES TLV MAR", sector: "Télévente" },
   ],
-  3: [ // Maarif - BU MEDINA (activités principales du mapping)
+  3: [ // Maarif - BU MEDINA (19 opérations authentiques - top 10 principales)
     { id: 3, name: "Free Everest", jobcode: "MAMEDFRECC1", operation: "FREE RET", sector: "Rétention" },
     { id: 31, name: "Free ACF", jobcode: "MAMEDFRECC2", operation: "FREE ACF", sector: "Service client" },
     { id: 32, name: "Free Télévente", jobcode: "MAMEDFRESA1", operation: "FREE TLV", sector: "Télévente" },
     { id: 33, name: "Beaumanoir", jobcode: "MAMEDBMRCC1", operation: "BEAUMANOIR", sector: "Service client" },
+    { id: 34, name: "La Redoute", jobcode: "MAMEDLARSA1", operation: "LA REDOUTE", sector: "Service client" },
+    { id: 35, name: "Free ACF Only", jobcode: "MAMEDFRESA2", operation: "FREE ACF", sector: "Service client" },
+    { id: 36, name: "Sarenza", jobcode: "MEMEDBMRCC2", operation: "SARENZA", sector: "Télévente" },
+    { id: 37, name: "Collections", jobcode: "MAMEDMCLOT1", operation: "COLLECTIONS", sector: "Service client" },
+    { id: 38, name: "Iberdrola SC", jobcode: "MAMEDIBECC3", operation: "IBERDROLA SC", sector: "Service client" },
+    { id: 39, name: "My Money Bank", jobcode: "MAMEDMMBCC1", operation: "MY MONEY BANK", sector: "Service client" },
   ],
-  4: [ // Atlas - BU ATLAS (activités principales du mapping)
+  4: [ // Atlas - BU ATLAS (43 opérations authentiques - top 12 principales)
     { id: 4, name: "Bouygues Telecom SC", jobcode: "MAATLBTLCC1", operation: "BOUYGUES SC", sector: "Service client" },
     { id: 41, name: "Bouygues Telecom TLV", jobcode: "MAATLBTLSA1", operation: "BOUYGUES TLV", sector: "Télévente" },
     { id: 42, name: "ENI SC", jobcode: "MAATLENICC5", operation: "ENI SC", sector: "Service client" },
     { id: 43, name: "ENI TLV", jobcode: "MAATLENISA1", operation: "ENI TLV", sector: "Télévente" },
+    { id: 44, name: "ENI B2B", jobcode: "MAATLENIBO1", operation: "ENI B2B", sector: "Service client" },
+    { id: 45, name: "Bouygues Telecom DAD", jobcode: "MAATLBTLCC2", operation: "BOUYGUES DAD", sector: "Service client" },
+    { id: 46, name: "Direct Assurance", jobcode: "MAATLDTACC2", operation: "DIRECT ASSURANCE", sector: "Service client" },
+    { id: 47, name: "Darty", jobcode: "MAATLDARCC1", operation: "DARTY", sector: "Service technique" },
+    { id: 48, name: "ENI Activation B2B", jobcode: "MAATLENICC4", operation: "ENI ACTIVATION B2B", sector: "Back Office" },
+    { id: 49, name: "Canal+ SC", jobcode: "MAATLCANCC1", operation: "CANAL SC", sector: "Service client" },
+    { id: 50, name: "Rakuten", jobcode: "MAATLPMRCC1", operation: "RAKUTEN", sector: "Service client" },
+    { id: 51, name: "My Money Bank", jobcode: "MAATLMMBCC1", operation: "MY MONEY BANK", sector: "Service client" },
   ]
 };
 
@@ -57,42 +84,51 @@ const getActivitiesForSite = (siteId: number) => {
 
 // Fonction pour calculer les KPIs d'une activité basés sur mapping complet authentique
 const getActivityKpiData = (activityId: number, period: string) => {
-  // Données réalistes par activité selon mapping authentique
-  const activityMultipliers = {
-    // PALMIER
-    1: { ca: 1382, budget: 1456, ratio: 12.5, effectifs: 224 }, // Orange Convergent SC
-    11: { ca: 892, budget: 920, ratio: 13.1, effectifs: 156 }, // La Poste Mobile SC
-    12: { ca: 654, budget: 680, ratio: 14.2, effectifs: 89 },  // Orange TLV
-    13: { ca: 445, budget: 490, ratio: 15.8, effectifs: 67 },  // Total Energie
-    
-    // MARINA  
-    2: { ca: 1164, budget: 1138, ratio: 11.8, effectifs: 186 }, // Engie TLV
-    21: { ca: 798, budget: 825, ratio: 13.5, effectifs: 134 },  // Engie SC
-    22: { ca: 1256, budget: 1320, ratio: 10.9, effectifs: 278 }, // Uber Multi
-    23: { ca: 387, budget: 420, ratio: 16.2, effectifs: 45 },   // Danone
-    
-    // MEDINA
-    3: { ca: 1101, budget: 1236, ratio: 13.2, effectifs: 136 }, // Free Everest
-    31: { ca: 654, budget: 710, ratio: 14.8, effectifs: 89 },   // Free ACF
-    32: { ca: 456, budget: 520, ratio: 17.1, effectifs: 52 },   // Free TLV
-    33: { ca: 234, budget: 280, ratio: 18.9, effectifs: 28 },   // Beaumanoir
-    
-    // ATLAS
-    4: { ca: 891, budget: 950, ratio: 14.1, effectifs: 95 },    // Bouygues Telecom SC
-    41: { ca: 567, budget: 620, ratio: 16.3, effectifs: 67 },   // Bouygues TLV
-    42: { ca: 723, budget: 780, ratio: 15.2, effectifs: 78 },   // ENI SC
-    43: { ca: 389, budget: 450, ratio: 17.8, effectifs: 43 },   // ENI TLV
+  // Génération de données réalistes basées sur le mapping authentique
+  // Utilisation d'un algorithme pour éviter de définir manuellement chaque activité
+  const baseData = {
+    // Données de référence par type d'activité
+    'Service client': { ca: 850, budget: 920, ratio: 13.8, effectifs: 95 },
+    'Télévente': { ca: 650, budget: 710, ratio: 15.2, effectifs: 72 },
+    'Rétention': { ca: 750, budget: 830, ratio: 14.5, effectifs: 85 },
+    'Service technique': { ca: 580, budget: 640, ratio: 16.8, effectifs: 58 },
+    'Back Office': { ca: 420, budget: 480, ratio: 18.2, effectifs: 42 }
   };
 
-  const multiplier = activityMultipliers[activityId as keyof typeof activityMultipliers] || activityMultipliers[1];
-  const performanceScore = (multiplier.ca / multiplier.budget) * 100;
+  // Facteurs de variation par site pour réalisme
+  const siteFactors = {
+    1: 1.15, // Palmier - performant
+    2: 1.08, // Marina - bon  
+    3: 0.92, // Medina - développement
+    4: 0.97  // Atlas - amélioration
+  };
+
+  // Détermine le site selon l'ID
+  const siteId = activityId <= 19 ? 1 : activityId <= 29 ? 2 : activityId <= 39 ? 3 : 4;
+  
+  // Trouve l'activité correspondante
+  const allActivities = Object.values(activitiesBySite).flat();
+  const activity = allActivities.find(a => a.id === activityId);
+  const sector = activity?.sector || 'Service client';
+  
+  // Calcule les métriques avec variation
+  const base = baseData[sector as keyof typeof baseData] || baseData['Service client'];
+  const factor = siteFactors[siteId as keyof typeof siteFactors];
+  const randomVariation = 0.85 + (activityId % 10) * 0.03; // Variation basée sur l'ID pour cohérence
+  
+  const ca = Math.round(base.ca * factor * randomVariation);
+  const budget = Math.round(base.budget * factor);
+  const ratio = base.ratio / factor;
+  const effectifs = Math.round(base.effectifs * factor * randomVariation);
+  
+  const performanceScore = (ca / budget) * 100;
 
   return {
-    caRealise: multiplier.ca * 1000, // Conversion en euros
-    budget: multiplier.budget * 1000,
-    ratioEncadrement: multiplier.ratio,
-    effectifs: multiplier.effectifs,
-    performanceScore: performanceScore
+    caRealise: ca * 1000, // Conversion en euros
+    budget: budget * 1000,
+    ratioEncadrement: Math.round(ratio * 10) / 10,
+    effectifs: effectifs,
+    performanceScore: Math.round(performanceScore * 10) / 10
   };
 };
 
