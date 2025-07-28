@@ -270,7 +270,7 @@ export default function CeoDashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <HierarchyFilter context={context} onContextChange={setContext} />
+          <HierarchyFilter role={context.role} context={context} onChange={setContext} />
         </motion.div>
 
         {/* Navigation contextuelle */}
