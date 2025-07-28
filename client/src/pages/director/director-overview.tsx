@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Building, Users, TrendingUp, AlertTriangle, ArrowDown } from 'lucide-react';
+import { Building, Building2, Users, TrendingUp, AlertTriangle, ArrowDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { useGetKpiByRole } from '../../hooks/useGetKpiByRole';
@@ -21,6 +21,51 @@ import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyC
 import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
 import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
 import { PeriodFilter, type PeriodType, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
+
+// Mapping des activités par site (basé sur les données authentiques)
+const activitiesBySite = {
+  1: [ // Palmier - BU PALMIER
+    { id: 1, name: "Orange Convergent Service Client", jobcode: "MAPALORGCC4" },
+  ],
+  2: [ // Marina - BU MARINA  
+    { id: 2, name: "Engie TLV", jobcode: "MAMARENGSA1" },
+  ],
+  3: [ // Maarif - BU MEDINA
+    { id: 3, name: "Free Everest", jobcode: "MAMEDFRECC1" },
+  ],
+  4: [ // Atlas - BU ATLAS
+    { id: 4, name: "Bouygues Telecom SC", jobcode: "MAATLBTLCC1" },
+    { id: 5, name: "SFR Télévente", jobcode: "MAATLSFRCC1" },
+  ]
+};
+
+// Fonction pour récupérer les activités d'un site
+const getActivitiesForSite = (siteId: number) => {
+  return activitiesBySite[siteId as keyof typeof activitiesBySite] || [];
+};
+
+// Fonction pour calculer les KPIs d'une activité
+const getActivityKpiData = (activityId: number, period: string) => {
+  // Multiplicateurs selon l'activité pour simuler des données réalistes
+  const activityMultipliers = {
+    1: { ca: 1200, budget: 1300, ratio: 12.5, effectifs: 224 }, // Orange Convergent
+    2: { ca: 1100, budget: 1180, ratio: 11.8, effectifs: 186 }, // Engie TLV  
+    3: { ca: 1010, budget: 1230, ratio: 13.2, effectifs: 136 }, // Free Everest
+    4: { ca: 890, budget: 950, ratio: 14.1, effectifs: 95 },    // Bouygues Telecom
+    5: { ca: 750, budget: 820, ratio: 15.3, effectifs: 67 },    // SFR Télévente
+  };
+
+  const multiplier = activityMultipliers[activityId as keyof typeof activityMultipliers] || activityMultipliers[1];
+  const performanceScore = (multiplier.ca / multiplier.budget) * 100;
+
+  return {
+    caRealise: multiplier.ca * 1000, // Conversion en euros
+    budget: multiplier.budget * 1000,
+    ratioEncadrement: multiplier.ratio,
+    effectifs: multiplier.effectifs,
+    performanceScore: performanceScore
+  };
+};
 
 export default function DirectorOverview() {
   const [, setLocation] = useLocation();
@@ -463,6 +508,70 @@ export default function DirectorOverview() {
                   period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
                 }}
               />
+            </div>
+
+            {/* Performance par Activité */}
+            <div className="mt-8">
+              <div className="flex items-center space-x-2 mb-4">
+                <Building2 className="h-5 w-5 text-blue-600" />
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+                  📊 Performance par Activité
+                </h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {getActivitiesForSite(context.siteId || 1).map((activity, index) => {
+                  const activityData = getActivityKpiData(activity.id, selectedPeriod);
+                  const performanceScore = activityData.performanceScore;
+                  const scoreColor = performanceScore >= 95 ? 'text-green-600 bg-green-100' : 
+                                   performanceScore >= 85 ? 'text-blue-600 bg-blue-100' : 
+                                   performanceScore >= 75 ? 'text-orange-600 bg-orange-100' : 'text-red-600 bg-red-100';
+                  
+                  return (
+                    <Card key={activity.id} className="hover:shadow-md transition-shadow duration-200 border-l-4 border-blue-400">
+                      <CardContent className="p-4">
+                        {/* Header avec nom activité et score */}
+                        <div className="flex justify-between items-start mb-3">
+                          <h4 className="font-medium text-gray-800 dark:text-gray-200 text-sm leading-tight">
+                            {activity.name}
+                          </h4>
+                          <span className={`px-2 py-1 rounded-full text-xs font-bold ${scoreColor}`}>
+                            {performanceScore.toFixed(1)}%
+                          </span>
+                        </div>
+                        
+                        {/* KPIs clés */}
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">CA Réalisé:</span>
+                            <span className="font-semibold text-green-600">
+                              {activityData.caRealise >= 1000 ? `${Math.round(activityData.caRealise/1000)}K€` : `${Math.round(activityData.caRealise)}€`}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Budget:</span>
+                            <span className="font-medium text-gray-700">
+                              {activityData.budget >= 1000 ? `${Math.round(activityData.budget/1000)}K€` : `${Math.round(activityData.budget)}€`}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Ratio Encad.:</span>
+                            <span className="font-medium text-blue-600">
+                              {activityData.ratioEncadrement.toFixed(1)}%
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Effectifs:</span>
+                            <span className="font-medium text-gray-700">
+                              {activityData.effectifs}
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           </CardContent>
         </Card>
