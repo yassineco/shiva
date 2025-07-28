@@ -568,56 +568,114 @@ export default function CeoDashboard() {
 
 
 
-        {/* Indicateur global du ratio d'encadrement */}
+        {/* KPIs Réseaux Sociaux Konectat Maroc */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7 }}
         >
-          <Card className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 border-purple-200 dark:border-purple-700">
+          <Card className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 border-blue-200 dark:border-blue-700">
             <CardHeader>
-              <CardTitle className="flex items-center space-x-2 text-purple-700 dark:text-purple-300">
-                <Users className="h-5 w-5" />
-                <span>Ratio d'Encadrement Global</span>
+              <CardTitle className="flex items-center space-x-2 text-blue-700 dark:text-blue-300">
+                <TrendingUp className="h-5 w-5" />
+                <span>KPIs Réseaux Sociaux - Konectat Maroc</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* LinkedIn */}
                 <div className="col-span-1">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-purple-700 dark:text-purple-300">
-                      {mockData.globalManagementRatio.current}%
+                  <div className="text-center p-4 bg-white dark:bg-gray-800 rounded-lg border">
+                    <div className="flex items-center justify-center mb-3">
+                      <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm font-bold">in</span>
+                      </div>
+                      <span className="ml-2 font-semibold">LinkedIn</span>
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">Ratio Actuel</div>
-                    <div className={`text-sm mt-1 px-2 py-1 rounded-full inline-block ${
-                      mockData.globalManagementRatio.change < 0 ? 'text-green-700 bg-green-100' : 'text-orange-700 bg-orange-100'
-                    }`}>
-                      {mockData.globalManagementRatio.change > 0 ? '+' : ''}{mockData.globalManagementRatio.change}% vs N-1
+                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                      12.4K
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Abonnés</div>
+                    <div className="text-sm mt-1 px-2 py-1 rounded-full inline-block text-green-700 bg-green-100">
+                      +8.3% ce mois
+                    </div>
+                    <div className="mt-3 text-xs text-gray-500">
+                      Engagement: 4.2%
                     </div>
                   </div>
                 </div>
+
+                {/* Facebook */}
                 <div className="col-span-1">
-                  <div className="text-center">
-                    <div className="text-2xl font-semibold text-gray-700 dark:text-gray-300">
-                      {mockData.globalManagementRatio.lastYear}%
+                  <div className="text-center p-4 bg-white dark:bg-gray-800 rounded-lg border">
+                    <div className="flex items-center justify-center mb-3">
+                      <div className="w-8 h-8 bg-blue-700 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm font-bold">f</span>
+                      </div>
+                      <span className="ml-2 font-semibold">Facebook</span>
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">Année Dernière</div>
+                    <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">
+                      18.7K
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">J'aime</div>
+                    <div className="text-sm mt-1 px-2 py-1 rounded-full inline-block text-green-700 bg-green-100">
+                      +5.7% ce mois
+                    </div>
+                    <div className="mt-3 text-xs text-gray-500">
+                      Portée: 45.2K
+                    </div>
                   </div>
                 </div>
+
+                {/* Instagram */}
                 <div className="col-span-1">
-                  <div className="text-center">
-                    <div className="text-2xl font-semibold text-blue-600 dark:text-blue-400">
-                      {mockData.globalManagementRatio.benchmark}%
+                  <div className="text-center p-4 bg-white dark:bg-gray-800 rounded-lg border">
+                    <div className="flex items-center justify-center mb-3">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
+                        <span className="text-white text-sm font-bold">📷</span>
+                      </div>
+                      <span className="ml-2 font-semibold">Instagram</span>
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">Benchmark</div>
+                    <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                      9.1K
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">Followers</div>
+                    <div className="text-sm mt-1 px-2 py-1 rounded-full inline-block text-green-700 bg-green-100">
+                      +12.1% ce mois
+                    </div>
+                    <div className="mt-3 text-xs text-gray-500">
+                      Stories vues: 2.8K
+                    </div>
                   </div>
                 </div>
-                <div className="col-span-1">
-                  <div className="text-center">
-                    <div className="text-lg font-medium text-gray-700 dark:text-gray-300">
-                      {mockData.globalManagementRatio.totalManagers + mockData.globalManagementRatio.totalAgents}
+              </div>
+
+              {/* Métriques globales */}
+              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                  <div>
+                    <div className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                      40.2K
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">Effectifs Totaux</div>
+                    <div className="text-sm text-gray-600">Total Audience</div>
+                  </div>
+                  <div>
+                    <div className="text-lg font-semibold text-green-600">
+                      +8.4%
+                    </div>
+                    <div className="text-sm text-gray-600">Croissance Moy.</div>
+                  </div>
+                  <div>
+                    <div className="text-lg font-semibold text-blue-600">
+                      3.8%
+                    </div>
+                    <div className="text-sm text-gray-600">Engagement Global</div>
+                  </div>
+                  <div>
+                    <div className="text-lg font-semibold text-purple-600">
+                      156
+                    </div>
+                    <div className="text-sm text-gray-600">Posts ce mois</div>
                   </div>
                 </div>
               </div>
