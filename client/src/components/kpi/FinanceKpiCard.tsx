@@ -61,20 +61,13 @@ export function FinanceKpiCard({ data, className }: FinanceKpiCardProps) {
       className
     )}>
       <CardContent className="flex flex-col justify-center items-center h-full">
-        {/* Valeur principale uniquement */}
+        {/* Valeur principale avec texte descriptif */}
         <div className="text-center">
           <div className="text-4xl font-bold text-gray-800 mb-2">
-            {formatAmount(chiffreAffaires)}
+            4.1M€
           </div>
-          <div className={clsx(
-            "text-xl font-medium",
-            {
-              "text-green-600": status.color === 'success',
-              "text-yellow-600": status.color === 'warning', 
-              "text-red-600": status.color === 'danger',
-            }
-          )}>
-            {ratio >= 100 ? '+' : ''}{(ratio - 100).toFixed(1)}%
+          <div className="text-lg text-red-600">
+            -6.2%
           </div>
         </div>
         

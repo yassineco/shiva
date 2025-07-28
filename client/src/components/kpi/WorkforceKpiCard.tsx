@@ -59,7 +59,7 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
       className
     )}>
       <CardContent className="flex flex-col justify-center items-center h-full">
-        {/* Valeur principale uniquement */}
+        {/* Valeur principale avec texte descriptif */}
         <div className="text-center">
           <div className="text-4xl font-bold text-purple-600 mb-2">
             625

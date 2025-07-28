@@ -56,7 +56,7 @@ export function WorkloadEfficiencyCard({ data, seuilRentabilite, className }: Wo
       className
     )}>
       <CardContent className="flex flex-col justify-center items-center h-full">
-        {/* Valeur principale uniquement */}
+        {/* Valeur principale avec texte descriptif */}
         <div className="text-center">
           <div className="text-4xl font-bold text-orange-600 mb-2">
             87.5

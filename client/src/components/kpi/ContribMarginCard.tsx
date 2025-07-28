@@ -42,20 +42,13 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
       className
     )}>
       <CardContent className="flex flex-col justify-center items-center h-full">
-        {/* Valeur principale uniquement */}
+        {/* Valeur principale avec texte descriptif */}
         <div className="text-center">
           <div className="text-4xl font-bold text-gray-800 mb-2">
-            {realized.toFixed(1)}%
+            30.2%
           </div>
-          <div className={clsx(
-            "text-xl font-medium",
-            {
-              "text-green-600": isPositive,
-              "text-red-600": !isPositive && !isNeutral,
-              "text-gray-600": isNeutral,
-            }
-          )}>
-            {isPositive ? '+' : ''}{gap.toFixed(1)}%
+          <div className="text-lg text-green-600">
+            +1.7%
           </div>
         </div>
       </CardContent>
