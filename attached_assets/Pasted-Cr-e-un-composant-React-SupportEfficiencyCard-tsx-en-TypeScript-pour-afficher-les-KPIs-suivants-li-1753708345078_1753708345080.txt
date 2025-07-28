@@ -1,0 +1,44 @@
+Crée un composant React `SupportEfficiencyCard.tsx` en TypeScript pour afficher les KPIs suivants liés aux heures d’assistance, support et improduction dans un centre de contact :
+
+📊 KPI à afficher :
+1. **Heures Assistance** → ex. 420 h
+2. **Heures Support** (heures encadrant passées en soutien) → ex. 210 h
+3. **Heures Improductives** → ex. 150 h (pannes, incidents IT, etc.)
+4. **% ASS + SUP + IMP** → pourcentage cumulé des 3 types d’heures sur les heures totales
+5. **ETP ASS + SUP** → conversion de ces heures en ETP équivalent
+6. **Taux de Productivité Hors ASS** → CA/h calculé en excluant ASS/SUP
+7. **Ratio Encadrement Avec ASS** → ratio d’encadrement tenant compte des ETP dédiés à l’assistance
+
+🎨 Recommandations visuelles :
+- Carte structurée en 2 colonnes :
+   - Gauche : 3 blocs horaires (ASS, SUP, IMP) avec icône + couleur
+   - Droite : 4 KPIs de synthèse avec ratio visuel (badge ou barre)
+- Affiche un **graphique de type PieChart ou Doughnut** (facultatif) montrant la répartition ASS/SUP/IMP
+- Affiche une **progress bar horizontale** pour % ASS+SUP+IMP
+- Badge de statut :
+   - 🟢 <10%
+   - 🟡 entre 10% et 15%
+   - 🔴 >15%
+
+📐 Affichage dynamique :
+- Le ratio encadrement avec ASS peut être comparé au ratio encadrement sans ASS dans un badge d’écart
+- Ajoute des tooltips explicatifs pour chaque KPI
+
+🛠️ Librairies à utiliser :
+- `shadcn/ui` → `Card`, `Progress`, `Tooltip`
+- `lucide-react` → Icônes contextuelles (ex : Wrench, AlertTriangle)
+- `clsx` → Style dynamique
+- `Recharts` → pour le PieChart ou mini barres
+- `Tailwind CSS` → Responsive et élégant
+
+📁 Bonus Storybook :
+Ajoute un fichier `SupportEfficiencyCard.stories.tsx` avec 3 cas simulés :
+1. Faible ASS/SUP/IMP : 5.2% sur 2200 h → 🟢
+2. Moyen : 13.1% → 🟡
+3. Élevé : 22.7% → 🔴 avec chute productivité hors ASS
+
+🎯 Objectif :
+Ce composant est utilisé dans les dashboards **superviseurs / ROP** pour :
+- détecter les dérives structurelles du soutien opérationnel,
+- calculer l’impact réel des aléas et de l’encadrement sur la productivité nette,
+- piloter les ressources ASS/SUP plus finement.
