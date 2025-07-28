@@ -14,10 +14,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { useLocation } from 'wouter';
 
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
-import { SitePerformanceCard } from '../../components/ceo/SitePerformanceCard';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
-import ExtendedKpiSection from '../../components/kpi/ExtendedKpiSection';
-import { CeoNavigationZoom } from '../../components/ceo/CeoNavigationZoom';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
@@ -260,8 +257,6 @@ export default function CeoDashboard() {
           </div>
         </motion.div>
 
-        
-
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
@@ -308,8 +303,7 @@ export default function CeoDashboard() {
                     className="cursor-pointer"
                   >
                     <Card className={`hover:shadow-lg transition-all duration-300 ${
-                      site.trend === 'up' ? 'border-green-200' : 
-                      site.trend === 'down' ? 'border-red-200' : 'border-gray-200'
+                      site.trend === 'up' ? 'border-green-200' : 'border-gray-200'
                     }`}>
                       <CardContent className="p-4">
                         <div className="space-y-3">
@@ -353,16 +347,6 @@ export default function CeoDashboard() {
             </CardContent>
           </Card>
         </motion.div>
-
-        {/* Navigation CEO avec Zoom Drill-Down */}
-        <CeoNavigationZoom 
-          onSiteSelect={(siteId, siteName) => {
-            setContext(prev => ({ ...prev, siteId }));
-          }}
-          onActivitySelect={(activityId, activityName) => {
-            setContext(prev => ({ ...prev, activityId }));
-          }}
-        />
 
         {/* Filtres hiérarchiques traditionnels */}
         <HierarchyFilter role="CEO" context={context} onChange={setContext} />
@@ -543,14 +527,7 @@ export default function CeoDashboard() {
       </div>
 
       {/* Assistant IA */}
-      <SmartAiAssistant
-        context={context}
-        currentPageData={kpiData}
-        onFilterSuggested={(filter: any) => {
-          console.log('Filter suggested:', filter);
-          // Appliquer le filtre suggéré
-        }}
-      />
+      <SmartAiAssistant />
 
       {/* Bouton flottant pour l'IA */}
       {!isAiOpen && (
