@@ -224,11 +224,12 @@ export default function ActivityManager() {
               {/* Efficacité Charge */}
               <WorkloadEfficiencyCard 
                 data={{
-                  caParHeure: Math.round(activityData.kpis.caRealise / activityData.kpis.effectifs / 8),
-                  objectifCaParHeure: 26,
-                  performance: activityData.kpis.caRealise / activityData.kpis.effectifs / 8 >= 26 ? 'good' : 'warning',
+                  heuresTravaillees: activityData.kpis.effectifs * 8 * 22, // effectifs * 8h/jour * 22j/mois
+                  heuresCredit: Math.round(activityData.kpis.effectifs * 8 * 22 * 0.05), // 5% des heures travaillées
+                  caParHeure: Math.round(activityData.kpis.caRealise / (activityData.kpis.effectifs * 8 * 22)),
                   period: selectedPeriod
                 }}
+                seuilRentabilite={26}
               />
 
               {/* RH */}
