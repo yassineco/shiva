@@ -16,13 +16,16 @@ import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/Smart
 import { SitePerformanceCard } from '../../components/ceo/SitePerformanceCard';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 import ExtendedKpiSection from '../../components/kpi/ExtendedKpiSection';
+import { CeoNavigationZoom } from '../../components/ceo/CeoNavigationZoom';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
   const { isOpen: isAiOpen, openAssistant, closeAssistant } = useSmartAiAssistant();
   const [context, setContext] = useState<KpiContext>({
     role: 'CEO',
-    period: 'M'
+    period: 'M',
+    siteId: undefined, // CEO commence avec vue globale
+    activityId: undefined
   });
 
   const { data: kpiData, isLoading } = useGetKpiByRole('CEO', context);
@@ -262,7 +265,17 @@ export default function CeoDashboard() {
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
-        {/* Filtres hiérarchiques */}
+        {/* Navigation CEO avec Zoom Drill-Down */}
+        <CeoNavigationZoom 
+          onSiteSelect={(siteId, siteName) => {
+            setContext(prev => ({ ...prev, siteId }));
+          }}
+          onActivitySelect={(activityId, activityName) => {
+            setContext(prev => ({ ...prev, activityId }));
+          }}
+        />
+
+        {/* Filtres hiérarchiques traditionnels */}
         <HierarchyFilter role="CEO" context={context} onChange={setContext} />
 
         {/* KPIs Globaux */}
