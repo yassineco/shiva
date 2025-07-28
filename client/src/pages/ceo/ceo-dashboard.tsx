@@ -16,10 +16,12 @@ import { useLocation } from 'wouter';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
+import { PeriodFilter, type PeriodType, getFinancialDataByPeriod, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
   const { isOpen: isAiOpen, openAssistant, closeAssistant } = useSmartAiAssistant();
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>('current-month');
   const [context, setContext] = useState<KpiContext>({
     role: 'CEO',
     period: 'M',
@@ -268,6 +270,19 @@ export default function CeoDashboard() {
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
+        {/* Filtre de période */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+        >
+          <PeriodFilter 
+            value={selectedPeriod}
+            onChange={setSelectedPeriod}
+            className="mb-4"
+          />
+        </motion.div>
+
         {/* 🌍 MAROC - Performance Financière Consolidée */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -277,10 +292,9 @@ export default function CeoDashboard() {
           <FinanceKpiCard 
             data={{
               title: "Performance Financière - Maroc",
-              budget: 4370000, // 4.37M€
-              chiffreAffaires: 4100000, // 4.1M€ (93.8%)
+              ...getFinancialDataByPeriod(selectedPeriod),
               currency: 'EUR',
-              period: 'Mois en cours'
+              period: PERIOD_OPTIONS[selectedPeriod]
             }}
           />
         </motion.div>
