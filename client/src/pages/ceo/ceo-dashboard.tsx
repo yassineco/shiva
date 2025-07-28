@@ -18,6 +18,7 @@ import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard'
 import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
+import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
 import { PeriodFilter, type PeriodType, getFinancialDataByPeriod, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function CeoDashboard() {
@@ -299,7 +300,7 @@ export default function CeoDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
                 {/* Composant Finance compact */}
                 <FinanceKpiCard 
                   data={{
@@ -342,6 +343,26 @@ export default function CeoDashboard() {
                     period: PERIOD_OPTIONS[selectedPeriod]
                   }}
                   seuilRentabilite={1200}
+                  className=""
+                />
+                
+                {/* Composant Indicateurs RH */}
+                <WorkforceKpiCard 
+                  data={{
+                    tauxAbsence: selectedPeriod === 'current-month' ? 2.5 : 
+                                 selectedPeriod === 'last-month' ? 5.8 :
+                                 selectedPeriod === 'current-quarter' ? 3.2 :
+                                 selectedPeriod === 'current-semester' ? 4.1 : 3.8,
+                    tauxProductivite: selectedPeriod === 'current-month' ? 92.0 : 
+                                      selectedPeriod === 'last-month' ? 88.0 :
+                                      selectedPeriod === 'current-quarter' ? 90.5 :
+                                      selectedPeriod === 'current-semester' ? 89.2 : 91.1,
+                    tauxDisponibilite: selectedPeriod === 'current-month' ? 14.0 : 
+                                       selectedPeriod === 'last-month' ? 22.0 :
+                                       selectedPeriod === 'current-quarter' ? 16.8 :
+                                       selectedPeriod === 'current-semester' ? 18.5 : 15.2,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
                   className=""
                 />
               </div>
