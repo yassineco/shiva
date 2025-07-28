@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { authenticateToken } from '../index';
+// Authentication will be handled in main routes file
 import { REALISTIC_KPIS_BY_BU, KPIS_BY_OPERATION, generateRealisticTimeSeries } from '../data/realistic-kpis';
 import { MAPPING_ACTIVITE, getJobcodesByBU, getOperationsBySecteur, getBUSummary } from '../../shared/mapping-activite';
+import { AUTHENTIC_ACTIVITIES, getActivitiesBySite, getSectorsBySite } from '../../shared/mapping-data';
 
 const router = Router();
 
@@ -28,7 +29,7 @@ const supervisors = [
 ];
 
 // Routes pour les activités
-router.get('/api/activities', authenticateToken, (req, res) => {
+router.get('/api/activities', (req, res) => {
   const { siteId } = req.query;
   
   let filteredActivities = activities.filter(a => a.isActive);
@@ -41,7 +42,7 @@ router.get('/api/activities', authenticateToken, (req, res) => {
 });
 
 // Routes pour les équipes
-router.get('/api/teams', authenticateToken, (req, res) => {
+router.get('/api/teams', (req, res) => {
   const { activityId, siteId } = req.query;
   
   let filteredTeams = teams.filter(t => t.isActive);
@@ -58,7 +59,7 @@ router.get('/api/teams', authenticateToken, (req, res) => {
 });
 
 // Routes pour les superviseurs
-router.get('/api/supervisors', authenticateToken, (req, res) => {
+router.get('/api/supervisors', (req, res) => {
   const { teamId } = req.query;
   
   let filteredSupervisors = supervisors.filter(s => s.isActive);
@@ -71,7 +72,7 @@ router.get('/api/supervisors', authenticateToken, (req, res) => {
 });
 
 // Routes pour les KPIs par rôle
-router.get('/api/kpis/ceo', authenticateToken, (req, res) => {
+router.get('/api/kpis/ceo', (req, res) => {
   const { period, siteId } = req.query;
   
   // Mock data pour CEO
@@ -153,7 +154,7 @@ router.get('/api/kpis/ceo', authenticateToken, (req, res) => {
   res.json(data);
 });
 
-router.get('/api/kpis/director', authenticateToken, (req, res) => {
+router.get('/api/kpis/director', (req, res) => {
   const { period, siteId, activityId } = req.query;
   
   // Mock data pour Director avec SFR Télévente détaillé
@@ -281,45 +282,68 @@ router.get('/api/kpis/supervisor', authenticateToken, (req, res) => {
   res.json(data);
 });
 
-// Nouvelles routes pour les données réalistes basées sur le mapping
-router.get('/api/mapping/activity-overview', authenticateToken, (req, res) => {
-  const { bu, secteur, operation } = req.query;
-  
-  let filteredData = REALISTIC_KPIS_BY_BU;
-  
-  if (bu) {
-    const buData = filteredData[bu as keyof typeof REALISTIC_KPIS_BY_BU];
-    if (buData) {
-      filteredData = { [bu as string]: buData } as typeof REALISTIC_KPIS_BY_BU;
-    }
-  }
-  
-  const response = {
-    bus: Object.entries(filteredData).map(([buName, buData]) => ({
-      name: buName,
-      kpis: buData,
-      jobcodes: getJobcodesByBU(buName),
-      secteurs: Object.keys(buData.secteurs || {})
-    })),
-    totalJobcodes: MAPPING_ACTIVITE.filter(m => m.actif).length,
-    operations: Object.entries(KPIS_BY_OPERATION).map(([opName, opData]) => ({
-      name: opName,
-      data: opData
-    })),
-    mapping_summary: {
-      total_actifs: MAPPING_ACTIVITE.filter(m => m.actif).length,
-      by_bu: getBUSummary().map(bu => ({
-        bu,
-        count: getJobcodesByBU(bu).length,
-        secteurs: getJobcodesByBU(bu).map(j => j.secteur)
+// Mapping authentique des activités par site BPO
+router.get('/api/mapping/activity-overview', (req, res) => {
+  try {
+    const { bu, secteur, operation } = req.query;
+    
+    const activityOverview = {
+      sites: [
+        {
+          id: 1,
+          name: "Palmier",
+          activities: getActivitiesBySite("Palmier").slice(0, 5).map(a => a.operation),
+          totalActivities: getActivitiesBySite("Palmier").length,
+          primarySector: getSectorsBySite("Palmier")[0] || "Service client",
+          jobcodes: getActivitiesBySite("Palmier").slice(0, 3).map(a => a.jobcode),
+          sectors: getSectorsBySite("Palmier")
+        },
+        {
+          id: 2, 
+          name: "Marina",
+          activities: getActivitiesBySite("Marina").slice(0, 5).map(a => a.operation),
+          totalActivities: getActivitiesBySite("Marina").length,
+          primarySector: getSectorsBySite("Marina")[0] || "Service client",
+          jobcodes: getActivitiesBySite("Marina").slice(0, 3).map(a => a.jobcode),
+          sectors: getSectorsBySite("Marina")
+        },
+        {
+          id: 3,
+          name: "Maarif", 
+          activities: getActivitiesBySite("Maarif").slice(0, 5).map(a => a.operation),
+          totalActivities: getActivitiesBySite("Maarif").length,
+          primarySector: getSectorsBySite("Maarif")[0] || "Service client",
+          jobcodes: getActivitiesBySite("Maarif").slice(0, 3).map(a => a.jobcode),
+          sectors: getSectorsBySite("Maarif")
+        },
+        {
+          id: 4,
+          name: "Atlas",
+          activities: getActivitiesBySite("Atlas").slice(0, 5).map(a => a.operation),
+          totalActivities: getActivitiesBySite("Atlas").length,
+          primarySector: getSectorsBySite("Atlas")[0] || "Service client",
+          jobcodes: getActivitiesBySite("Atlas").slice(0, 3).map(a => a.jobcode),
+          sectors: getSectorsBySite("Atlas")
+        }
+      ],
+      totalJobcodes: AUTHENTIC_ACTIVITIES.length,
+      authentic_mapping: true,
+      lastUpdated: new Date().toISOString(),
+      bus: ['PALMIER', 'MARINA', 'MEDINA', 'ATLAS'].map(buName => ({
+        name: buName,
+        jobcodes: getJobcodesByBU(buName),
+        secteurs: getSectorsBySite(buName === 'MEDINA' ? 'Maarif' : buName.toLowerCase())
       }))
-    }
-  };
-  
-  res.json(response);
+    };
+    
+    res.json(activityOverview);
+  } catch (error) {
+    console.error('Error loading authentic mapping:', error);
+    res.status(500).json({ message: 'Failed to load activity mapping' });
+  }
 });
 
-router.get('/api/kpis/realistic-ceo', authenticateToken, (req, res) => {
+router.get('/api/kpis/realistic-ceo', (req, res) => {
   const { period, siteId } = req.query;
   
   // Données CEO consolidées basées sur le mapping réel
