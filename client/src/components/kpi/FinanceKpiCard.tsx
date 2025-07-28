@@ -66,15 +66,15 @@ export function FinanceKpiCard({ data, className }: FinanceKpiCardProps) {
       className
     )}>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-lg font-semibold">
-          <div className="flex items-center space-x-2">
-            <Target className="h-5 w-5 text-blue-600" />
-            <span>{title}</span>
+        <CardTitle className="flex items-center justify-between text-sm font-semibold">
+          <div className="flex items-center space-x-1">
+            <Target className="h-4 w-4 text-blue-600" />
+            <span className="truncate">Réalisation Budget</span>
           </div>
           <div className="flex items-center space-x-1">
-            <span className="text-sm">{status.icon}</span>
+            <span className="text-xs">{status.icon}</span>
             <span className={clsx(
-              "text-xl font-bold",
+              "text-lg font-bold",
               {
                 "text-green-700": status.color === 'success',
                 "text-yellow-700": status.color === 'warning',

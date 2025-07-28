@@ -72,13 +72,13 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
       className
     )}>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-lg font-semibold">
-          <div className="flex items-center space-x-2">
-            <Users className="h-5 w-5 text-blue-600" />
-            <span>Indicateurs RH</span>
+        <CardTitle className="flex items-center justify-between text-sm font-semibold">
+          <div className="flex items-center space-x-1">
+            <Users className="h-4 w-4 text-blue-600" />
+            <span className="truncate">Indicateurs RH</span>
           </div>
           <div className="flex items-center space-x-1">
-            <span className="text-sm">
+            <span className="text-xs">
               {getStatusIcon(absenceStatus.color)}
               {getStatusIcon(productiviteStatus.color)}
               {getStatusIcon(disponibiliteStatus.color)}

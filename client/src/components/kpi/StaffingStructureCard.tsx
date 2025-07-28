@@ -82,14 +82,14 @@ export function StaffingStructureCard({ data, className }: StaffingStructureCard
       className
     )}>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-lg font-semibold">
-          <div className="flex items-center space-x-2">
-            <UserCog className="h-5 w-5 text-purple-600" />
-            <span>Structure Encadrement</span>
+        <CardTitle className="flex items-center justify-between text-sm font-semibold">
+          <div className="flex items-center space-x-1">
+            <UserCog className="h-4 w-4 text-purple-600" />
+            <span className="truncate">Structure Encadrement</span>
           </div>
           <div className="flex items-center space-x-1">
-            <span className="text-sm">{getStatusIcon(statusRatio.color)}</span>
-            <span className="text-xl font-bold text-purple-700">
+            <span className="text-xs">{getStatusIcon(statusRatio.color)}</span>
+            <span className="text-lg font-bold text-purple-700">
               {ratioEncadrement.toFixed(1)}%
             </span>
           </div>
@@ -127,7 +127,7 @@ export function StaffingStructureCard({ data, className }: StaffingStructureCard
               {ratioEncadrement.toFixed(1)}%
             </Badge>
           </div>
-          <div className="text-xs text-gray-600">
+          <div className="text-xs text-gray-600 truncate">
             Formule: Encadrement ÷ Agent × 100
           </div>
         </div>

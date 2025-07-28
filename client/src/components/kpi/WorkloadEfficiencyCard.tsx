@@ -88,14 +88,14 @@ export function WorkloadEfficiencyCard({
       className
     )}>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center justify-between text-lg font-semibold">
-          <div className="flex items-center space-x-2">
-            <Clock className="h-5 w-5 text-indigo-600" />
-            <span>Efficacité Workload</span>
+        <CardTitle className="flex items-center justify-between text-sm font-semibold">
+          <div className="flex items-center space-x-1">
+            <Clock className="h-4 w-4 text-indigo-600" />
+            <span className="truncate">Efficacité Workload</span>
           </div>
           <div className="flex items-center space-x-1">
-            <span className="text-sm">{statusCredit.icon}</span>
-            <span className="text-xl font-bold text-indigo-700">
+            <span className="text-xs">{statusCredit.icon}</span>
+            <span className="text-lg font-bold text-indigo-700">
               {formatEuros(caParHeure)}/h
             </span>
           </div>
