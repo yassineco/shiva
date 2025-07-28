@@ -16,6 +16,7 @@ import { useLocation } from 'wouter';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
+import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { PeriodFilter, type PeriodType, getFinancialDataByPeriod, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function CeoDashboard() {
@@ -289,14 +290,41 @@ export default function CeoDashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <FinanceKpiCard 
-            data={{
-              title: "Performance Financière - Maroc",
-              ...getFinancialDataByPeriod(selectedPeriod),
-              currency: 'EUR',
-              period: PERIOD_OPTIONS[selectedPeriod]
-            }}
-          />
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Building2 className="h-5 w-5 text-blue-600" />
+                <span>Performance Financière - Maroc</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Composant Finance compact */}
+                <FinanceKpiCard 
+                  data={{
+                    title: "Réalisation Budget",
+                    ...getFinancialDataByPeriod(selectedPeriod),
+                    currency: 'EUR',
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className="h-fit"
+                />
+                
+                {/* Composant Marge Contributive */}
+                <ContribMarginCard 
+                  data={{
+                    budgeted: 28.5,
+                    realized: selectedPeriod === 'current-month' ? 30.2 : 
+                              selectedPeriod === 'last-month' ? 32.1 :
+                              selectedPeriod === 'current-quarter' ? 29.8 :
+                              selectedPeriod === 'current-semester' ? 31.4 : 30.8,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className="h-fit"
+                />
+              </div>
+            </CardContent>
+          </Card>
         </motion.div>
 
         {/* KPIs Globaux */}
