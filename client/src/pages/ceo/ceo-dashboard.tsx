@@ -456,10 +456,6 @@ export default function CeoDashboard() {
           </Card>
 
           <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Effectifs Totaux</CardTitle>
-              <Users className="h-4 w-4" />
-            </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">625</div>
               <p className="text-xs opacity-80">collaborateurs</p>
@@ -467,10 +463,10 @@ export default function CeoDashboard() {
           </Card>
 
           <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">COPC Score</CardTitle>
-              <BarChart3 className="h-4 w-4" />
-            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">87.5</div>
+              <p className="text-xs opacity-80">Certification maintenue</p>
+            </CardContent>
           </Card>
         </motion.div>
 
