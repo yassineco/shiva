@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { KpiContext } from '../../types/hierarchy';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { useAuthenticActivitiesBySite } from '../../hooks/useRealisticKpis';
 
 interface HierarchyFilterProps {
   role: KpiContext['role'];
@@ -15,6 +16,9 @@ export function HierarchyFilter({ role, context, onChange }: HierarchyFilterProp
     queryKey: ['/api/sites'],
     enabled: ['CEO', 'Director'].includes(role),
   });
+
+  // 🆕 Utiliser les activités authentiques BPO par site
+  const { data: authenticActivities = [] } = useAuthenticActivitiesBySite(context.siteId);
 
   const { data: activities = [] } = useQuery({
     queryKey: ['/api/activities', context.siteId],
@@ -114,26 +118,36 @@ export function HierarchyFilter({ role, context, onChange }: HierarchyFilterProp
             </div>
           )}
 
-          {/* Activité */}
+          {/* Activité - AUTHENTIQUES BPO */}
           {canFilterBy('activity') && context.siteId && (
             <div>
               <label className="block text-sm font-medium mb-2">Activité</label>
               <Select 
                 value={context.activityId?.toString() || "all"} 
-                onValueChange={(value) => updateContext('activityId', value === "all" ? undefined : parseInt(value))}
+                onValueChange={(value) => updateContext('activityId', value === "all" ? undefined : value)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Toutes les activités" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Toutes les activités</SelectItem>
-                  {activities.map((activity: any) => (
-                    <SelectItem key={activity.id} value={activity.id.toString()}>
-                      {activity.name}
+                  {authenticActivities.map((activity: any) => (
+                    <SelectItem key={activity.id} value={activity.id}>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{activity.name}</span>
+                        <span className="text-xs text-gray-500">
+                          {activity.sector} • {activity.jobcode}
+                        </span>
+                      </div>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              {authenticActivities.length > 0 && (
+                <div className="text-xs text-green-600 mt-1">
+                  {authenticActivities.length} activités BPO authentiques
+                </div>
+              )}
             </div>
           )}
 

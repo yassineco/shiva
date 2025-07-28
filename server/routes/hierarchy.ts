@@ -343,6 +343,47 @@ router.get('/api/mapping/activity-overview', (req, res) => {
   }
 });
 
+// Endpoint pour récupérer les activités authentiques par site
+router.get('/api/activities/authentic/:siteId', (req, res) => {
+  try {
+    const { siteId } = req.params;
+    const siteNames: Record<string, string> = {
+      '1': 'Palmier',
+      '2': 'Marina', 
+      '3': 'Maarif',
+      '4': 'Atlas'
+    };
+    
+    const siteName = siteNames[siteId];
+    if (!siteName) {
+      return res.status(404).json({ message: 'Site not found' });
+    }
+    
+    const activities = getActivitiesBySite(siteName);
+    const activitiesWithDetails = activities.map((activity, index) => ({
+      id: activity.jobcode,
+      name: activity.operation,
+      jobcode: activity.jobcode,
+      sector: activity.secteur,
+      type: activity.type_activite,
+      description: activity.jobcode_lib,
+      isActive: true,
+      // Ajouter quelques métriques simulées pour l'affichage
+      margin: 25 + (index % 10), // Varié entre 25-35%
+      volume: 800 + (index * 50), // Volume varié
+      headcount: {
+        managers: 8 + (index % 5),
+        agents: 45 + (index * 10)
+      }
+    }));
+    
+    res.json(activitiesWithDetails);
+  } catch (error) {
+    console.error('Error fetching authentic activities:', error);
+    res.status(500).json({ message: 'Failed to fetch authentic activities' });
+  }
+});
+
 router.get('/api/kpis/realistic-ceo', (req, res) => {
   const { period, siteId } = req.query;
   

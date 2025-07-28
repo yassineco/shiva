@@ -125,9 +125,20 @@ export interface RealisticDirectorData {
 }
 
 export interface ActivityMappingData {
+  sites: Array<{
+    id: number;
+    name: string;
+    activities: string[];
+    totalActivities: number;
+    primarySector: string;
+    jobcodes: string[];
+    sectors: string[];
+  }>;
+  totalJobcodes: number;
+  authentic_mapping: boolean;
+  lastUpdated: string;
   bus: Array<{
     name: string;
-    kpis: any;
     jobcodes: Array<{
       jobcode: string;
       jobcode_lib: string;
@@ -135,22 +146,26 @@ export interface ActivityMappingData {
       bu: string;
       secteur: string;
       type_activite: string;
-      type_facturation: string;
-      actif: boolean;
     }>;
     secteurs: string[];
   }>;
-  totalJobcodes: number;
-  operations: Array<{
-    name: string;
-    data: any;
-  }>;
-  mapping_summary: {
-    total_actifs: number;
-    by_bu: Array<{
-      bu: string;
-      count: number;
-      secteurs: string[];
-    }>;
-  };
+}
+
+// Hook pour récupérer les activités authentiques par site - Optimisé
+export function useAuthenticActivitiesBySite(siteId?: number) {
+  return useQuery({
+    queryKey: ['/api/activities/authentic', siteId],
+    queryFn: async () => {
+      if (!siteId) return [];
+      
+      const response = await fetch(`/api/activities/authentic/${siteId}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch authentic activities');
+      }
+      
+      return response.json();
+    },
+    enabled: !!siteId,
+    staleTime: 5 * 60 * 1000 // Cache pendant 5 minutes
+  });
 }
