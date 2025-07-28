@@ -301,7 +301,8 @@ export default function CeoDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+              {/* Première ligne - 4 composants principaux */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
                 {/* Composant Finance compact */}
                 <FinanceKpiCard 
                   data={{
@@ -366,26 +367,30 @@ export default function CeoDashboard() {
                   }}
                   className=""
                 />
-                
-                {/* Composant Structure Encadrement */}
-                <StaffingStructureCard 
-                  data={{
-                    etpAgent: selectedPeriod === 'current-month' ? 142 : 
-                              selectedPeriod === 'last-month' ? 156 :
-                              selectedPeriod === 'current-quarter' ? 148 :
-                              selectedPeriod === 'current-semester' ? 151 : 145,
-                    etpEncadrement: selectedPeriod === 'current-month' ? 12 : 
-                                    selectedPeriod === 'last-month' ? 15 :
-                                    selectedPeriod === 'current-quarter' ? 14 :
-                                    selectedPeriod === 'current-semester' ? 14 : 13,
-                    ratioEncadrementN1: selectedPeriod === 'current-month' ? 8.2 : 
-                                        selectedPeriod === 'last-month' ? 9.1 :
-                                        selectedPeriod === 'current-quarter' ? 8.8 :
-                                        selectedPeriod === 'current-semester' ? 9.0 : 8.6,
-                    period: PERIOD_OPTIONS[selectedPeriod]
-                  }}
-                  className=""
-                />
+              </div>
+              
+              {/* Deuxième ligne - Composant Structure Encadrement seul, centré */}
+              <div className="flex justify-center">
+                <div className="w-full max-w-sm">
+                  <StaffingStructureCard 
+                    data={{
+                      etpAgent: selectedPeriod === 'current-month' ? 142 : 
+                                selectedPeriod === 'last-month' ? 156 :
+                                selectedPeriod === 'current-quarter' ? 148 :
+                                selectedPeriod === 'current-semester' ? 151 : 145,
+                      etpEncadrement: selectedPeriod === 'current-month' ? 12 : 
+                                      selectedPeriod === 'last-month' ? 15 :
+                                      selectedPeriod === 'current-quarter' ? 14 :
+                                      selectedPeriod === 'current-semester' ? 14 : 13,
+                      ratioEncadrementN1: selectedPeriod === 'current-month' ? 8.2 : 
+                                          selectedPeriod === 'last-month' ? 9.1 :
+                                          selectedPeriod === 'current-quarter' ? 8.8 :
+                                          selectedPeriod === 'current-semester' ? 9.0 : 8.6,
+                      period: PERIOD_OPTIONS[selectedPeriod]
+                    }}
+                    className=""
+                  />
+                </div>
               </div>
             </CardContent>
           </Card>
