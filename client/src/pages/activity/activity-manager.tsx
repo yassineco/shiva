@@ -12,6 +12,10 @@ import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
 import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
+import { Radar6KpiCard } from '../../components/kpi/Radar6KpiCard';
+import { FlashVsPnlDeltaCard } from '../../components/kpi/FlashVsPnlDeltaCard';
+import { SupportEfficiencyCard } from '../../components/kpi/SupportEfficiencyCard';
+import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
 import { PeriodFilter, type PeriodType, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 // Mapping des activités par site selon fichier jobcodes authentiques fourni
@@ -157,64 +161,108 @@ export default function ActivityManager() {
           </div>
         </motion.div>
 
-        {/* KPIs Principaux de l'Activité */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Activity className="h-5 w-5 text-blue-600" />
-                <span>Performance de l'Activité</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-green-600">
-                    {Math.round(activityData.kpis.performanceScore)}%
-                  </div>
-                  <div className="text-sm text-gray-600 mt-1">Performance Globale</div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {(activityData.kpis.caRealise / 1000).toFixed(0)}K€ / {(activityData.kpis.budget / 1000).toFixed(0)}K€
-                  </div>
-                </div>
-                
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">
-                    {activityData.kpis.satisfaction}%
-                  </div>
-                  <div className="text-sm text-gray-600 mt-1">Satisfaction Client</div>
-                  <div className="text-xs text-green-600 mt-1">
-                    +2.1% vs mois dernier
-                  </div>
-                </div>
+        {/* Performance de l'Activité - Structure similaire directeur */}
+        <Card className="border-l-4 border-green-500 bg-gradient-to-br from-green-50 to-blue-50">
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center space-x-2 text-xl">
+              <Activity className="h-6 w-6 text-green-600" />
+              <span>Performance Activité - {activityData.activity.name}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {/* Radar Diagnostic Activité */}
+            <div className="mb-6">
+              <Radar6KpiCard 
+                data={{
+                  completudeBudget: Math.round(activityData.kpis.performanceScore),
+                  cmRealise: Math.round(activityData.kpis.performanceScore * 0.31 * 10) / 10,
+                  caParHeure: Math.round(activityData.kpis.caRealise / activityData.kpis.effectifs / 8),
+                  tauxAbsence: 4.2,
+                  tauxProductivite: Math.round(activityData.kpis.performanceScore * 0.85),
+                  assSupImp: 18.5,
+                  period: selectedPeriod
+                }}
+                className=""
+              />
+            </div>
 
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">
-                    {activityData.kpis.aht > 0 ? `${activityData.kpis.aht}s` : 'N/A'}
-                  </div>
-                  <div className="text-sm text-gray-600 mt-1">AHT Moyen</div>
-                  <div className="text-xs text-orange-600 mt-1">
-                    {activityData.kpis.aht > 0 ? '-15s vs objectif' : 'Non applicable'}
-                  </div>
-                </div>
+            {/* Flash vs PNL Delta Activité */}
+            <div className="mb-6">
+              <FlashVsPnlDeltaCard 
+                data={{
+                  period: selectedPeriod,
+                  flashAmount: activityData.kpis.budget,
+                  pnlAmount: activityData.kpis.caRealise,
+                  periodType: selectedPeriod.includes('month') ? 'monthly' : 'monthly'
+                }}
+                className=""
+              />
+            </div>
 
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-indigo-600">
-                    {activityData.kpis.fcr}%
-                  </div>
-                  <div className="text-sm text-gray-600 mt-1">First Call Resolution</div>
-                  <div className="text-xs text-green-600 mt-1">
-                    +3.2% vs objectif
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+            {/* KPI Cards Activité - Structure identique directeur */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+              {/* Finance compact */}
+              <FinanceKpiCard 
+                data={{
+                  title: "Budget vs Réalisé",
+                  budget: activityData.kpis.budget,
+                  chiffreAffaires: activityData.kpis.caRealise,
+                  currency: 'EUR'
+                }}
+              />
+
+              {/* Marge contributive */}
+              <ContribMarginCard 
+                data={{
+                  budgeted: 30.0,
+                  realized: Math.round(activityData.kpis.performanceScore * 0.31 * 10) / 10,
+                  objective: 25.0,
+                  currency: 'EUR'
+                }}
+              />
+
+              {/* Efficacité Charge */}
+              <WorkloadEfficiencyCard 
+                data={{
+                  caParHeure: Math.round(activityData.kpis.caRealise / activityData.kpis.effectifs / 8),
+                  objectifCaParHeure: 26,
+                  performance: activityData.kpis.caRealise / activityData.kpis.effectifs / 8 >= 26 ? 'good' : 'warning',
+                  period: selectedPeriod
+                }}
+              />
+
+              {/* RH */}
+              <WorkforceKpiCard 
+                data={{
+                  tauxAbsence: 4.2,
+                  tauxProductivite: Math.round(activityData.kpis.performanceScore * 0.85),
+                  tauxDisponibilite: 15.5,
+                  period: selectedPeriod
+                }}
+              />
+
+              {/* Structure d'encadrement */}
+              <StaffingStructureCard 
+                data={{
+                  ratioEncadrementN1: activityData.kpis.ratioEncadrement,
+                  ratioObjectif: 10.5,
+                  effectifManagers: Math.round(activityData.kpis.effectifs * activityData.kpis.ratioEncadrement / 100),
+                  effectifAgents: activityData.kpis.effectifs - Math.round(activityData.kpis.effectifs * activityData.kpis.ratioEncadrement / 100),
+                  performance: activityData.kpis.ratioEncadrement <= 12 ? 'good' : 'warning',
+                  period: selectedPeriod
+                }}
+              />
+
+              {/* Support efficacité */}
+              <SupportEfficiencyCard 
+                data={{
+                  performance: 'good',
+                  period: selectedPeriod
+                }}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Graphiques de performance comme vue directeur */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
