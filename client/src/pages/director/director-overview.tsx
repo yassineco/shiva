@@ -411,10 +411,8 @@ export default function DirectorOverview() {
               {/* Marge contributive */}
               <ContribMarginCard 
                 data={{
-                  cmRealise: getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise,
-                  cmObjectif: 30.0,
-                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise >= 28 ? 'good' : 
-                              getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise >= 25 ? 'warning' : 'critical',
+                  budgeted: 30.0,
+                  realized: Math.round(getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise * 10) / 10,
                   period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
                 }}
               />
@@ -422,12 +420,12 @@ export default function DirectorOverview() {
               {/* Charge de travail */}
               <WorkloadEfficiencyCard 
                 data={{
-                  caParHeure: getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure,
-                  objectifCaHeure: 1200,
-                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure >= 1300 ? 'good' : 
-                              getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure >= 1100 ? 'warning' : 'critical',
+                  heuresTravaillees: 160,
+                  heuresCredit: 8,
+                  caParHeure: Math.round(getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure),
                   period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
                 }}
+                seuilRentabilite={1200}
               />
             </div>
 
@@ -436,12 +434,9 @@ export default function DirectorOverview() {
               {/* RH */}
               <WorkforceKpiCard 
                 data={{
-                  tauxAbsence: getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence,
-                  tauxProductivite: getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite,
-                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence <= 3 && 
-                              getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite >= 90 ? 'good' :
-                              getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence <= 6 && 
-                              getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite >= 80 ? 'warning' : 'critical',
+                  tauxAbsence: Math.round(getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence * 10) / 10,
+                  tauxProductivite: Math.round(getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite),
+                  tauxDisponibilite: 15.5,
                   period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
                 }}
               />
