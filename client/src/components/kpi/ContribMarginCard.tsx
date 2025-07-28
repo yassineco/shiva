@@ -49,7 +49,7 @@ export function ContribMarginCard({ data, className }: ContribMarginCardProps) {
   return (
     <Card className={clsx(
       "rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300",
-      "border-l-4 h-80", // Hauteur fixe identique
+      "border-l-4 h-72", // Hauteur réduite
       {
         "border-l-green-500 bg-gradient-to-br from-green-50 to-green-100": status.color === 'success' || status.color === 'good',
         "border-l-yellow-500 bg-gradient-to-br from-yellow-50 to-yellow-100": status.color === 'warning',

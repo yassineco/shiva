@@ -83,7 +83,7 @@ export function WorkloadEfficiencyCard({
   return (
     <Card className={clsx(
       "rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300",
-      "border-l-4 h-80",
+      "border-l-4 h-72",
       getCardBorderColor(),
       className
     )}>
