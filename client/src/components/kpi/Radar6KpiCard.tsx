@@ -30,45 +30,45 @@ const normalizeKpis = (data: Radar6KpiData) => {
 
   return [
     {
-      kpi: 'Complétude Budget',
-      value: Math.min(data.completudeBudget, 120), // Cap à 120%
-      rawValue: data.completudeBudget,
+      kpi: 'Budget',
+      value: Math.round(Math.min(data.completudeBudget, 120)), // Cap à 120%
+      rawValue: Math.round(data.completudeBudget),
       unit: '%',
       status: data.completudeBudget >= 95 ? 'excellent' : data.completudeBudget >= 85 ? 'good' : 'warning'
     },
     {
-      kpi: 'CM Réalisé',
-      value: Math.min(data.cmRealise * 3.33, 100), // Normalisation 30% = 100%
-      rawValue: data.cmRealise,
+      kpi: 'Marge',
+      value: Math.round(Math.min(data.cmRealise * 3.33, 100)), // Normalisation 30% = 100%
+      rawValue: Math.round(data.cmRealise),
       unit: '%',
       status: data.cmRealise >= 28 ? 'excellent' : data.cmRealise >= 25 ? 'good' : 'warning'
     },
     {
       kpi: 'CA/Heure',
-      value: caParHeureNormalized,
-      rawValue: data.caParHeure,
+      value: Math.round(caParHeureNormalized),
+      rawValue: Math.round(data.caParHeure),
       unit: '€/h',
       status: data.caParHeure >= 1300 ? 'excellent' : data.caParHeure >= 1100 ? 'good' : 'warning'
     },
     {
-      kpi: 'Contrôle Absence',
-      value: tauxAbsenceNormalized,
-      rawValue: data.tauxAbsence,
-      unit: '% abs.',
+      kpi: 'Absence',
+      value: Math.round(tauxAbsenceNormalized),
+      rawValue: Math.round(data.tauxAbsence),
+      unit: '%',
       status: data.tauxAbsence <= 3 ? 'excellent' : data.tauxAbsence <= 6 ? 'good' : 'warning'
     },
     {
       kpi: 'Productivité',
-      value: data.tauxProductivite,
-      rawValue: data.tauxProductivite,
+      value: Math.round(data.tauxProductivite),
+      rawValue: Math.round(data.tauxProductivite),
       unit: '%',
       status: data.tauxProductivite >= 90 ? 'excellent' : data.tauxProductivite >= 80 ? 'good' : 'warning'
     },
     {
-      kpi: 'Efficacité Support',
-      value: assSupImpNormalized,
-      rawValue: data.assSupImp,
-      unit: '% ASS+SUP+IMP',
+      kpi: 'Support',
+      value: Math.round(assSupImpNormalized),
+      rawValue: Math.round(data.assSupImp),
+      unit: '%',
       status: data.assSupImp <= 15 ? 'excellent' : data.assSupImp <= 25 ? 'good' : 'warning'
     }
   ];
