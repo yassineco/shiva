@@ -401,12 +401,10 @@ export default function DirectorOverview() {
               {/* Finance compact */}
               <FinanceKpiCard 
                 data={{
-                  budget: getSiteKpiData(context.siteId || 1, selectedPeriod).flashAmount * 1.15,
-                  caRealise: getSiteKpiData(context.siteId || 1, selectedPeriod).pnlAmount,
-                  completudeBudget: getSiteKpiData(context.siteId || 1, selectedPeriod).completudeBudget,
-                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).completudeBudget >= 95 ? 'good' : 
-                              getSiteKpiData(context.siteId || 1, selectedPeriod).completudeBudget >= 85 ? 'warning' : 'critical',
-                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                  title: "Budget vs Réalisé",
+                  budget: Math.round(getSiteKpiData(context.siteId || 1, selectedPeriod).flashAmount * 1.15),
+                  chiffreAffaires: Math.round(getSiteKpiData(context.siteId || 1, selectedPeriod).pnlAmount),
+                  currency: 'EUR'
                 }}
               />
 
