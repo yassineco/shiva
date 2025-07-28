@@ -82,10 +82,10 @@ const CustomTooltip = ({ active, payload }: any) => {
       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
         <p className="font-medium text-gray-800">{data.kpi}</p>
         <p className="text-sm text-gray-600">
-          Score: <span className="font-bold text-blue-600">{data.value.toFixed(1)}/100</span>
+          Score: <span className="font-bold text-blue-600">{Math.round(data.value)}/100</span>
         </p>
         <p className="text-xs text-gray-500">
-          Valeur: {data.rawValue.toFixed(1)} {data.unit}
+          Valeur: {Math.round(data.rawValue)} {data.unit}
         </p>
       </div>
     );
@@ -121,7 +121,7 @@ export function Radar6KpiCard({ data, className }: Radar6KpiCardProps) {
         <CardTitle className="flex items-center justify-between">
           <span className="text-lg font-bold text-gray-800">📊 Radar Diagnostic Mensuel</span>
           <div className="text-right">
-            <div className="text-2xl font-bold text-gray-800">{globalScore.toFixed(1)}</div>
+            <div className="text-2xl font-bold text-gray-800">{Math.round(globalScore)}</div>
             <div className="text-xs text-gray-600">Score Global</div>
           </div>
         </CardTitle>
@@ -172,7 +172,7 @@ export function Radar6KpiCard({ data, className }: Radar6KpiCardProps) {
                     "text-yellow-600": kpi.status === 'warning'
                   }
                 )}>
-                  {kpi.rawValue.toFixed(1)}{kpi.unit === '€/h' ? '€/h' : kpi.unit === '% abs.' ? '%' : kpi.unit === '% ASS+SUP+IMP' ? '%' : kpi.unit}
+                  {Math.round(kpi.rawValue)}{kpi.unit === '€/h' ? '€/h' : kpi.unit === '% abs.' ? '%' : kpi.unit === '% ASS+SUP+IMP' ? '%' : kpi.unit}
                 </span>
                 <div className={clsx(
                   "w-2 h-2 rounded-full",
