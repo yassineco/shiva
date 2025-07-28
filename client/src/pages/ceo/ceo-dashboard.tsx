@@ -442,10 +442,6 @@ export default function CeoDashboard() {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
         >
           <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">CA Global</CardTitle>
-              <TrendingUp className="h-4 w-4" />
-            </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{(mockData.globalRevenue / 1000000).toFixed(1)}M€</div>
               <p className="text-xs opacity-80">+12.5% vs N-1</p>
@@ -453,10 +449,6 @@ export default function CeoDashboard() {
           </Card>
 
           <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Marge Consolidée</CardTitle>
-              <Target className="h-4 w-4" />
-            </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{mockData.consolidatedMargin}%</div>
               <p className="text-xs opacity-80">+2.1% vs objectif</p>
@@ -479,10 +471,6 @@ export default function CeoDashboard() {
               <CardTitle className="text-sm font-medium">COPC Score</CardTitle>
               <BarChart3 className="h-4 w-4" />
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">87.5</div>
-              <p className="text-xs opacity-80">Certification maintenue</p>
-            </CardContent>
           </Card>
         </motion.div>
 
