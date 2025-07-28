@@ -469,19 +469,8 @@ export default function CeoDashboard() {
               <Users className="h-4 w-4" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">80M / 545A</div>
-              <p className="text-xs opacity-80">625 collaborateurs</p>
-              {/* Explication détaillée */}
-              <div className="mt-3 p-2 bg-white/10 rounded border border-white/20">
-                <div className="text-xs space-y-1">
-                  <div className="font-medium">Répartition :</div>
-                  <div>• <span className="font-semibold">80 Managers</span> (encadrement)</div>
-                  <div>• <span className="font-semibold">545 Agents</span> (opérationnels)</div>
-                  <div className="text-white/90 font-medium mt-1 pt-1 border-t border-white/20">
-                    Ratio d'encadrement : 1 manager pour 7 agents
-                  </div>
-                </div>
-              </div>
+              <div className="text-2xl font-bold">625</div>
+              <p className="text-xs opacity-80">collaborateurs</p>
             </CardContent>
           </Card>
 
@@ -552,7 +541,7 @@ export default function CeoDashboard() {
                             </div>
                             <div className="flex justify-between text-sm">
                               <span>Effectifs:</span>
-                              <span>{site.effectifManagers}M / {site.effectifAgents}A</span>
+                              <span>{site.effectifManagers + site.effectifAgents}</span>
                             </div>
                           </div>
                         </div>
@@ -666,7 +655,7 @@ export default function CeoDashboard() {
                 <div className="col-span-1">
                   <div className="text-center">
                     <div className="text-lg font-medium text-gray-700 dark:text-gray-300">
-                      {mockData.globalManagementRatio.totalManagers}M / {mockData.globalManagementRatio.totalAgents}A
+                      {mockData.globalManagementRatio.totalManagers + mockData.globalManagementRatio.totalAgents}
                     </div>
                     <div className="text-sm text-gray-600 mt-1">Effectifs Totaux</div>
                   </div>
