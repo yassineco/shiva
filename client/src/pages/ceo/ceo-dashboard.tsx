@@ -434,7 +434,41 @@ export default function CeoDashboard() {
           </Card>
         </motion.div>
 
-        
+        {/* KPIs Globaux */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+        >
+          <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <CardContent>
+              <div className="text-2xl font-bold">{(mockData.globalRevenue / 1000000).toFixed(1)}M€</div>
+              <p className="text-xs opacity-80">+12.5% vs N-1</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <CardContent>
+              <div className="text-2xl font-bold">{mockData.consolidatedMargin}%</div>
+              <p className="text-xs opacity-80">+2.1% vs objectif</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <CardContent>
+              <div className="text-2xl font-bold">625</div>
+              <p className="text-xs opacity-80">collaborateurs</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <CardContent>
+              <div className="text-2xl font-bold">87.5</div>
+              <p className="text-xs opacity-80">Certification maintenue</p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Performance par Site (DEUXIÈME PRIORITÉ) */}
         <motion.div

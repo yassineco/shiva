@@ -1,6 +1,4 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import clsx from "clsx";
 
 export interface WorkforceKpiData {
@@ -20,21 +18,21 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
   
   // Fonction pour déterminer le statut selon les seuils
   const getAbsenceStatus = (taux: number) => {
-    if (taux < 3) return { color: 'success', bgColor: 'bg-green-100', textColor: 'text-green-700' };
-    if (taux < 6) return { color: 'warning', bgColor: 'bg-yellow-100', textColor: 'text-yellow-700' };
-    return { color: 'danger', bgColor: 'bg-red-100', textColor: 'text-red-700' };
+    if (taux < 3) return { color: 'success' };
+    if (taux < 6) return { color: 'warning' };
+    return { color: 'danger' };
   };
   
   const getProductiviteStatus = (taux: number) => {
-    if (taux > 90) return { color: 'success', bgColor: 'bg-green-100', textColor: 'text-green-700' };
-    if (taux > 85) return { color: 'warning', bgColor: 'bg-yellow-100', textColor: 'text-yellow-700' };
-    return { color: 'danger', bgColor: 'bg-red-100', textColor: 'text-red-700' };
+    if (taux > 90) return { color: 'success' };
+    if (taux > 85) return { color: 'warning' };
+    return { color: 'danger' };
   };
   
   const getDisponibiliteStatus = (taux: number) => {
-    if (taux < 15) return { color: 'success', bgColor: 'bg-green-100', textColor: 'text-green-700' };
-    if (taux <= 20) return { color: 'warning', bgColor: 'bg-yellow-100', textColor: 'text-yellow-700' };
-    return { color: 'danger', bgColor: 'bg-red-100', textColor: 'text-red-700' };
+    if (taux < 15) return { color: 'success' };
+    if (taux <= 20) return { color: 'warning' };
+    return { color: 'danger' };
   };
   
   const absenceStatus = getAbsenceStatus(tauxAbsence);
@@ -60,40 +58,14 @@ export function WorkforceKpiCard({ data, className }: WorkforceKpiCardProps) {
       getGlobalStatus(),
       className
     )}>
-      <CardContent className="space-y-3 flex flex-col h-full">
-        {/* Taux d'Absence */}
-        <div className={clsx("p-2 rounded-lg", absenceStatus.bgColor)}>
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm font-medium">Taux d'Absence</span>
-            </div>
-            <span className="text-xs font-bold">
-              {tauxAbsence.toFixed(1)}%
-            </span>
+      <CardContent className="flex flex-col justify-center items-center h-full">
+        {/* Valeur principale uniquement */}
+        <div className="text-center">
+          <div className="text-4xl font-bold text-purple-600 mb-2">
+            625
           </div>
-        </div>
-
-        {/* Taux de Productivité */}
-        <div className={clsx("p-2 rounded-lg", productiviteStatus.bgColor)}>
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm font-medium">Productivité</span>
-            </div>
-            <span className="text-xs font-bold">
-              {tauxProductivite.toFixed(1)}%
-            </span>
-          </div>
-        </div>
-
-        {/* Taux de Disponibilité */}
-        <div className={clsx("p-2 rounded-lg", disponibiliteStatus.bgColor)}>
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm font-medium">Disponibilité</span>
-            </div>
-            <span className="text-xs font-bold">
-              {tauxDisponibilite.toFixed(1)}%
-            </span>
+          <div className="text-lg text-gray-600">
+            collaborateurs
           </div>
         </div>
       </CardContent>
