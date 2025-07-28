@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { TrendingUp, Building2, Target, BarChart3, Users, ArrowDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
 import { useGetKpiByRole } from '../../hooks/useGetKpiByRole';
 import { useRealisticCeoKpis, useActivityMapping } from '../../hooks/useRealisticKpis';
 import { MappingOverview } from '../../components/mapping/MappingOverview';
