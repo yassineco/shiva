@@ -151,9 +151,8 @@ export default function ActivityManager() {
           </div>
           <div className="flex items-center space-x-4">
             <PeriodFilter
-              selectedPeriod={selectedPeriod}
+              period={selectedPeriod}
               onPeriodChange={setSelectedPeriod}
-              options={PERIOD_OPTIONS}
             />
             <Button variant="outline" onClick={handleNavigateBack}>
               ← Retour Vue Directeur
@@ -216,7 +215,6 @@ export default function ActivityManager() {
                 data={{
                   budgeted: 30.0,
                   realized: Math.round(activityData.kpis.performanceScore * 0.31 * 10) / 10,
-                  objective: 25.0,
                   currency: 'EUR'
                 }}
               />
@@ -245,11 +243,9 @@ export default function ActivityManager() {
               {/* Structure d'encadrement */}
               <StaffingStructureCard 
                 data={{
+                  etpAgent: activityData.kpis.effectifs - Math.round(activityData.kpis.effectifs * activityData.kpis.ratioEncadrement / 100),
+                  etpEncadrement: Math.round(activityData.kpis.effectifs * activityData.kpis.ratioEncadrement / 100),
                   ratioEncadrementN1: activityData.kpis.ratioEncadrement,
-                  ratioObjectif: 10.5,
-                  effectifManagers: Math.round(activityData.kpis.effectifs * activityData.kpis.ratioEncadrement / 100),
-                  effectifAgents: activityData.kpis.effectifs - Math.round(activityData.kpis.effectifs * activityData.kpis.ratioEncadrement / 100),
-                  performance: activityData.kpis.ratioEncadrement <= 12 ? 'good' : 'warning',
                   period: selectedPeriod
                 }}
               />
@@ -257,7 +253,6 @@ export default function ActivityManager() {
               {/* Support efficacité */}
               <SupportEfficiencyCard 
                 data={{
-                  performance: 'good',
                   period: selectedPeriod
                 }}
               />

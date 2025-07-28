@@ -197,7 +197,8 @@ export default function DirectorOverview() {
       tauxProductivite: 1.08,
       assSupImp: 0.75,
       flashAmount: 0.25,  // 25% du total Maroc
-      pnlAmount: 0.24
+      pnlAmount: 0.24,
+      totalAgents: 268  // 22 opérations, moyenne 12 agents/opération
     },
     2: { // Marina - Engie TLV (MAMARENGSA1) - Bon
       completudeBudget: 1.08,
@@ -207,7 +208,8 @@ export default function DirectorOverview() {
       tauxProductivite: 1.03,
       assSupImp: 0.85,
       flashAmount: 0.28,
-      pnlAmount: 0.27
+      pnlAmount: 0.27,
+      totalAgents: 312  // 25 opérations, moyenne 12.5 agents/opération
     },
     3: { // Maarif - Free Everest (MAMEDFRECC1) - En développement
       completudeBudget: 0.85,
@@ -217,7 +219,8 @@ export default function DirectorOverview() {
       tauxProductivite: 0.92,
       assSupImp: 1.2,
       flashAmount: 0.22,
-      pnlAmount: 0.23
+      pnlAmount: 0.23,
+      totalAgents: 228  // 19 opérations, moyenne 12 agents/opération
     },
     4: { // Atlas - Bouygues Telecom SC + SFR Télévente (MAATLBTLCC1, MAATLSFRCC1) - Mixte
       completudeBudget: 0.92,
@@ -227,7 +230,8 @@ export default function DirectorOverview() {
       tauxProductivite: 0.97,
       assSupImp: 1.05,
       flashAmount: 0.25,
-      pnlAmount: 0.26
+      pnlAmount: 0.26,
+      totalAgents: 516  // 43 opérations, moyenne 12 agents/opération
     }
   };
 
@@ -554,11 +558,9 @@ export default function DirectorOverview() {
               {/* Structure d'encadrement */}
               <StaffingStructureCard 
                 data={{
-                  ratioEncadrement: 11.2,
-                  ratioObjectif: 10.5,
-                  effectifManagers: Math.round(siteMultipliers[context.siteId || 1]?.flashAmount * 150 || 25),
-                  effectifAgents: Math.round(siteMultipliers[context.siteId || 1]?.flashAmount * 1200 || 200),
-                  performance: 'warning',
+                  etpAgent: Math.round((siteMultipliers[context.siteId || 1]?.totalAgents || 200) * 0.89), // 89% agents
+                  etpEncadrement: Math.round((siteMultipliers[context.siteId || 1]?.totalAgents || 200) * 0.11), // 11% encadrement
+                  ratioEncadrementN1: 11.2,
                   period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
                 }}
               />
@@ -630,9 +632,15 @@ export default function DirectorOverview() {
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-gray-600">Effectifs:</span>
-                            <span className="font-medium text-gray-700">
-                              {activityData.effectifs}
+                            <span className="text-gray-600">Agents:</span>
+                            <span className="font-medium text-blue-600">
+                              {Math.round(activityData.effectifs * 0.89)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Encadrement:</span>
+                            <span className="font-medium text-purple-600">
+                              {Math.round(activityData.effectifs * 0.11)}
                             </span>
                           </div>
                         </div>
