@@ -265,6 +265,95 @@ export default function CeoDashboard() {
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
+        {/* 🌍 MAROC - KPIs Consolidés (PREMIÈRE PRIORITÉ) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <MarocPerformanceCard 
+            data={{
+              completudeBudget: 93.8,
+              caRealise: 4100000, // 4.1M€
+              budget: 4370000,   // 4.37M€
+              ratioEncadrement: 12.8,
+              ratioEncadrementN1: 12.9,
+              effectifManagers: 80,
+              effectifAgents: 545,
+              trend: 'up' as const
+            }}
+          />
+        </motion.div>
+
+        {/* Performance par Site (DEUXIÈME PRIORITÉ) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Building2 className="h-5 w-5" />
+                <span>👥 Performance par Site</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {sitePerformanceData.map((site) => (
+                  <motion.div
+                    key={site.name}
+                    whileHover={{ scale: 1.02 }}
+                    onClick={() => handleZoomToSite(site.name)}
+                    className="cursor-pointer"
+                  >
+                    <Card className={`hover:shadow-lg transition-all duration-300 ${
+                      site.trend === 'up' ? 'border-green-200' : 
+                      site.trend === 'down' ? 'border-red-200' : 'border-gray-200'
+                    }`}>
+                      <CardContent className="p-4">
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <h3 className="font-bold text-lg">{site.name}</h3>
+                            <Badge variant={site.completudeBudget >= 100 ? 'default' : 'secondary'}>
+                              {site.completudeBudget.toFixed(1)}%
+                            </Badge>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <span>CA Réalisé:</span>
+                              <span className="font-bold text-green-600">
+                                {(site.caRealise / 1000).toFixed(0)}K€
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span>Budget:</span>
+                              <span>{(site.budget / 1000).toFixed(0)}K€</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span>Ratio Encad.:</span>
+                              <span className={
+                                site.ratioEncadrement < site.ratioEncadrementN1 ? 'text-green-600' : 'text-orange-600'
+                              }>
+                                {site.ratioEncadrement}%
+                              </span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                              <span>Effectifs:</span>
+                              <span>{site.effectifManagers}M / {site.effectifAgents}A</span>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
         {/* Navigation CEO avec Zoom Drill-Down */}
         <CeoNavigationZoom 
           onSiteSelect={(siteId, siteName) => {
@@ -391,23 +480,7 @@ export default function CeoDashboard() {
           </motion.div>
         </div>
 
-        {/* Performance Maroc Consolidée */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <MarocPerformanceCard data={marocData} />
-        </motion.div>
 
-        {/* Performance par Site - Style image fournie */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-        >
-          <SitePerformanceCard sites={sitePerformanceData} onSiteClick={handleZoomToSite} />
-        </motion.div>
 
         {/* Indicateur global du ratio d'encadrement */}
         <motion.div
