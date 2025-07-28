@@ -16,6 +16,7 @@ import { useLocation } from 'wouter';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 import { Radar6KpiCard } from '../../components/kpi/Radar6KpiCard';
+import { FlashVsPnlDeltaCard } from '../../components/kpi/FlashVsPnlDeltaCard';
 import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
@@ -332,6 +333,25 @@ export default function CeoDashboard() {
                                selectedPeriod === 'current-quarter' ? 22.8 :
                                selectedPeriod === 'current-semester' ? 24.1 : 26.3,
                     period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className=""
+                />
+              </div>
+
+              {/* Flash vs PNL Delta */}
+              <div className="mb-6">
+                <FlashVsPnlDeltaCard 
+                  data={{
+                    period: PERIOD_OPTIONS[selectedPeriod],
+                    flashAmount: selectedPeriod === 'current-month' ? 412000 : 
+                                 selectedPeriod === 'last-month' ? 445000 :
+                                 selectedPeriod === 'current-quarter' ? 1235000 :
+                                 selectedPeriod === 'current-semester' ? 2580000 : 5120000,
+                    pnlAmount: selectedPeriod === 'current-month' ? 395000 : 
+                               selectedPeriod === 'last-month' ? 442000 :
+                               selectedPeriod === 'current-quarter' ? 1180000 :
+                               selectedPeriod === 'current-semester' ? 2520000 : 4980000,
+                    periodType: selectedPeriod.includes('month') ? 'monthly' : 'monthly'
                   }}
                   className=""
                 />
