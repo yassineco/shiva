@@ -15,6 +15,7 @@ import { useLocation } from 'wouter';
 
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant-simple';
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
+import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 
 export default function CeoDashboard() {
   const [, setLocation] = useLocation();
@@ -267,22 +268,19 @@ export default function CeoDashboard() {
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
-        {/* 🌍 MAROC - KPIs Consolidés (PREMIÈRE PRIORITÉ) */}
+        {/* 🌍 MAROC - Performance Financière Consolidée */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <MarocPerformanceCard 
+          <FinanceKpiCard 
             data={{
-              completudeBudget: 93.8,
-              caRealise: 4100000, // 4.1M€
-              budget: 4370000,   // 4.37M€
-              ratioEncadrement: 12.8,
-              ratioEncadrementN1: 12.9,
-              effectifManagers: 80,
-              effectifAgents: 545,
-              trend: 'up' as const
+              title: "Performance Financière - Maroc",
+              budget: 4370000, // 4.37M€
+              chiffreAffaires: 4100000, // 4.1M€ (93.8%)
+              currency: 'EUR',
+              period: 'Mois en cours'
             }}
           />
         </motion.div>
