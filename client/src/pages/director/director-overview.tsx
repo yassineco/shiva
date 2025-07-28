@@ -13,10 +13,19 @@ import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
 import { SfrKpiCard } from '../../components/sfr/SfrKpiCard';
 import { SupportEfficiencyCard } from '../../components/kpi/SupportEfficiencyCard';
+import { Radar6KpiCard } from '../../components/kpi/Radar6KpiCard';
+import { FlashVsPnlDeltaCard } from '../../components/kpi/FlashVsPnlDeltaCard';
+import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
+import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
+import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
+import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
+import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
+import { PeriodFilter, type PeriodType, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function DirectorOverview() {
   const [, setLocation] = useLocation();
   const { isOpen: isAiOpen, openAssistant, closeAssistant } = useSmartAiAssistant();
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodType>('current-month');
   const [context, setContext] = useState<KpiContext>({
     role: 'Director',
     period: 'M',
@@ -53,12 +62,148 @@ export default function DirectorOverview() {
     }
   };
 
-  // Mapping site vers BU
+  // Mapping site vers BU et multiplicateurs KPI
   const siteToBusinessUnit: { [key: number]: string } = {
     1: 'PALMIER',  // Palmier
     2: 'MARINA',   // Marina  
     3: 'MEDINA',   // Maarif -> Medina
     4: 'ATLAS'     // Atlas
+  };
+
+  const siteNames: { [key: number]: string } = {
+    1: 'Palmier',
+    2: 'Marina',
+    3: 'Maarif',
+    4: 'Atlas'
+  };
+
+  // Multiplicateurs KPI par site (vs global Maroc)
+  const siteMultipliers: { [key: number]: { [key: string]: number } } = {
+    1: { // Palmier - site performant
+      completudeBudget: 1.15,
+      cmRealise: 1.12,
+      caParHeure: 1.18,
+      tauxAbsence: 0.7,
+      tauxProductivite: 1.08,
+      assSupImp: 0.75,
+      flashAmount: 0.25,  // 25% du total Maroc
+      pnlAmount: 0.24
+    },
+    2: { // Marina - site moyen+
+      completudeBudget: 1.08,
+      cmRealise: 1.05,
+      caParHeure: 1.12,
+      tauxAbsence: 0.9,
+      tauxProductivite: 1.03,
+      assSupImp: 0.85,
+      flashAmount: 0.28,
+      pnlAmount: 0.27
+    },
+    3: { // Maarif - site en développement
+      completudeBudget: 0.85,
+      cmRealise: 0.88,
+      caParHeure: 0.82,
+      tauxAbsence: 1.4,
+      tauxProductivite: 0.92,
+      assSupImp: 1.2,
+      flashAmount: 0.22,
+      pnlAmount: 0.23
+    },
+    4: { // Atlas - site en amélioration
+      completudeBudget: 0.92,
+      cmRealise: 0.95,
+      caParHeure: 0.94,
+      tauxAbsence: 1.1,
+      tauxProductivite: 0.97,
+      assSupImp: 1.05,
+      flashAmount: 0.25,
+      pnlAmount: 0.26
+    }
+  };
+
+  // Fonction pour générer les KPI site avec multiplicateurs
+  const getSiteKpiData = (siteId: number, period: PeriodType) => {
+    const multipliers = siteMultipliers[siteId] || siteMultipliers[1];
+    
+    // Données de base Maroc selon période
+    const defaultKpi = {
+      completudeBudget: 93.8,
+      cmRealise: 30.2,
+      caParHeure: 1400,
+      tauxAbsence: 2.5,
+      tauxProductivite: 92.0,
+      assSupImp: 25.5,
+      flashAmount: 412000,
+      pnlAmount: 395000
+    };
+
+    const baseKpi: Record<PeriodType, typeof defaultKpi> = {
+      'current-month': defaultKpi,
+      'last-month': {
+        completudeBudget: 98.5,
+        cmRealise: 32.1,
+        caParHeure: 1210,
+        tauxAbsence: 5.8,
+        tauxProductivite: 88.0,
+        assSupImp: 28.2,
+        flashAmount: 445000,
+        pnlAmount: 442000
+      },
+      'last-quarter': {
+        completudeBudget: 95.2,
+        cmRealise: 31.8,
+        caParHeure: 1350,
+        tauxAbsence: 3.8,
+        tauxProductivite: 89.5,
+        assSupImp: 23.2,
+        flashAmount: 1450000,
+        pnlAmount: 1420000
+      },
+      'current-quarter': {
+        completudeBudget: 89.2,
+        cmRealise: 29.8,
+        caParHeure: 1280,
+        tauxAbsence: 3.2,
+        tauxProductivite: 90.5,
+        assSupImp: 22.8,
+        flashAmount: 1235000,
+        pnlAmount: 1180000
+      },
+      'current-semester': {
+        completudeBudget: 91.7,
+        cmRealise: 31.4,
+        caParHeure: 1300,
+        tauxAbsence: 4.1,
+        tauxProductivite: 89.2,
+        assSupImp: 24.1,
+        flashAmount: 2580000,
+        pnlAmount: 2520000
+      },
+      'current-year': {
+        completudeBudget: 88.4,
+        cmRealise: 30.8,
+        caParHeure: 1250,
+        tauxAbsence: 3.8,
+        tauxProductivite: 91.1,
+        assSupImp: 26.3,
+        flashAmount: 5120000,
+        pnlAmount: 4980000
+      }
+    };
+
+    const base = baseKpi[period];
+    
+    return {
+      completudeBudget: Math.min(base.completudeBudget * multipliers.completudeBudget, 120),
+      cmRealise: base.cmRealise * multipliers.cmRealise,
+      caParHeure: base.caParHeure * multipliers.caParHeure,
+      tauxAbsence: base.tauxAbsence * multipliers.tauxAbsence,
+      tauxProductivite: base.tauxProductivite * multipliers.tauxProductivite,
+      assSupImp: base.assSupImp * multipliers.assSupImp,
+      flashAmount: base.flashAmount * multipliers.flashAmount,
+      pnlAmount: base.pnlAmount * multipliers.pnlAmount,
+      period: PERIOD_OPTIONS[period]
+    };
   };
 
   // Activités par site basées sur le mapping réel
@@ -151,29 +296,6 @@ export default function DirectorOverview() {
     occupancy: 87.3,
     absence: 4.2,
     marginByActivity: siteActivities,
-              activation: { current: 87, target: 85, status: 'good' },
-              churnMobile30j: { current: 30, target: 25, status: 'warning' },
-              issat: { current: 7.9, target: 7.3, status: 'good' },
-              plm: { current: 30, target: 25, status: 'warning' },
-              tauxInq: { current: 70, target: 60, status: 'warning' }
-            }
-          }
-        ]
-      },
-      { 
-        activity: 'Sales Support', 
-        margin: 35.2, 
-        volume: 423, 
-        target: 33.0,
-        managementRatio: {
-          current: 10.7,
-          lastYear: 12.3,
-          change: -1.6,
-          trend: 'improving'
-        },
-        headcount: { managers: 6, agents: 50 }
-      }
-    ],
     globalManagementRatio: {
       current: 11.4,
       lastYear: 12.3,
@@ -199,7 +321,7 @@ export default function DirectorOverview() {
     { month: 'Avr', absence: 4.2, rtt: 1.3, maladie: 2.5, formation: 0.4 }
   ];
 
-  if (isLoading) {
+  if (false) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
@@ -236,10 +358,123 @@ export default function DirectorOverview() {
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
-        {/* Filtres hiérarchiques */}
-        <HierarchyFilter role="Director" context={context} onChange={setContext} />
+        {/* Filtre de période */}
+        <div className="flex justify-between items-center">
+          <div>
+            <HierarchyFilter role="Director" context={context} onChange={setContext} />
+          </div>
+          <PeriodFilter selectedPeriod={selectedPeriod} onPeriodChange={setSelectedPeriod} />
+        </div>
 
-        {/* KPIs Directeur */}
+        {/* Performance du Site - Structure similaire CEO */}
+        <Card className="border-l-4 border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50">
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center space-x-2 text-xl">
+              <Building className="h-6 w-6 text-blue-600" />
+              <span>Performance Site - {siteNames[context.siteId || 1]}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {/* Radar Diagnostic Site */}
+            <div className="mb-6">
+              <Radar6KpiCard 
+                data={getSiteKpiData(context.siteId || 1, selectedPeriod)}
+                className=""
+              />
+            </div>
+
+            {/* Flash vs PNL Delta Site */}
+            <div className="mb-6">
+              <FlashVsPnlDeltaCard 
+                data={{
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period,
+                  flashAmount: getSiteKpiData(context.siteId || 1, selectedPeriod).flashAmount,
+                  pnlAmount: getSiteKpiData(context.siteId || 1, selectedPeriod).pnlAmount,
+                  periodType: selectedPeriod.includes('month') ? 'monthly' : 'monthly'
+                }}
+                className=""
+              />
+            </div>
+
+            {/* KPI Cards Site - Même structure que CEO */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+              {/* Finance compact */}
+              <FinanceKpiCard 
+                data={{
+                  budget: getSiteKpiData(context.siteId || 1, selectedPeriod).flashAmount * 1.15,
+                  caRealise: getSiteKpiData(context.siteId || 1, selectedPeriod).pnlAmount,
+                  completudeBudget: getSiteKpiData(context.siteId || 1, selectedPeriod).completudeBudget,
+                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).completudeBudget >= 95 ? 'good' : 
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).completudeBudget >= 85 ? 'warning' : 'critical',
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                }}
+              />
+
+              {/* Marge contributive */}
+              <ContribMarginCard 
+                data={{
+                  cmRealise: getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise,
+                  cmObjectif: 30.0,
+                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise >= 28 ? 'good' : 
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).cmRealise >= 25 ? 'warning' : 'critical',
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                }}
+              />
+
+              {/* Charge de travail */}
+              <WorkloadEfficiencyCard 
+                data={{
+                  caParHeure: getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure,
+                  objectifCaHeure: 1200,
+                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure >= 1300 ? 'good' : 
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).caParHeure >= 1100 ? 'warning' : 'critical',
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                }}
+              />
+            </div>
+
+            {/* Deuxième ligne KPI */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* RH */}
+              <WorkforceKpiCard 
+                data={{
+                  tauxAbsence: getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence,
+                  tauxProductivite: getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite,
+                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence <= 3 && 
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite >= 90 ? 'good' :
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).tauxAbsence <= 6 && 
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).tauxProductivite >= 80 ? 'warning' : 'critical',
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                }}
+              />
+
+              {/* Structure d'encadrement */}
+              <StaffingStructureCard 
+                data={{
+                  ratioEncadrement: 11.2,
+                  ratioObjectif: 10.5,
+                  effectifManagers: Math.round(siteMultipliers[context.siteId || 1]?.flashAmount * 150 || 25),
+                  effectifAgents: Math.round(siteMultipliers[context.siteId || 1]?.flashAmount * 1200 || 200),
+                  performance: 'warning',
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                }}
+              />
+
+              {/* Support efficacité */}
+              <SupportEfficiencyCard 
+                data={{
+                  assSupImp: getSiteKpiData(context.siteId || 1, selectedPeriod).assSupImp,
+                  objectifAssSupImp: 20.0,
+                  performance: getSiteKpiData(context.siteId || 1, selectedPeriod).assSupImp <= 15 ? 'good' : 
+                              getSiteKpiData(context.siteId || 1, selectedPeriod).assSupImp <= 25 ? 'warning' : 'critical',
+                  period: getSiteKpiData(context.siteId || 1, selectedPeriod).period
+                }}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* KPIs Directeur anciens (optionnel) */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
