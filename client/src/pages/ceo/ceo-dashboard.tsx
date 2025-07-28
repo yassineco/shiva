@@ -264,6 +264,15 @@ export default function CeoDashboard() {
           </div>
         </motion.div>
 
+        {/* Filtres hiérarchiques - REMONTÉ EN HAUT */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <HierarchyFilter context={context} onContextChange={setContext} />
+        </motion.div>
+
         {/* Navigation contextuelle */}
         <ContextZoomBar context={context} onNavigate={handleNavigate} />
 
