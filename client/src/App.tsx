@@ -16,6 +16,7 @@ import DirectorDashboard from "@/pages/director-dashboard";
 import CeoDashboard from "@/pages/ceo/ceo-dashboard";
 import DirectorOverview from "@/pages/director/director-overview";
 import ActivityDashboard from "@/pages/activity/activity-dashboard";
+import ActivityManager from "@/pages/activity/activity-manager";
 import RopDashboard from "@/pages/rop/rop-dashboard";
 import SupervisorDashboard from "@/pages/supervisor/supervisor-dashboard";
 import { AutoRouter } from "@/components/hierarchy/AutoRouter";
@@ -120,6 +121,7 @@ function Router() {
           <Route path="/director/overview" component={DirectorOverview} />
           <Route path="/realistic-demo" component={lazy(() => import('./pages/realistic-demo'))} />
           <Route path="/activity/dashboard" component={ActivityDashboard} />
+          <Route path="/activity/:activityId" component={ActivityManager} />
           <Route path="/rop/control" component={RopDashboard} />
           <Route path="/supervisor/pilotage" component={SupervisorDashboard} />
           <Route path="/kpis/extended" component={lazy(() => import('./pages/kpis/extended-kpis-dashboard'))} />
