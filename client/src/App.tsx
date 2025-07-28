@@ -124,6 +124,7 @@ function Router() {
           <Route path="/activity/dashboard" component={ActivityDashboard} />
           <Route path="/rop/control" component={RopDashboard} />
           <Route path="/supervisor/pilotage" component={SupervisorDashboard} />
+          <Route path="/kpis/extended" component={lazy(() => import('./pages/kpis/extended-kpis-dashboard'))} />
 
           <Route component={NotFound} />
         </Switch>

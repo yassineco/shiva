@@ -251,9 +251,16 @@ export default function CeoDashboard() {
               Pilotage stratégique global - Vision consolidée
             </p>
           </div>
-          <div className="flex items-center space-x-2">
-            <Building2 className="h-8 w-8 text-blue-600" />
-            <span className="text-2xl font-bold text-gray-800 dark:text-gray-200">SHIVA</span>
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <Building2 className="h-8 w-8 text-blue-600" />
+              <span className="text-2xl font-bold text-gray-800 dark:text-gray-200">SHIVA</span>
+            </div>
+            <a href="/kpis/extended" className="no-underline">
+              <Button variant="outline" className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700">
+                📊 KPIs Étendus
+              </Button>
+            </a>
           </div>
         </motion.div>
 
