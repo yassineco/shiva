@@ -17,6 +17,7 @@ import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/Smart
 import { MarocPerformanceCard } from '../../components/ceo/MarocPerformanceCard';
 import { FinanceKpiCard } from '../../components/kpi/FinanceKpiCard';
 import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
+import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
 import { PeriodFilter, type PeriodType, getFinancialDataByPeriod, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function CeoDashboard() {
@@ -298,7 +299,7 @@ export default function CeoDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Composant Finance compact */}
                 <FinanceKpiCard 
                   data={{
@@ -320,6 +321,27 @@ export default function CeoDashboard() {
                               selectedPeriod === 'current-semester' ? 31.4 : 30.8,
                     period: PERIOD_OPTIONS[selectedPeriod]
                   }}
+                  className=""
+                />
+                
+                {/* Composant Efficacité Workload */}
+                <WorkloadEfficiencyCard 
+                  data={{
+                    heuresTravaillees: selectedPeriod === 'current-month' ? 1020 : 
+                                       selectedPeriod === 'last-month' ? 1180 :
+                                       selectedPeriod === 'current-quarter' ? 3150 :
+                                       selectedPeriod === 'current-semester' ? 6300 : 12600,
+                    heuresCredit: selectedPeriod === 'current-month' ? 85 : 
+                                  selectedPeriod === 'last-month' ? 180 :
+                                  selectedPeriod === 'current-quarter' ? 420 :
+                                  selectedPeriod === 'current-semester' ? 850 : 1700,
+                    caParHeure: selectedPeriod === 'current-month' ? 1350 : 
+                                selectedPeriod === 'last-month' ? 1210 :
+                                selectedPeriod === 'current-quarter' ? 1280 :
+                                selectedPeriod === 'current-semester' ? 1300 : 1250,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  seuilRentabilite={1200}
                   className=""
                 />
               </div>
