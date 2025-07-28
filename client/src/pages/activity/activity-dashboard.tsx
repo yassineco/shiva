@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, Building2, Target, BarChart3, Users } from 'lucide-react';
+import { SupportEfficiencyCard } from '../../components/kpi/SupportEfficiencyCard';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 // import { useGetKpiByRole } from '../../hooks/useGetKpiByRole';
@@ -128,8 +129,8 @@ export default function ActivityDashboard() {
         </Card>
       </div>
 
-      {/* Graphiques détaillés */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Graphiques détaillés et Support Efficiency */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Performance par Équipe</CardTitle>
@@ -173,6 +174,38 @@ export default function ActivityDashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
+
+        {/* Support Efficiency Card pour Responsable d'Activité */}
+        <SupportEfficiencyCard 
+          data={{
+            heuresAssistance: context.activityId === 1 ? 25 : 
+                             context.activityId === 2 ? 32 :
+                             context.activityId === 3 ? 18 : 28,
+            heuresSupport: context.activityId === 1 ? 18 : 
+                          context.activityId === 2 ? 22 :
+                          context.activityId === 3 ? 12 : 20,
+            heuresImproductives: context.activityId === 1 ? 8 : 
+                                context.activityId === 2 ? 12 :
+                                context.activityId === 3 ? 5 : 10,
+            heuresTotales: context.activityId === 1 ? 520 : 
+                          context.activityId === 2 ? 680 :
+                          context.activityId === 3 ? 380 : 580,
+            caParHeure: context.activityId === 1 ? 1520 : 
+                       context.activityId === 2 ? 1380 :
+                       context.activityId === 3 ? 1680 : 1450,
+            etpEncadrementBase: 1,
+            etpAgentTotal: context.activityId === 1 ? 15 : 
+                          context.activityId === 2 ? 18 :
+                          context.activityId === 3 ? 12 : 16,
+            ratioEncadrementSansAss: context.activityId === 1 ? 6.7 : 
+                                    context.activityId === 2 ? 5.6 :
+                                    context.activityId === 3 ? 8.3 : 6.3,
+            period: context.period === 'W' ? 'Semaine' :
+                   context.period === 'M' ? 'Mois' :
+                   context.period === 'Q' ? 'Trimestre' : 'Année'
+          }}
+          className=""
+        />
       </div>
 
       {/* Actions rapides */}

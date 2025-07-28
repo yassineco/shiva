@@ -20,6 +20,7 @@ import { ContribMarginCard } from '../../components/kpi/ContribMarginCard';
 import { WorkloadEfficiencyCard } from '../../components/kpi/WorkloadEfficiencyCard';
 import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
 import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
+import { SupportEfficiencyCard } from '../../components/kpi/SupportEfficiencyCard';
 import { PeriodFilter, type PeriodType, getFinancialDataByPeriod, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
 export default function CeoDashboard() {
@@ -369,28 +370,65 @@ export default function CeoDashboard() {
                 />
               </div>
               
-              {/* Deuxième ligne - Composant Structure Encadrement seul, centré */}
-              <div className="flex justify-center">
-                <div className="w-full max-w-sm">
-                  <StaffingStructureCard 
-                    data={{
-                      etpAgent: selectedPeriod === 'current-month' ? 142 : 
-                                selectedPeriod === 'last-month' ? 156 :
-                                selectedPeriod === 'current-quarter' ? 148 :
-                                selectedPeriod === 'current-semester' ? 151 : 145,
-                      etpEncadrement: selectedPeriod === 'current-month' ? 12 : 
-                                      selectedPeriod === 'last-month' ? 15 :
-                                      selectedPeriod === 'current-quarter' ? 14 :
-                                      selectedPeriod === 'current-semester' ? 14 : 13,
-                      ratioEncadrementN1: selectedPeriod === 'current-month' ? 8.2 : 
-                                          selectedPeriod === 'last-month' ? 9.1 :
-                                          selectedPeriod === 'current-quarter' ? 8.8 :
-                                          selectedPeriod === 'current-semester' ? 9.0 : 8.6,
-                      period: PERIOD_OPTIONS[selectedPeriod]
-                    }}
-                    className=""
-                  />
-                </div>
+              {/* Deuxième ligne - 2 composants centrés */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+                <StaffingStructureCard 
+                  data={{
+                    etpAgent: selectedPeriod === 'current-month' ? 142 : 
+                              selectedPeriod === 'last-month' ? 156 :
+                              selectedPeriod === 'current-quarter' ? 148 :
+                              selectedPeriod === 'current-semester' ? 151 : 145,
+                    etpEncadrement: selectedPeriod === 'current-month' ? 12 : 
+                                    selectedPeriod === 'last-month' ? 15 :
+                                    selectedPeriod === 'current-quarter' ? 14 :
+                                    selectedPeriod === 'current-semester' ? 14 : 13,
+                    ratioEncadrementN1: selectedPeriod === 'current-month' ? 8.2 : 
+                                        selectedPeriod === 'last-month' ? 9.1 :
+                                        selectedPeriod === 'current-quarter' ? 8.8 :
+                                        selectedPeriod === 'current-semester' ? 9.0 : 8.6,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className=""
+                />
+                
+                <SupportEfficiencyCard 
+                  data={{
+                    heuresAssistance: selectedPeriod === 'current-month' ? 285 : 
+                                      selectedPeriod === 'last-month' ? 340 :
+                                      selectedPeriod === 'current-quarter' ? 920 :
+                                      selectedPeriod === 'current-semester' ? 1850 : 3680,
+                    heuresSupport: selectedPeriod === 'current-month' ? 180 : 
+                                   selectedPeriod === 'last-month' ? 220 :
+                                   selectedPeriod === 'current-quarter' ? 590 :
+                                   selectedPeriod === 'current-semester' ? 1200 : 2380,
+                    heuresImproductives: selectedPeriod === 'current-month' ? 95 : 
+                                         selectedPeriod === 'last-month' ? 140 :
+                                         selectedPeriod === 'current-quarter' ? 380 :
+                                         selectedPeriod === 'current-semester' ? 750 : 1520,
+                    heuresTotales: selectedPeriod === 'current-month' ? 5200 : 
+                                   selectedPeriod === 'last-month' ? 5800 :
+                                   selectedPeriod === 'current-quarter' ? 16200 :
+                                   selectedPeriod === 'current-semester' ? 32800 : 65200,
+                    caParHeure: selectedPeriod === 'current-month' ? 1350 : 
+                                selectedPeriod === 'last-month' ? 1280 :
+                                selectedPeriod === 'current-quarter' ? 1320 :
+                                selectedPeriod === 'current-semester' ? 1300 : 1290,
+                    etpEncadrementBase: selectedPeriod === 'current-month' ? 12 : 
+                                        selectedPeriod === 'last-month' ? 15 :
+                                        selectedPeriod === 'current-quarter' ? 14 :
+                                        selectedPeriod === 'current-semester' ? 14 : 13,
+                    etpAgentTotal: selectedPeriod === 'current-month' ? 142 : 
+                                   selectedPeriod === 'last-month' ? 156 :
+                                   selectedPeriod === 'current-quarter' ? 148 :
+                                   selectedPeriod === 'current-semester' ? 151 : 145,
+                    ratioEncadrementSansAss: selectedPeriod === 'current-month' ? 8.5 : 
+                                             selectedPeriod === 'last-month' ? 9.6 :
+                                             selectedPeriod === 'current-quarter' ? 9.5 :
+                                             selectedPeriod === 'current-semester' ? 9.3 : 9.0,
+                    period: PERIOD_OPTIONS[selectedPeriod]
+                  }}
+                  className=""
+                />
               </div>
             </CardContent>
           </Card>

@@ -42,6 +42,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import AiAssistant from '../components/AiAssistant';
 import ExtendedKpiSection from '../components/kpi/ExtendedKpiSection';
+import { SupportEfficiencyCard } from '../components/kpi/SupportEfficiencyCard';
 
 const COLORS = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6'];
 
@@ -644,16 +645,60 @@ export default function DirectorDashboard() {
           <h2 className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">KPIs Finance & RH Détaillés</h2>
         </div>
         
-        {/* Test d'affichage direct */}
-        <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300 min-h-[400px]">
-          <div className="text-lg font-bold text-blue-800 mb-4">
-            🔍 TEST: KPIs Étendus pour {selectedSite === 'all' ? 'Tous les sites' : `Site ${selectedSite.charAt(0).toUpperCase() + selectedSite.slice(1)}`}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* KPIs étendus Finance & RH */}
+          <div className="bg-blue-50 p-6 rounded-lg border-2 border-blue-300 min-h-[400px]">
+            <div className="text-lg font-bold text-blue-800 mb-4">
+              🔍 KPIs Étendus pour {selectedSite === 'all' ? 'Tous les sites' : `Site ${selectedSite.charAt(0).toUpperCase() + selectedSite.slice(1)}`}
+            </div>
+            
+            <DirectorExtendedKpis 
+              selectedSite={selectedSite}
+              selectedPeriod={selectedPeriod}
+              isLoading={isLoading}
+            />
           </div>
           
-          <DirectorExtendedKpis 
-            selectedSite={selectedSite}
-            selectedPeriod={selectedPeriod}
-            isLoading={isLoading}
+          {/* Support Efficiency Card */}
+          <SupportEfficiencyCard 
+            data={{
+              heuresAssistance: selectedSite === 'palmier' ? 120 : 
+                               selectedSite === 'marina' ? 95 :
+                               selectedSite === 'maarif' ? 75 : 
+                               selectedSite === 'all' ? 285 : 85,
+              heuresSupport: selectedSite === 'palmier' ? 85 : 
+                            selectedSite === 'marina' ? 65 :
+                            selectedSite === 'maarif' ? 45 : 
+                            selectedSite === 'all' ? 180 : 55,
+              heuresImproductives: selectedSite === 'palmier' ? 45 : 
+                                  selectedSite === 'marina' ? 32 :
+                                  selectedSite === 'maarif' ? 25 : 
+                                  selectedSite === 'all' ? 95 : 28,
+              heuresTotales: selectedSite === 'palmier' ? 1680 : 
+                            selectedSite === 'marina' ? 1420 :
+                            selectedSite === 'maarif' ? 1250 : 
+                            selectedSite === 'all' ? 5200 : 1380,
+              caParHeure: selectedSite === 'palmier' ? 1420 : 
+                         selectedSite === 'marina' ? 1280 :
+                         selectedSite === 'maarif' ? 1380 : 
+                         selectedSite === 'all' ? 1350 : 1320,
+              etpEncadrementBase: selectedSite === 'palmier' ? 4 : 
+                                 selectedSite === 'marina' ? 3 :
+                                 selectedSite === 'maarif' ? 3 : 
+                                 selectedSite === 'all' ? 12 : 3,
+              etpAgentTotal: selectedSite === 'palmier' ? 45 : 
+                            selectedSite === 'marina' ? 38 :
+                            selectedSite === 'maarif' ? 32 : 
+                            selectedSite === 'all' ? 142 : 35,
+              ratioEncadrementSansAss: selectedSite === 'palmier' ? 8.9 : 
+                                      selectedSite === 'marina' ? 7.9 :
+                                      selectedSite === 'maarif' ? 9.4 : 
+                                      selectedSite === 'all' ? 8.5 : 8.6,
+              period: selectedPeriod === 'week' ? 'Semaine' :
+                     selectedPeriod === 'month' ? 'Mois actuel' :
+                     selectedPeriod === 'quarter' ? 'Trimestre' : 'Année'
+            }}
+            className=""
           />
         </div>
       </motion.section>

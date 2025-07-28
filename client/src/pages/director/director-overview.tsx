@@ -12,6 +12,7 @@ import { useLocation } from 'wouter';
 import { RoleSwitcher } from '../../components/hierarchy/RoleSwitcher';
 import { SmartAiAssistant, useSmartAiAssistant } from '../../components/ai/SmartAiAssistant';
 import { SfrKpiCard } from '../../components/sfr/SfrKpiCard';
+import { SupportEfficiencyCard } from '../../components/kpi/SupportEfficiencyCard';
 
 export default function DirectorOverview() {
   const [, setLocation] = useLocation();
@@ -450,45 +451,96 @@ export default function DirectorOverview() {
           </Card>
         </motion.div>
 
-        {/* Indicateur ratio d'encadrement consolidé */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-        >
-          <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Users className="h-5 w-5" />
-                <span>Performance Encadrement</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-indigo-600">{mockData.globalManagementRatio.current}%</div>
-                  <div className="text-sm text-gray-600">Ratio Encadrement</div>
-                  <div className={`text-sm mt-1 px-2 py-1 rounded ${
-                    mockData.globalManagementRatio.change < 0 ? 'text-green-600 bg-green-100' : 'text-orange-600 bg-orange-100'
-                  }`}>
-                    {mockData.globalManagementRatio.change > 0 ? '+' : ''}{mockData.globalManagementRatio.change}% vs N-1
+        {/* Section Bottom - Performance Encadrement et Support Efficiency */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Indicateur ratio d'encadrement consolidé */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+          >
+            <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Users className="h-5 w-5" />
+                  <span>Performance Encadrement</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-indigo-600">{mockData.globalManagementRatio.current}%</div>
+                    <div className="text-sm text-gray-600">Ratio Encadrement</div>
+                    <div className={`text-sm mt-1 px-2 py-1 rounded ${
+                      mockData.globalManagementRatio.change < 0 ? 'text-green-600 bg-green-100' : 'text-orange-600 bg-orange-100'
+                    }`}>
+                      {mockData.globalManagementRatio.change > 0 ? '+' : ''}{mockData.globalManagementRatio.change}% vs N-1
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-semibold text-gray-700 dark:text-gray-300">{mockData.globalManagementRatio.lastYear}%</div>
+                    <div className="text-sm text-gray-600">Année Dernière</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-semibold text-blue-600">{mockData.globalManagementRatio.benchmark}%</div>
+                    <div className="text-sm text-gray-600">Benchmark Industrie</div>
                   </div>
                 </div>
-                <div className="text-center">
-                  <div className="text-2xl font-semibold text-gray-700 dark:text-gray-300">{mockData.globalManagementRatio.lastYear}%</div>
-                  <div className="text-sm text-gray-600">Année Dernière</div>
+                <div className="mt-4 text-center text-sm text-gray-600">
+                  Effectifs: {mockData.globalManagementRatio.totalManagers} Managers • {mockData.globalManagementRatio.totalAgents} Agents
                 </div>
-                <div className="text-center">
-                  <div className="text-2xl font-semibold text-blue-600">{mockData.globalManagementRatio.benchmark}%</div>
-                  <div className="text-sm text-gray-600">Benchmark Industrie</div>
-                </div>
-              </div>
-              <div className="mt-4 text-center text-sm text-gray-600">
-                Effectifs: {mockData.globalManagementRatio.totalManagers} Managers • {mockData.globalManagementRatio.totalAgents} Agents
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Support Efficiency Card pour Directeur */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9 }}
+          >
+            <SupportEfficiencyCard 
+              data={{
+                heuresAssistance: context.siteId === 1 ? 85 : 
+                                 context.siteId === 2 ? 65 :
+                                 context.siteId === 3 ? 45 : 
+                                 context.siteId === 4 ? 120 : 75,
+                heuresSupport: context.siteId === 1 ? 55 : 
+                              context.siteId === 2 ? 42 :
+                              context.siteId === 3 ? 32 : 
+                              context.siteId === 4 ? 78 : 48,
+                heuresImproductives: context.siteId === 1 ? 28 : 
+                                    context.siteId === 2 ? 22 :
+                                    context.siteId === 3 ? 18 : 
+                                    context.siteId === 4 ? 35 : 24,
+                heuresTotales: context.siteId === 1 ? 1520 : 
+                              context.siteId === 2 ? 1280 :
+                              context.siteId === 3 ? 980 : 
+                              context.siteId === 4 ? 1820 : 1200,
+                caParHeure: context.siteId === 1 ? 1420 : 
+                           context.siteId === 2 ? 1280 :
+                           context.siteId === 3 ? 1580 : 
+                           context.siteId === 4 ? 1180 : 1350,
+                etpEncadrementBase: context.siteId === 1 ? 4 : 
+                                   context.siteId === 2 ? 3 :
+                                   context.siteId === 3 ? 3 : 
+                                   context.siteId === 4 ? 5 : 3,
+                etpAgentTotal: context.siteId === 1 ? 42 : 
+                              context.siteId === 2 ? 35 :
+                              context.siteId === 3 ? 28 : 
+                              context.siteId === 4 ? 48 : 35,
+                ratioEncadrementSansAss: context.siteId === 1 ? 9.5 : 
+                                        context.siteId === 2 ? 8.6 :
+                                        context.siteId === 3 ? 10.7 : 
+                                        context.siteId === 4 ? 10.4 : 8.6,
+                period: context.period === 'W' ? 'Semaine' :
+                       context.period === 'M' ? 'Mois' :
+                       context.period === 'Q' ? 'Trimestre' : 'Année'
+              }}
+              className=""
+            />
+          </motion.div>
+        </div>
       </div>
 
       {/* Assistant IA */}
