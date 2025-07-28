@@ -216,9 +216,9 @@ export default function ActivityManager() {
           </Card>
         </motion.div>
 
-        {/* Graphiques de tendance */}
+        {/* Graphiques de performance comme vue directeur */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Évolution CA */}
+          {/* Marge par Semaine */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -226,23 +226,32 @@ export default function ActivityManager() {
           >
             <Card>
               <CardHeader>
-                <CardTitle>Évolution du CA (6 mois)</CardTitle>
+                <CardTitle className="flex items-center space-x-2">
+                  <TrendingUp className="h-5 w-5 text-blue-600" />
+                  <span>Évolution Marge - {activityData.activity.name}</span>
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <AreaChart data={trendData}>
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart data={[
+                    { week: 'S1', margin: activityData.kpis.performanceScore * 0.28, target: 25 },
+                    { week: 'S2', margin: activityData.kpis.performanceScore * 0.31, target: 25 },
+                    { week: 'S3', margin: activityData.kpis.performanceScore * 0.29, target: 25 },
+                    { week: 'S4', margin: activityData.kpis.performanceScore * 0.33, target: 25 }
+                  ]}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}K€`} />
-                    <Tooltip formatter={(value: any) => [`${(value / 1000).toFixed(0)}K€`, 'CA']} />
-                    <Area type="monotone" dataKey="ca" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.3} />
-                  </AreaChart>
+                    <XAxis dataKey="week" />
+                    <YAxis tickFormatter={(value) => `${value}%`} />
+                    <Tooltip formatter={(value: any) => [`${value.toFixed(1)}%`, value >= 25 ? 'Objectif atteint' : 'Sous objectif']} />
+                    <Bar dataKey="margin" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="target" fill="#ef4444" fillOpacity={0.3} radius={[2, 2, 0, 0]} />
+                  </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
           </motion.div>
 
-          {/* Évolution Satisfaction */}
+          {/* Occupancy Trend */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -250,16 +259,103 @@ export default function ActivityManager() {
           >
             <Card>
               <CardHeader>
-                <CardTitle>Évolution Satisfaction Client</CardTitle>
+                <CardTitle className="flex items-center space-x-2">
+                  <BarChart3 className="h-5 w-5 text-purple-600" />
+                  <span>Occupancy & AHT</span>
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={trendData}>
+                <ResponsiveContainer width="100%" height={280}>
+                  <LineChart data={[
+                    { week: 'S1', occupancy: 85.2, aht: activityData.kpis.aht * 0.95, target: 85.0 },
+                    { week: 'S2', occupancy: 86.8, aht: activityData.kpis.aht * 1.02, target: 85.0 },
+                    { week: 'S3', occupancy: 87.1, aht: activityData.kpis.aht * 0.98, target: 85.0 },
+                    { week: 'S4', occupancy: 88.5, aht: activityData.kpis.aht * 1.05, target: 85.0 }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="week" />
+                    <YAxis yAxisId="left" tickFormatter={(value) => `${value}%`} />
+                    <YAxis yAxisId="right" orientation="right" tickFormatter={(value) => `${value}s`} />
+                    <Tooltip formatter={(value: any, name: string) => [
+                      name === 'occupancy' ? `${value.toFixed(1)}%` : `${Math.round(value)}s`,
+                      name === 'occupancy' ? 'Occupancy' : 'AHT'
+                    ]} />
+                    <Line yAxisId="left" type="monotone" dataKey="occupancy" stroke="#8b5cf6" strokeWidth={3} />
+                    <Line yAxisId="right" type="monotone" dataKey="aht" stroke="#f59e0b" strokeWidth={2} strokeDasharray="5 5" />
+                    <Line yAxisId="left" type="monotone" dataKey="target" stroke="#ef4444" strokeWidth={1} strokeDasharray="3 3" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Graphique Absentéisme et FCR */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Répartition des absences */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Users className="h-5 w-5 text-orange-600" />
+                  <span>Répartition Absences</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart data={[
+                    { month: 'Jan', rtt: 1.2, maladie: 2.1, formation: 0.5 },
+                    { month: 'Fév', rtt: 1.4, maladie: 2.3, formation: 0.4 },
+                    { month: 'Mar', rtt: 1.1, maladie: 2.4, formation: 0.4 },
+                    { month: 'Avr', rtt: 1.3, maladie: 2.5, formation: 0.4 }
+                  ]}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="month" />
-                    <YAxis domain={[80, 95]} tickFormatter={(value) => `${value}%`} />
-                    <Tooltip formatter={(value: any) => [`${value.toFixed(1)}%`, 'Satisfaction']} />
-                    <Line type="monotone" dataKey="satisfaction" stroke="#10b981" strokeWidth={3} />
+                    <YAxis tickFormatter={(value) => `${value}%`} />
+                    <Tooltip formatter={(value: any) => [`${value}%`, '']} />
+                    <Bar dataKey="maladie" stackId="a" fill="#ef4444" />
+                    <Bar dataKey="rtt" stackId="a" fill="#3b82f6" />
+                    <Bar dataKey="formation" stackId="a" fill="#10b981" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Évolution FCR et Satisfaction */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Target className="h-5 w-5 text-green-600" />
+                  <span>FCR & Satisfaction</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={280}>
+                  <LineChart data={[
+                    { month: 'Jan', fcr: activityData.kpis.fcr * 0.95, satisfaction: activityData.kpis.satisfaction * 0.97 },
+                    { month: 'Fév', fcr: activityData.kpis.fcr * 0.98, satisfaction: activityData.kpis.satisfaction * 0.99 },
+                    { month: 'Mar', fcr: activityData.kpis.fcr * 1.02, satisfaction: activityData.kpis.satisfaction * 1.01 },
+                    { month: 'Avr', fcr: activityData.kpis.fcr, satisfaction: activityData.kpis.satisfaction }
+                  ]}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis domain={[65, 95]} tickFormatter={(value) => `${value}%`} />
+                    <Tooltip formatter={(value: any, name: string) => [
+                      `${value.toFixed(1)}%`, 
+                      name === 'fcr' ? 'First Call Resolution' : 'Satisfaction Client'
+                    ]} />
+                    <Line type="monotone" dataKey="fcr" stroke="#10b981" strokeWidth={3} />
+                    <Line type="monotone" dataKey="satisfaction" stroke="#3b82f6" strokeWidth={3} />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>
