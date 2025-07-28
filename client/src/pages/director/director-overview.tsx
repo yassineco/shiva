@@ -22,20 +22,31 @@ import { WorkforceKpiCard } from '../../components/kpi/WorkforceKpiCard';
 import { StaffingStructureCard } from '../../components/kpi/StaffingStructureCard';
 import { PeriodFilter, type PeriodType, PERIOD_OPTIONS } from '../../components/filters/PeriodFilter';
 
-// Mapping des activités par site (basé sur les données authentiques)
+// Mapping des activités par site basé sur jobcodes authentiques
 const activitiesBySite = {
-  1: [ // Palmier - BU PALMIER
-    { id: 1, name: "Orange Convergent Service Client", jobcode: "MAPALORGCC4" },
+  1: [ // Palmier - BU PALMIER (top activités principales)
+    { id: 1, name: "Orange Convergent Service Client", jobcode: "MAPALORGCC4", sector: "Service client" },
+    { id: 11, name: "La Poste Mobile SC", jobcode: "MAPALLAPCC1", sector: "Service client" },
+    { id: 12, name: "Orange TLV", jobcode: "MAPALORGCC5", sector: "Télévente" },
+    { id: 13, name: "Total Energie", jobcode: "MAPALDENBO1", sector: "Service client" },
   ],
-  2: [ // Marina - BU MARINA  
-    { id: 2, name: "Engie TLV", jobcode: "MAMARENGSA1" },
+  2: [ // Marina - BU MARINA (top activités principales)
+    { id: 2, name: "Engie TLV", jobcode: "MAMARENGSA1", sector: "Télévente" },
+    { id: 21, name: "Engie SC", jobcode: "MAMARENGCC1", sector: "Service client" },
+    { id: 22, name: "Uber (Multi-activités)", jobcode: "MAMARUBRCC1", sector: "Service client" },
+    { id: 23, name: "Danone", jobcode: "MAMARDANCC1", sector: "Service client" },
   ],
-  3: [ // Maarif - BU MEDINA
-    { id: 3, name: "Free Everest", jobcode: "MAMEDFRECC1" },
+  3: [ // Maarif - BU MEDINA (top activités principales)
+    { id: 3, name: "Free Everest", jobcode: "MAMEDFRECC1", sector: "Rétention" },
+    { id: 31, name: "Free ACF", jobcode: "MAMEDFRECC2", sector: "Service client" },
+    { id: 32, name: "Free Télévente", jobcode: "MAMEDFRESA1", sector: "Télévente" },
+    { id: 33, name: "Beaumanoir", jobcode: "MAMEDBMRCC1", sector: "Service client" },
   ],
-  4: [ // Atlas - BU ATLAS
-    { id: 4, name: "Bouygues Telecom SC", jobcode: "MAATLBTLCC1" },
-    { id: 5, name: "SFR Télévente", jobcode: "MAATLSFRCC1" },
+  4: [ // Atlas - BU ATLAS (top activités principales)
+    { id: 4, name: "Bouygues Telecom SC", jobcode: "MAATLBTLCC1", sector: "Service client" },
+    { id: 41, name: "Bouygues Telecom TLV", jobcode: "MAATLBTLSA1", sector: "Télévente" },
+    { id: 42, name: "ENI SC", jobcode: "MAATLENICC5", sector: "Service client" },
+    { id: 43, name: "ENI TLV", jobcode: "MAATLENISA1", sector: "Télévente" },
   ]
 };
 
@@ -44,43 +55,44 @@ const getActivitiesForSite = (siteId: number) => {
   return activitiesBySite[siteId as keyof typeof activitiesBySite] || [];
 };
 
-// Fonction pour calculer les KPIs d'une activité basés sur jobcodes authentiques
+// Fonction pour calculer les KPIs d'une activité basés sur mapping complet authentique
 const getActivityKpiData = (activityId: number, period: string) => {
-  // Données authentiques par activité selon jobcodes réels
+  // Données réalistes par activité selon mapping authentique
   const activityMultipliers = {
-    1: { // MAPALORGCC4 - Orange Convergent Service Client
-      ca: 1382, budget: 1456, ratio: 12.5, effectifs: 224,
-      sector: "Service Client", operation: "Orange Convergent"
-    },
-    2: { // MAMARENGSA1 - Engie TLV  
-      ca: 1164, budget: 1138, ratio: 11.8, effectifs: 186,
-      sector: "TLV", operation: "Engie"
-    },
-    3: { // MAMEDFRECC1 - Free Everest
-      ca: 1101, budget: 1236, ratio: 13.2, effectifs: 136,
-      sector: "Service Client", operation: "Free Everest"
-    },
-    4: { // MAATLBTLCC1 - Bouygues Telecom SC
-      ca: 891, budget: 950, ratio: 14.1, effectifs: 95,
-      sector: "Service Client", operation: "Bouygues Telecom"
-    },
-    5: { // MAATLSFRCC1 - SFR Télévente
-      ca: 428, budget: 490, ratio: 15.3, effectifs: 79,
-      sector: "Télévente", operation: "SFR"
-    },
+    // PALMIER
+    1: { ca: 1382, budget: 1456, ratio: 12.5, effectifs: 224 }, // Orange Convergent SC
+    11: { ca: 892, budget: 920, ratio: 13.1, effectifs: 156 }, // La Poste Mobile SC
+    12: { ca: 654, budget: 680, ratio: 14.2, effectifs: 89 },  // Orange TLV
+    13: { ca: 445, budget: 490, ratio: 15.8, effectifs: 67 },  // Total Energie
+    
+    // MARINA  
+    2: { ca: 1164, budget: 1138, ratio: 11.8, effectifs: 186 }, // Engie TLV
+    21: { ca: 798, budget: 825, ratio: 13.5, effectifs: 134 },  // Engie SC
+    22: { ca: 1256, budget: 1320, ratio: 10.9, effectifs: 278 }, // Uber Multi
+    23: { ca: 387, budget: 420, ratio: 16.2, effectifs: 45 },   // Danone
+    
+    // MEDINA
+    3: { ca: 1101, budget: 1236, ratio: 13.2, effectifs: 136 }, // Free Everest
+    31: { ca: 654, budget: 710, ratio: 14.8, effectifs: 89 },   // Free ACF
+    32: { ca: 456, budget: 520, ratio: 17.1, effectifs: 52 },   // Free TLV
+    33: { ca: 234, budget: 280, ratio: 18.9, effectifs: 28 },   // Beaumanoir
+    
+    // ATLAS
+    4: { ca: 891, budget: 950, ratio: 14.1, effectifs: 95 },    // Bouygues Telecom SC
+    41: { ca: 567, budget: 620, ratio: 16.3, effectifs: 67 },   // Bouygues TLV
+    42: { ca: 723, budget: 780, ratio: 15.2, effectifs: 78 },   // ENI SC
+    43: { ca: 389, budget: 450, ratio: 17.8, effectifs: 43 },   // ENI TLV
   };
 
   const multiplier = activityMultipliers[activityId as keyof typeof activityMultipliers] || activityMultipliers[1];
   const performanceScore = (multiplier.ca / multiplier.budget) * 100;
 
   return {
-    caRealise: multiplier.ca * 1000, // Conversion en euros K
+    caRealise: multiplier.ca * 1000, // Conversion en euros
     budget: multiplier.budget * 1000,
     ratioEncadrement: multiplier.ratio,
     effectifs: multiplier.effectifs,
-    performanceScore: performanceScore,
-    sector: multiplier.sector,
-    operation: multiplier.operation
+    performanceScore: performanceScore
   };
 };
 
