@@ -245,30 +245,30 @@ export default function CeoDashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="konecta-layout">
       <div className="p-4 sm:p-6 pt-16 lg:pt-6 space-y-4 sm:space-y-6">
-        {/* Header */}
+        {/* Header - Konecta Style: Short titles, no caps, mainly white */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-between"
         >
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Vue Exécutive CEO
+            <h1 className="konecta-title text-3xl text-konecta-blue konecta-no-caps">
+              Vue exécutive CEO
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
+            <p className="konecta-body text-muted-foreground mt-2">
               Pilotage stratégique global - Vision consolidée
             </p>
           </div>
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <Building2 className="h-8 w-8 text-blue-600" />
-              <span className="text-2xl font-bold text-gray-800 dark:text-gray-200">SHIVA</span>
+              <Building2 className="h-8 w-8 text-konecta-blue" />
+              <span className="text-2xl font-bold text-foreground konecta-no-caps">SHIVA</span>
             </div>
             <a href="/kpis/extended" className="no-underline">
-              <Button variant="outline" className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700">
-                📊 KPIs Étendus
+              <Button variant="outline" className="konecta-btn-secondary">
+                KPIs Étendus
               </Button>
             </a>
           </div>
@@ -296,11 +296,11 @@ export default function CeoDashboard() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <Card>
+          <Card className="konecta-card">
             <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Building2 className="h-5 w-5 text-blue-600" />
-                <span>Performance Financière - Maroc</span>
+              <CardTitle className="konecta-subtitle flex items-center space-x-2">
+                <Building2 className="h-5 w-5 text-konecta-blue" />
+                <span className="konecta-no-caps">Performance financière - Maroc</span>
               </CardTitle>
             </CardHeader>
             <CardContent>

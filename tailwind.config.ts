@@ -51,6 +51,11 @@ export default {
           "4": "var(--chart-4)",
           "5": "var(--chart-5)",
         },
+        konecta: {
+          blue: "var(--konecta-blue)",
+          yellow: "var(--konecta-yellow)",
+          "light-blue": "var(--konecta-light-blue)",
+        },
         sidebar: {
           DEFAULT: "var(--sidebar-background)",
           foreground: "var(--sidebar-foreground)",
