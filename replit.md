@@ -149,6 +149,15 @@ The system follows a monorepo structure with clear separation of concerns:
 - **Traçabilité complète** : Source, ligne sheet, timestamp de traitement pour audit
 - **Performance optimisée** : Traitement < 10ms pour 3 sites avec 14 KPIs chacun
 
+### 🔍 NOUVELLE FONCTIONNALITÉ : EXPLORATION GOOGLE SHEETS DYNAMIQUE
+- **Endpoint automatique** : `POST /api/explore-google-sheet` opérationnel
+- **Analyse intelligente** : Détection automatique des onglets et colonnes
+- **Types inférés** : TEXT, INTEGER, FLOAT, DATE, TIMESTAMP selon le contenu
+- **PostgreSQL adaptatif** : Création/modification automatique des tables `import_*`
+- **Sécurité renforcée** : Protection injection SQL avec `sanitizeSQLName()`
+- **OAuth2 Google** : Authentification via token d'accès dans le payload
+- **Documentation complète** : GOOGLE_SHEETS_EXPLORATION_GUIDE.md
+
 ## Recent Changes (July 24, 2025) - Précédent
 
 ### 🎯 CORRECTION CRITIQUE : SIMULATEUR DE RÔLE FONCTIONNEL

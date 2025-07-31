@@ -670,6 +670,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Import de l'intégration n8n working
   const n8nWorkingRoutes = await import('./routes/n8n-working.js');
   app.use('/api/n8n-working', n8nWorkingRoutes.default);
+  
+  // Import de l'endpoint d'exploration Google Sheets
+  const exploreGoogleSheetRoutes = await import('./api/explore-google-sheet.js');
+  app.use('/api/explore-google-sheet', exploreGoogleSheetRoutes.default);
 
   const httpServer = createServer(app);
   
