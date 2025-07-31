@@ -1,0 +1,51 @@
+{
+  "workflow_id": "test_google_sheets_sync",
+  "execution_id": "exec_20250131_143052",
+  "timestamp": "2025-01-31T14:30:52Z",
+  "data": [
+    {
+      "site_name": "Palmier",
+      "activity_name": "Orange Convergent Service Client",
+      "date": "2025-01-31",
+      "period": "daily",
+      "budget": 125000,
+      "chiffre_affaires": 138200,
+      "marge_contributive": 31.2,
+      "ca_par_heure": 26.1,
+      "heures_travaillees": 5760,
+      "taux_absence": 2.5,
+      "taux_productivite": 92.0,
+      "effectif_agents": 196,
+      "effectif_encadrement": 28,
+      "aht": 180,
+      "occupancy": 85.5,
+      "qa_score": 92.3,
+      "satisfaction_client": 4.2,
+      "conformite_processus": 94.8,
+      "source": "n8n-googlesheets",
+      "sheet_row": 15
+    },
+    {
+      "site_name": "Marina",
+      "activity_name": "Engie TLV",
+      "date": "2025-01-31",
+      "period": "daily",
+      "budget": 98000,
+      "chiffre_affaires": 105400,
+      "marge_contributive": 28.5,
+      "ca_par_heure": 24.8,
+      "heures_travaillees": 4250,
+      "taux_absence": 3.1,
+      "taux_productivite": 89.5,
+      "effectif_agents": 145,
+      "effectif_encadrement": 18,
+      "aht": 195,
+      "occupancy": 82.3,
+      "qa_score": 88.9,
+      "satisfaction_client": 3.9,
+      "conformite_processus": 91.2,
+      "source": "n8n-googlesheets",
+      "sheet_row": 16
+    }
+  ]
+}

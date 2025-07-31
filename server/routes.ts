@@ -658,6 +658,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Import et utilisation des routes KPIs étendus
   const extendedKpisRoutes = await import('./routes/extendedKpis.js');
   app.use('/api/extended-kpis', extendedKpisRoutes.default);
+  
+  // Import de l'intégration n8n
+  const n8nIntegrationRoutes = await import('./routes/n8n-integration.js');
+  app.use('/api/n8n', n8nIntegrationRoutes.default);
+  
+  // Import de l'intégration n8n simplifiée
+  const n8nSimpleRoutes = await import('./routes/n8n-simple.js');
+  app.use('/api/n8n-simple', n8nSimpleRoutes.default);
+  
+  // Import de l'intégration n8n working
+  const n8nWorkingRoutes = await import('./routes/n8n-working.js');
+  app.use('/api/n8n-working', n8nWorkingRoutes.default);
 
   const httpServer = createServer(app);
   

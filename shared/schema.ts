@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, decimal, jsonb, pgEnum, uuid } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -19,10 +19,10 @@ export const users = pgTable("users", {
 
 // Sites table (Palmier, Marina, Maarif)
 export const sites = pgTable("sites", {
-  id: serial("id").primaryKey(),
+  id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull().unique(),
-  location: text("location"),
-  isActive: boolean("is_active").default(true),
+  buCode: text("bu_code").notNull(),
+  country: text("country").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -38,7 +38,7 @@ export const programs = pgTable("programs", {
 // KPI data table with categories
 export const kpiData = pgTable("kpi_data", {
   id: serial("id").primaryKey(),
-  siteId: integer("site_id").references(() => sites.id),
+  siteId: uuid("site_id").references(() => sites.id),
   programId: integer("program_id").references(() => programs.id),
   date: timestamp("date").notNull(),
   category: kpiCategoryEnum("category").notNull(),
