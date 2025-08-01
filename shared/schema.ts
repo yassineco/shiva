@@ -210,3 +210,37 @@ export type AlertWithDetails = TriggeredAlert & {
   program?: Program;
   kpiData?: KpiData;
 };
+
+// Table générique pour l'ingestion de données via n8n
+export const rawDataIngestion = pgTable("raw_data_ingestion", {
+  id: serial("id").primaryKey(),
+  source: text("source").notNull(), // "google_sheets", "csv", "api", etc.
+  sourceId: text("source_id"), // ID du fichier Google Sheets, nom du fichier, etc.
+  activityType: text("activity_type").notNull(), // "telemarketing", "service_client", "support_tech", etc.
+  siteCode: text("site_code"), // Code du site (PALMIER, MARINA, etc.)
+  dataDate: timestamp("data_date").notNull(), // Date des données
+  rawData: jsonb("raw_data").notNull(), // Données brutes en JSON
+  processedAt: timestamp("processed_at"), // Null si pas encore traité
+  isProcessed: boolean("is_processed").default(false),
+  processingErrors: text("processing_errors"), // Erreurs de traitement
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Table pour mapper les colonnes des différentes activités
+export const activityColumnMapping = pgTable("activity_column_mapping", {
+  id: serial("id").primaryKey(),
+  activityType: text("activity_type").notNull(),
+  sourceColumn: text("source_column").notNull(), // Nom de colonne dans les données sources
+  targetKpi: text("target_kpi").notNull(), // KPI cible dans SHIVA
+  transformation: text("transformation"), // Formule de transformation si nécessaire
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertRawDataIngestionSchema = createInsertSchema(rawDataIngestion).omit({ id: true, createdAt: true });
+export const insertActivityColumnMappingSchema = createInsertSchema(activityColumnMapping).omit({ id: true, createdAt: true });
+
+export type RawDataIngestion = typeof rawDataIngestion.$inferSelect;
+export type InsertRawDataIngestion = z.infer<typeof insertRawDataIngestionSchema>;
+export type ActivityColumnMapping = typeof activityColumnMapping.$inferSelect;
+export type InsertActivityColumnMapping = z.infer<typeof insertActivityColumnMappingSchema>;

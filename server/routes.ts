@@ -6,6 +6,7 @@ import { insertKpiDataSchema, insertAlertRuleSchema } from "@shared/schema";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { setupWebSocket } from "./websocket";
+import { ingestRealData } from "./api/ingest-real-data";
 
 const JWT_SECRET = process.env.JWT_SECRET || "shiva-secret-key";
 
@@ -406,6 +407,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Route pour l'ingestion de données réelles via n8n
+  app.post("/api/ingest-real-data", ingestRealData);
 
   // Hierarchy data
   const activities = [
