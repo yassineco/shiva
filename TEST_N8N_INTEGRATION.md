@@ -1,134 +1,82 @@
-# Test Intégration n8n → SHIVA - Exploration Google Sheets
+# Guide de Test - Intégration n8n avec SHIVA
 
-## Test Complet de l'Intégration
+## ✅ Situation Actuelle
 
-### 1. Déclenchement du Workflow n8n
+Votre webhook n8n est correctement configuré et en écoute sur :
+`http://localhost:5678/webhook-test/shiva-explore-trigger`
 
-Testez votre webhook n8n avec un spreadsheet réel :
+L'endpoint SHIVA d'exploration Google Sheets est opérationnel :
+`http://localhost:5000/api/explore-google-sheet`
+
+## 🔄 Comment Tester l'Intégration Complète
+
+### Option 1 : Test Manuel Simple
+Depuis votre terminal local (pas depuis Replit) :
 
 ```bash
-curl -X POST http://localhost:5678/webhook/shiva-explore-trigger \
+# Test de déclenchement du webhook n8n
+curl -X POST http://localhost:5678/webhook-test/shiva-explore-trigger \
 -H "Content-Type: application/json" \
 -d '{
   "spreadsheetId": "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms",
-  "action": "explore"
+  "sheetName": "Class Data",
+  "timestamp": "'$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)'",
+  "source": "Test-Manual"
 }'
 ```
 
-### 2. Configuration n8n Requise
+### Option 2 : Via Interface n8n
+1. Dans votre n8n, allez sur l'onglet "Parameters" du nœud Webhook
+2. Cliquez sur "Listen for test event"
+3. Dans un autre terminal, exécutez la commande curl ci-dessus
+4. Le webhook recevra les données et pourra passer au nœud suivant
 
-Dans votre workflow n8n, assurez-vous d'avoir :
+### Option 3 : Test Complet avec vraies données
+Si vous avez configuré les credentials OAuth2 Google dans n8n :
 
-#### Code Node (préparation)
-```javascript
-// Récupération des paramètres du webhook
-const spreadsheetId = $json.spreadsheetId;
-
-// Token OAuth2 Google (à configurer dans n8n)
-const accessToken = $credentials.googleSheetsOAuth2Api.oauthTokenData.access_token;
-
-return [{
-  json: {
-    spreadsheetId: spreadsheetId,
-    accessToken: accessToken
-  }
-}];
+```bash
+curl -X POST http://localhost:5678/webhook-test/shiva-explore-trigger \
+-H "Content-Type: application/json" \
+-d '{
+  "spreadsheetId": "VOTRE_VRAI_SPREADSHEET_ID",
+  "sheetName": "Nom_de_votre_onglet",
+  "timestamp": "'$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)'",
+  "source": "Test-Production"
+}'
 ```
 
-#### HTTP Request Node vers SHIVA
-- **URL** : `http://localhost:5000/api/explore-google-sheet`
+## 📊 Vérification du Workflow
+
+1. **Webhook reçoit les données** → Votre nœud devrait passer au statut "Success"
+2. **Nœud "Appeler SHIVA"** → Devrait appeler l'endpoint d'exploration
+3. **Réponse de SHIVA** → Devrait retourner les informations du spreadsheet et confirmer la création de table PostgreSQL
+
+## 🛠️ Configuration du Nœud "Appeler SHIVA"
+
+Dans votre nœud n8n "Appeler SHIVA", utilisez ces paramètres :
+
+- **URL** : `http://localhost:5000/api/explore-google-sheet` (pas l'IP 172.x.x.x)
 - **Méthode** : POST
 - **Headers** : `Content-Type: application/json`
-- **Body** : `{{ $json }}`
-
-### 3. Réponse Attendue de SHIVA
-
-Si tout fonctionne, vous devriez recevoir :
-
+- **Body** :
 ```json
 {
-  "success": true,
-  "message": "Exploration terminée avec succès",
-  "modifiedTables": ["import_sheet1", "import_data"],
-  "results": [
-    {
-      "sheetName": "Sheet1",
-      "tableName": "import_sheet1", 
-      "action": "created",
-      "columns": 8,
-      "columnDetails": [...]
-    }
-  ],
-  "summary": {
-    "totalSheets": 2,
-    "processedSheets": 2,
-    "modifiedTables": 2
-  }
+  "spreadsheetId": "{{ $json.spreadsheetId }}",
+  "accessToken": "{{ $credentials.googleSheetsOAuth2Api.oauthTokenData.access_token }}"
 }
 ```
 
-### 4. Vérification PostgreSQL
+## 🔍 Logs de Debug
 
-Les tables PostgreSQL seront créées automatiquement :
+Surveillez les logs dans :
+- **n8n** : Console de votre workflow
+- **SHIVA** : Logs dans l'onglet Console de Replit
 
-```sql
--- Vérifier les tables créées
-SELECT table_name 
-FROM information_schema.tables 
-WHERE table_schema = 'public' 
-AND table_name LIKE 'import_%';
-
--- Structure d'une table exemple
-\d import_sheet1;
+Les logs SHIVA montreront :
+```
+📥 Nouvelle demande d'exploration Google Sheets
+🔍 Récupération des onglets du spreadsheet...
+✅ Création/modification de la table import_*
 ```
 
-### 5. Configuration OAuth2 Google
-
-Pour obtenir un token d'accès valide dans n8n :
-
-1. **Credentials n8n** : Ajouter "Google Sheets OAuth2 API"
-2. **Scopes requis** : `https://www.googleapis.com/auth/spreadsheets.readonly`
-3. **Utilisation** : `$credentials.googleSheetsOAuth2Api.oauthTokenData.access_token`
-
-### 6. Gestion des Erreurs
-
-#### Erreur d'authentification (401)
-```json
-{
-  "success": false,
-  "error": "Request had invalid authentication credentials"
-}
-```
-**Solution** : Renouveler le token OAuth2 dans n8n
-
-#### Erreur de permissions (403)
-```json
-{
-  "success": false,
-  "error": "The caller does not have permission"
-}
-```
-**Solution** : Partager le spreadsheet ou vérifier les permissions
-
-### 7. Logs de Débogage
-
-SHIVA loggera automatiquement :
-- 📥 Réception de la demande d'exploration
-- 🔍 Récupération des onglets du spreadsheet
-- 📋 X onglets trouvés: Sheet1, Data, etc.
-- 🔄 Traitement de chaque onglet
-- 📊 X colonnes détectées
-- ✅ Table créée/modifiée
-- ✅ Exploration terminée
-
-### 8. Test avec Spreadsheet Public
-
-Pour tester rapidement, utilisez ce spreadsheet public Google :
-- **ID** : `1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms`
-- **Contenu** : Données exemple avec colonnes variées
-- **Permissions** : Lecture publique
-
----
-
-*Guide de test créé le 31 juillet 2025*
-*Endpoints testés : n8n webhook + SHIVA explore-google-sheet*
+L'intégration est techniquement prête - il suffit maintenant de tester avec vos vraies données Google Sheets.
