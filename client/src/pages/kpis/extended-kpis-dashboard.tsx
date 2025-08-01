@@ -138,7 +138,7 @@ export default function ExtendedKpisDashboard() {
                   <p className="text-sm text-gray-600 mt-2">
                     {categoryDescriptions[category as keyof typeof categoryDescriptions]}
                   </p>
-                </div>
+                </CardContent>
               </Card>
             ))}
           </motion.div>

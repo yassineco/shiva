@@ -140,9 +140,9 @@ export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
             {navItems.map((item) => (
               <li key={item.path}>
                 <Link href={item.path}>
-                  <a
+                  <span
                     onClick={closeMobileMenu}
-                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                       isActive(item.path)
                         ? "bg-primary text-white"
                         : "text-gray-600 hover:bg-gray-100"
@@ -150,7 +150,7 @@ export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
                   >
                     <i className={`${item.icon} mr-3`}></i>
                     {item.label}
-                  </a>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -166,9 +166,9 @@ export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
             {dashboardItems.map((item) => (
               <li key={item.path}>
                 <Link href={item.path}>
-                  <a
+                  <span
                     onClick={closeMobileMenu}
-                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                       isActive(item.path)
                         ? "bg-primary text-white"
                         : "text-gray-600 hover:bg-gray-100"
@@ -176,7 +176,7 @@ export function MobileSidebar({ user, onLogout }: MobileSidebarProps) {
                   >
                     <i className={`${item.icon} mr-3`}></i>
                     {item.label}
-                  </a>
+                  </span>
                 </Link>
               </li>
             ))}
