@@ -1,0 +1,236 @@
+{
+  "name": "Extraction Données Réelles Casablanca → InsightSphere",
+ "nodes": [
+    {
+      "parameters": {
+        "triggerOn": "schedule",
+        "rule": {
+          "interval": [
+            {
+              "field": "hours", 
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "trigger-casablanca",
+      "name": "Déclencheur Toutes les 6h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1bmH0CPX2hsRtyzE41pktmbIHP0DAF-xCXLJ2sa37O5Q",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "get-spreadsheet-info",
+      "name": "Info Spreadsheet Casablanca",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Détection automatique des feuilles ou utilisation de noms fixes\nconst spreadsheetInfo = $input.first().json;\n\n// Logging pour debug\nconsole.log('Spreadsheet info received:', JSON.stringify(spreadsheetInfo, null, 2));\n\n// Essayer de trouver les bonnes feuilles\nlet rawDataSheet = null;\nlet sitesRefSheet = null;\n\nif (spreadsheetInfo && spreadsheetInfo.sheets) {\n  console.log('Nombre de feuilles:', spreadsheetInfo.sheets.length);\n  \n  // Chercher par nom de feuille (plus fiable)\n  spreadsheetInfo.sheets.forEach((sheet, index) => {\n    const sheetName = sheet.properties.title.toLowerCase();\n    console.log(`Feuille ${index}: ${sheet.properties.title}`);\n    \n    // Chercher la feuille de données brutes\n    if (sheetName.includes('casablanca') || sheetName.includes('raw') || sheetName.includes('data') || index === 10) {\n      rawDataSheet = sheet.properties.title;\n    }\n    \n    // Chercher la feuille de référence des sites\n    if (sheetName.includes('sites') || sheetName.includes('reference') || sheetName.includes('ref') || index === 11) {\n      sitesRefSheet = sheet.properties.title;\n    }\n  });\n  \n  // Fallback si pas trouvé par nom\n  if (!rawDataSheet && spreadsheetInfo.sheets[10]) {\n    rawDataSheet = spreadsheetInfo.sheets[10].properties.title;\n  }\n  if (!sitesRefSheet && spreadsheetInfo.sheets[11]) {\n    sitesRefSheet = spreadsheetInfo.sheets[11].properties.title;\n  }\n}\n\n// Fallback avec noms par défaut\nif (!rawDataSheet) rawDataSheet = 'CASABLANCA_RAW_DATA';\nif (!sitesRefSheet) sitesRefSheet = 'SITES_REFERENCE';\n\nconsole.log('Feuille données brutes:', rawDataSheet);\nconsole.log('Feuille référence sites:', sitesRefSheet);\n\nreturn {\n  rawDataSheet: rawDataSheet,\n  sitesRefSheet: sitesRefSheet,\n  spreadsheetId: '1bmH0CPX2hsRtyzE41pktmbIHP0DAF-xCXLJ2sa37O5Q'\n};"
+      },
+      "id": "detect-sheets",
+      "name": "Détection Feuilles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [540, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/{{$json.spreadsheetId}}/values/{{encodeURIComponent($json.rawDataSheet)}}!A1:ZZ10000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "extract-raw-data",
+      "name": "Extraire Données Brutes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/{{$json.spreadsheetId}}/values/{{encodeURIComponent($json.sitesRefSheet)}}!A1:ZZ5000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "extract-sites-ref",
+      "name": "Extraire Référentiel Sites",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [720, 480]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Traitement des données brutes de Casablanca\nconst rawData = $input.first();\nconst sitesRef = $input.last();\n\n// Parser les données brutes (feuille 11)\nconst rawRows = rawData.json.body.values || [];\nif (rawRows.length === 0) {\n  return [];\n}\n\nconst rawHeaders = rawRows[0];\nconst rawDataRows = rawRows.slice(1);\n\n// Parser le référentiel sites (feuille 12)\nconst refRows = sitesRef.json.body.values || [];\nconst refHeaders = refRows[0] || [];\nconst refDataRows = refRows.slice(1);\n\n// Créer un mapping du référentiel sites\nconst sitesMapping = {};\nrefDataRows.forEach(row => {\n  const jobcode = row[0]; // jobcode\n  if (jobcode && jobcode.startsWith('MA')) { // Sites Maroc/Casablanca\n    sitesMapping[jobcode] = {\n      jobcode_lib: row[1] || '',\n      site: row[2] || '',\n      country: row[3] || 'Morocco',\n      customer: row[4] || '',\n      market: row[5] || '',\n      sector: row[6] || '',\n      type_activite: row[7] || ''\n    };\n  }\n});\n\nconsole.log('Sites Casablanca trouvés:', Object.keys(sitesMapping).length);\n\n// Traiter les données brutes\nconst processedSites = [];\nconst currentDate = new Date().toISOString().split('T')[0];\n\nrawDataRows.forEach(row => {\n  const jobcode = row[rawHeaders.indexOf('jobcode')] || '';\n  \n  // Filtrer seulement les sites de Casablanca (préfixe MA)\n  if (!jobcode.startsWith('MA')) return;\n  \n  const siteInfo = sitesMapping[jobcode];\n  if (!siteInfo) {\n    console.log('Site non trouvé dans référentiel:', jobcode);\n    return;\n  }\n  \n  // Extraire les métriques principales\n  const mois = row[rawHeaders.indexOf('MOIS')] || '';\n  const semaine = row[rawHeaders.indexOf('SEMAINE')] || '';\n  const dateDeb = row[rawHeaders.indexOf('dateDeb')] || '';\n  const revenues = parseFloat(row[rawHeaders.indexOf('revenues')] || 0);\n  const budget = parseFloat(row[rawHeaders.indexOf('b_revenues')] || 0);\n  const cm = parseFloat(row[rawHeaders.indexOf('cm')] || 0);\n  const budgetCm = parseFloat(row[rawHeaders.indexOf('b_cm')] || 0);\n  const heuresTravaillees = parseFloat(row[rawHeaders.indexOf('wh_with_init_tra_abs_hrs')] || 0);\n  const fteSup = parseFloat(row[rawHeaders.indexOf('fte_sup')] || 0);\n  const fteQualite = parseFloat(row[rawHeaders.indexOf('fte_qua_tra')] || 0);\n  const heuresPlanifiees = parseFloat(row[rawHeaders.indexOf('planned_hrs')] || 0);\n  \n  // Calculer les KPI dérivés\n  const caHeure = heuresTravaillees > 0 ? revenues / heuresTravaillees : 0;\n  const tauxBudget = budget > 0 ? (revenues / budget) * 100 : 0;\n  const margeCm = budgetCm > 0 ? ((cm - budgetCm) / budgetCm) * 100 : 0;\n  const occupancy = heuresPlanifiees > 0 ? (heuresTravaillees / heuresPlanifiees) * 100 : 0;\n  \n  // Créer l'objet site avec toutes les informations\n  const siteData = {\n    site_name: siteInfo.jobcode_lib,\n    site_code: jobcode,\n    business_unit: siteInfo.site,\n    customer: siteInfo.customer,\n    market: siteInfo.market,\n    sector: siteInfo.sector,\n    type_activite: siteInfo.type_activite,\n    periode: {\n      mois: mois,\n      semaine: semaine,\n      date_debut: dateDeb,\n      date_extraction: currentDate\n    },\n    kpi_financiers: {\n      revenues: revenues,\n      budget_revenues: budget,\n      taux_budget: Math.round(tauxBudget * 100) / 100,\n      cm: cm,\n      budget_cm: budgetCm,\n      marge_cm: Math.round(margeCm * 100) / 100,\n      ca_heure: Math.round(caHeure * 100) / 100\n    },\n    kpi_operationnels: {\n      heures_travaillees: heuresTravaillees,\n      heures_planifiees: heuresPlanifiees,\n      occupancy: Math.round(occupancy * 100) / 100,\n      fte_superviseurs: fteSup,\n      fte_qualite: fteQualite\n    },\n    // Adapter au format InsightSphere\n    metrics: {\n      aht: 0, // À calculer si données disponibles\n      occupancy: Math.round(occupancy),\n      qa_score: 0, // À récupérer des autres feuilles\n      cost_per_contact: caHeure > 0 ? Math.round((revenues / (heuresTravaillees * 7.5)) * 100) / 100 : 0,\n      margin: Math.round(margeCm * 100) / 100,\n      csat: 0 // À récupérer des feuilles WFM\n    }\n  };\n  \n  // Ajouter seulement si données significatives\n  if (revenues > 0 || heuresTravaillees > 0) {\n    processedSites.push(siteData);\n  }\n});\n\nconsole.log(`Données traitées: ${processedSites.length} sites de Casablanca`);\nconsole.log('Exemples de sites:', processedSites.slice(0, 3).map(s => s.site_name));\n\n// Retourner les données formatées pour InsightSphere\nreturn {\n  source: 'google_sheets_casablanca',\n  extraction_timestamp: new Date().toISOString(),\n  spreadsheet_id: '1bmH0CPX2hsRtyzE41pktmbIHP0DAF-xCXLJ2sa37O5Q',\n  total_sites: processedSites.length,\n  sites: processedSites.map(site => ({\n    site_name: site.site_name,\n    program: `${site.business_unit} - ${site.customer}`,\n    date: site.periode.date_extraction,\n    business_unit: site.business_unit,\n    customer: site.customer,\n    market: site.market,\n    sector: site.sector,\n    periode: site.periode,\n    kpi_financiers: site.kpi_financiers,\n    kpi_operationnels: site.kpi_operationnels,\n    metrics: site.metrics\n  }))\n};"
+      },
+      "id": "process-casablanca-data",
+      "name": "Traitement Données Casablanca",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 390]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5000/api/n8n/import-kpi",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": []
+        },
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "send-to-insightsphere",
+      "name": "Envoi vers InsightSphere",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1120, 390]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validation et logging des résultats\nconst result = $input.first();\n\nconsole.log('=== RÉSULTAT EXTRACTION CASABLANCA ===');\nconsole.log('Status:', result.json.statusCode);\nconsole.log('Response:', JSON.stringify(result.json.body, null, 2));\n\nif (result.json.statusCode === 200) {\n  const response = result.json.body;\n  console.log('✅ SUCCÈS!');\n  console.log(`Sites importés: ${response.summary?.successful_imports || 0}`);\n  console.log(`Total traité: ${response.summary?.total_sites || 0}`);\n  \n  return {\n    status: 'success',\n    timestamp: new Date().toISOString(),\n    sites_imported: response.summary?.successful_imports || 0,\n    total_processed: response.summary?.total_sites || 0,\n    details: response.details || []\n  };\n} else {\n  console.log('❌ ERREUR!');\n  console.log('Erreur:', result.json.body);\n  \n  return {\n    status: 'error',\n    timestamp: new Date().toISOString(),\n    error: result.json.body,\n    message: 'Échec import vers InsightSphere'\n  };\n}"
+      },
+      "id": "validate-results",
+      "name": "Validation Résultats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 390]
+    }
+  ],
+  "connections": {
+    "Déclencheur Toutes les 6h": {
+      "main": [
+        [
+          {
+            "node": "Info Spreadsheet Casablanca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Info Spreadsheet Casablanca": {
+      "main": [
+        [
+          {
+            "node": "Détection Feuilles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Détection Feuilles": {
+      "main": [
+        [
+          {
+            "node": "Extraire Données Brutes",
+            "type": "main", 
+            "index": 0
+          },
+          {
+            "node": "Extraire Référentiel Sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire Données Brutes": {
+      "main": [
+        [
+          {
+            "node": "Traitement Données Casablanca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire Référentiel Sites": {
+      "main": [
+        [
+          {
+            "node": "Traitement Données Casablanca",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Traitement Données Casablanca": {
+      "main": [
+        [
+          {
+            "node": "Envoi vers InsightSphere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envoi vers InsightSphere": {
+      "main": [
+        [
+          {
+            "node": "Validation Résultats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2025-08-03T15:00:00.000Z",
+  "versionId": "1"
+}
