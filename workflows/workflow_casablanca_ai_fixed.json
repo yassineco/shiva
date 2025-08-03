@@ -1,0 +1,322 @@
+{
+  "name": "Casablanca Data Extraction (AI + GPT-4)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1bmH0CPX2hsRtyzE41pktmbIHP0DAF-xCXLJ2sa37O5Q",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "ignoreHttpStatusErrors": true
+        }
+      },
+      "id": "get-spreadsheet-info",
+      "name": "Obtenir Infos Spreadsheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Vérifier la réponse et extraire les informations des feuilles\nconst response = $input.first().json;\n\nconsole.log('=== EXTRACTION INFOS SPREADSHEET ===');\nconsole.log('Status:', $input.first().json.statusCode);\n\nif ($input.first().json.statusCode !== 200) {\n  console.log('❌ Erreur API:', response);\n  throw new Error(`Erreur API: ${response.error?.message || 'Accès refusé'}`);\n}\n\nconst body = response.body;\nif (!body || !body.sheets) {\n  console.log('❌ Aucune feuille trouvée dans la réponse');\n  throw new Error('Aucune feuille trouvée dans le spreadsheet');\n}\n\nconsole.log(`✅ ${body.sheets.length} feuilles trouvées:`);\nbody.sheets.forEach((sheet, index) => {\n  console.log(`  ${index}: \"${sheet.properties.title}\" (ID: ${sheet.properties.sheetId})`);\n});\n\nreturn body;"
+      },
+      "id": "extract-sheets-info",
+      "name": "Extraire Infos Feuilles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Préparer les données pour l'IA GPT\nconst spreadsheetInfo = $input.first().json;\n\nconsole.log('=== PRÉPARATION POUR IA ===');\nconsole.log('Réponse complète:', JSON.stringify(spreadsheetInfo, null, 2));\n\nif (!spreadsheetInfo || !spreadsheetInfo.sheets) {\n  console.log('❌ Aucune information de feuille trouvée');\n  return {\n    error: true,\n    message: 'Impossible de récupérer les informations des feuilles',\n    spreadsheetId: '1bmH0CPX2hsRtyzE41pktmbIHP0DAF-xCXLJ2sa37O5Q'\n  };\n}\n\n// Préparer la liste des feuilles pour l'IA\nconst sheetsList = spreadsheetInfo.sheets.map((sheet, index) => {\n  return {\n    index: index,\n    name: sheet.properties.title,\n    id: sheet.properties.sheetId,\n    gridProperties: sheet.properties.gridProperties\n  };\n});\n\nconsole.log('📋 Feuilles à analyser par l'IA:', sheetsList.length);\n\nreturn {\n  spreadsheetId: '1bmH0CPX2hsRtyzE41pktmbIHP0DAF-xCXLJ2sa37O5Q',\n  totalSheets: spreadsheetInfo.sheets.length,\n  sheets: sheetsList,\n  analysisRequest: {\n    objective: 'Identifier les feuilles contenant les données de Casablanca',\n    criteria: {\n      rawDataSheet: 'Feuille contenant les données brutes avec colonnes comme jobcode, revenues, MOIS, SEMAINE, etc.',\n      sitesReferenceSheet: 'Feuille contenant le référentiel des sites avec jobcode, noms des sites, etc.'\n    }\n  }\n};"
+      },
+      "id": "prepare-for-ai",
+      "name": "Préparer pour IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [540, 300]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "chatModel": "gpt-4",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Tu es un expert en analyse de Google Sheets. Tu dois analyser la liste des feuilles disponibles et identifier :\n1. La feuille contenant les DONNÉES BRUTES de Casablanca (avec colonnes comme jobcode, revenues, MOIS, SEMAINE, dateDeb, cm, etc.)\n2. La feuille contenant le RÉFÉRENTIEL DES SITES (avec jobcode, noms des sites, customer, market, etc.)\n\nRéponds UNIQUEMENT en JSON avec ce format exact :\n{\n  \"rawDataSheet\": \"nom_exact_de_la_feuille\",\n  \"sitesRefSheet\": \"nom_exact_de_la_feuille\",\n  \"confidence\": \"high/medium/low\",\n  \"reasoning\": \"explication de ton choix\"\n}"
+            },
+            {
+              "role": "user",
+              "content": "Voici les feuilles disponibles dans le Google Sheets :\n\n{{JSON.stringify($json.sheets, null, 2)}}\n\nObjectif : {{$json.analysisRequest.objective}}\n\nCritères :\n- Feuille données brutes : {{$json.analysisRequest.criteria.rawDataSheet}}\n- Feuille référentiel sites : {{$json.analysisRequest.criteria.sitesReferenceSheet}}\n\nAnalyse ces feuilles et identifie les 2 feuilles appropriées. Réponds en JSON uniquement."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 500
+        }
+      },
+      "id": "ai-sheet-analyzer",
+      "name": "IA - Analyse Feuilles",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Traiter la réponse de l'IA et extraire les noms de feuilles\nconst aiResponse = $input.last();\nconst originalData = $input.first();\n\nconsole.log('=== ANALYSE IA REÇUE ===');\nconsole.log('Réponse IA brute:', aiResponse);\n\nlet analysis;\ntry {\n  // L'IA peut retourner la réponse dans différents formats\n  let responseText = aiResponse.message?.content || aiResponse.text || aiResponse.content || JSON.stringify(aiResponse);\n  \n  console.log('Texte de réponse:', responseText);\n  \n  // Nettoyer la réponse si elle contient du texte en plus du JSON\n  const jsonMatch = responseText.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    responseText = jsonMatch[0];\n  }\n  \n  analysis = JSON.parse(responseText);\n  console.log('✅ Analyse parsée:', analysis);\n} catch (error) {\n  console.log('❌ Erreur parsing IA:', error);\n  console.log('Utilisation des fallbacks...');\n  \n  // Fallback intelligent basé sur les noms\n  const sheets = originalData.sheets;\n  let rawDataSheet = sheets[0]?.name || 'Sheet1';\n  let sitesRefSheet = sheets[1]?.name || 'Sheet2';\n  \n  // Essayer de trouver par index ou nom\n  sheets.forEach((sheet, index) => {\n    const name = sheet.name.toLowerCase();\n    if (index >= 10 || name.includes('data') || name.includes('casablanca') || name.includes('raw')) {\n      rawDataSheet = sheet.name;\n    }\n    if (index >= 11 || name.includes('site') || name.includes('ref')) {\n      sitesRefSheet = sheet.name;\n    }\n  });\n  \n  analysis = {\n    rawDataSheet: rawDataSheet,\n    sitesRefSheet: sitesRefSheet,\n    confidence: 'low',\n    reasoning: 'Fallback automatique après échec parsing IA'\n  };\n}\n\nconsole.log('🎯 SÉLECTION FINALE IA:');\nconsole.log(`Données brutes: \"${analysis.rawDataSheet}\"`);\nconsole.log(`Référence sites: \"${analysis.sitesRefSheet}\"`);\nconsole.log(`Confiance: ${analysis.confidence}`);\nconsole.log(`Raisonnement: ${analysis.reasoning}`);\n\nreturn {\n  rawDataSheet: analysis.rawDataSheet,\n  sitesRefSheet: analysis.sitesRefSheet,\n  spreadsheetId: originalData.spreadsheetId,\n  aiAnalysis: {\n    confidence: analysis.confidence,\n    reasoning: analysis.reasoning,\n    originalResponse: aiResponse\n  },\n  debug: {\n    totalSheets: originalData.totalSheets,\n    availableSheets: originalData.sheets.map(s => s.name)\n  }\n};"
+      },
+      "id": "process-ai-response",
+      "name": "Traiter Réponse IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/{{$json.spreadsheetId}}/values/{{encodeURIComponent($json.rawDataSheet)}}!A1:ZZ10000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "ignoreHttpStatusErrors": true
+        }
+      },
+      "id": "extract-raw-data",
+      "name": "Extraire Données Brutes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1140, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/{{$json.spreadsheetId}}/values/{{encodeURIComponent($json.sitesRefSheet)}}!A1:ZZ1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "ignoreHttpStatusErrors": true
+        }
+      },
+      "id": "extract-sites-ref",
+      "name": "Extraire Référentiel Sites",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1140, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Traiter les données brutes de Casablanca\nconst response = $input.first().json;\nconst originalData = $('Traiter Réponse IA').first().json;\n\nconsole.log('=== TRAITEMENT DONNÉES BRUTES ===');\nconsole.log('Feuille traitée:', originalData.rawDataSheet);\nconsole.log('Status de la réponse:', response.statusCode);\n\nif (response.statusCode === 404) {\n  console.log(`❌ Feuille \"${originalData.rawDataSheet}\" non trouvée`);\n  return {\n    error: true,\n    message: `Feuille \"${originalData.rawDataSheet}\" non trouvée`,\n    sheetName: originalData.rawDataSheet,\n    fallbackSuggestions: originalData.debug.availableSheets\n  };\n}\n\nif (response.statusCode !== 200) {\n  console.log('❌ Erreur API:', response.body);\n  throw new Error(`Erreur API lors de l'extraction des données: ${response.body?.error?.message || 'Erreur inconnue'}`);\n}\n\nconst data = response.body;\nif (!data.values || data.values.length === 0) {\n  console.log('❌ Aucune donnée trouvée dans la feuille');\n  return {\n    error: true,\n    message: `Aucune donnée trouvée dans la feuille \"${originalData.rawDataSheet}\"`,\n    sheetName: originalData.rawDataSheet\n  };\n}\n\nconst headers = data.values[0];\nconst rows = data.values.slice(1);\n\nconsole.log(`✅ ${rows.length} lignes de données extraites`);\nconsole.log('Colonnes détectées:', headers);\n\n// Traitement des données\nconst processedData = rows.map((row, index) => {\n  const rowData = {};\n  headers.forEach((header, colIndex) => {\n    if (header && header.trim()) {\n      rowData[header.trim()] = row[colIndex] || '';\n    }\n  });\n  return rowData;\n}).filter(row => {\n  // Filtrer les lignes vides\n  return Object.values(row).some(value => value && value.toString().trim());\n});\n\nconsole.log(`📊 ${processedData.length} lignes valides après nettoyage`);\n\nreturn {\n  spreadsheetId: originalData.spreadsheetId,\n  sheetName: originalData.rawDataSheet,\n  totalRows: processedData.length,\n  headers: headers,\n  data: processedData,\n  aiAnalysis: originalData.aiAnalysis\n};"
+      },
+      "id": "process-raw-data",
+      "name": "Traiter Données Brutes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Traiter le référentiel des sites\nconst response = $input.first().json;\nconst originalData = $('Traiter Réponse IA').first().json;\n\nconsole.log('=== TRAITEMENT RÉFÉRENTIEL SITES ===');\nconsole.log('Feuille traitée:', originalData.sitesRefSheet);\nconsole.log('Status de la réponse:', response.statusCode);\n\nif (response.statusCode === 404) {\n  console.log(`❌ Feuille \"${originalData.sitesRefSheet}\" non trouvée`);\n  return {\n    error: true,\n    message: `Feuille \"${originalData.sitesRefSheet}\" non trouvée`,\n    sheetName: originalData.sitesRefSheet,\n    fallbackSuggestions: originalData.debug.availableSheets\n  };\n}\n\nif (response.statusCode !== 200) {\n  console.log('❌ Erreur API:', response.body);\n  throw new Error(`Erreur API lors de l'extraction du référentiel: ${response.body?.error?.message || 'Erreur inconnue'}`);\n}\n\nconst data = response.body;\nif (!data.values || data.values.length === 0) {\n  console.log('❌ Aucune donnée trouvée dans la feuille');\n  return {\n    error: true,\n    message: `Aucune donnée trouvée dans la feuille \"${originalData.sitesRefSheet}\"`,\n    sheetName: originalData.sitesRefSheet\n  };\n}\n\nconst headers = data.values[0];\nconst rows = data.values.slice(1);\n\nconsole.log(`✅ ${rows.length} lignes de référentiel extraites`);\nconsole.log('Colonnes détectées:', headers);\n\n// Traitement des données\nconst processedData = rows.map((row, index) => {\n  const rowData = {};\n  headers.forEach((header, colIndex) => {\n    if (header && header.trim()) {\n      rowData[header.trim()] = row[colIndex] || '';\n    }\n  });\n  return rowData;\n}).filter(row => {\n  // Filtrer les lignes vides\n  return Object.values(row).some(value => value && value.toString().trim());\n});\n\nconsole.log(`📊 ${processedData.length} sites valides après nettoyage`);\n\nreturn {\n  spreadsheetId: originalData.spreadsheetId,\n  sheetName: originalData.sitesRefSheet,\n  totalSites: processedData.length,\n  headers: headers,\n  sites: processedData,\n  aiAnalysis: originalData.aiAnalysis\n};"
+      },
+      "id": "process-sites-ref",
+      "name": "Traiter Référentiel Sites",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fusionner les données et calculer les KPIs\nconst rawDataResult = $('Traiter Données Brutes').first().json;\nconst sitesRefResult = $('Traiter Référentiel Sites').first().json;\n\nconsole.log('=== FUSION ET CALCUL KPI ===');\n\n// Vérifier les erreurs\nif (rawDataResult.error || sitesRefResult.error) {\n  const errors = [];\n  if (rawDataResult.error) errors.push(`Données brutes: ${rawDataResult.message}`);\n  if (sitesRefResult.error) errors.push(`Référentiel sites: ${sitesRefResult.message}`);\n  \n  console.log('❌ Erreurs détectées:', errors);\n  return {\n    error: true,\n    message: 'Erreurs lors de l\\'extraction des données',\n    details: errors,\n    suggestions: rawDataResult.fallbackSuggestions || sitesRefResult.fallbackSuggestions\n  };\n}\n\nconst rawData = rawDataResult.data;\nconst sitesRef = sitesRefResult.sites;\n\nconsole.log(`📊 Fusion de ${rawData.length} lignes de données avec ${sitesRef.length} sites`);\n\n// Créer un mapping des sites par jobcode\nconst sitesMap = {};\nsitesRef.forEach(site => {\n  if (site.jobcode) {\n    sitesMap[site.jobcode] = site;\n  }\n});\n\nconsole.log(`🗺️ ${Object.keys(sitesMap).length} sites mappés par jobcode`);\n\n// Fusionner les données\nconst mergedData = rawData.map(row => {\n  const siteInfo = sitesMap[row.jobcode] || {};\n  return {\n    ...row,\n    siteName: siteInfo.siteName || siteInfo.name || 'Site inconnu',\n    customer: siteInfo.customer || 'Client inconnu',\n    market: siteInfo.market || 'Marché inconnu'\n  };\n});\n\n// Calculer les KPIs\nconst kpis = {\n  totalRecords: mergedData.length,\n  uniqueSites: new Set(mergedData.map(r => r.jobcode)).size,\n  totalRevenue: mergedData.reduce((sum, row) => {\n    const revenue = parseFloat(row.revenues) || 0;\n    return sum + revenue;\n  }, 0),\n  averageRevenue: 0,\n  revenueByMonth: {},\n  revenueByCustomer: {},\n  revenueByMarket: {}\n};\n\nkpis.averageRevenue = kpis.totalRevenue / (kpis.totalRecords || 1);\n\n// KPIs par mois\nmergedData.forEach(row => {\n  const month = row.MOIS || 'Non défini';\n  const revenue = parseFloat(row.revenues) || 0;\n  \n  if (!kpis.revenueByMonth[month]) {\n    kpis.revenueByMonth[month] = 0;\n  }\n  kpis.revenueByMonth[month] += revenue;\n});\n\n// KPIs par client\nmergedData.forEach(row => {\n  const customer = row.customer;\n  const revenue = parseFloat(row.revenues) || 0;\n  \n  if (!kpis.revenueByCustomer[customer]) {\n    kpis.revenueByCustomer[customer] = 0;\n  }\n  kpis.revenueByCustomer[customer] += revenue;\n});\n\n// KPIs par marché\nmergedData.forEach(row => {\n  const market = row.market;\n  const revenue = parseFloat(row.revenues) || 0;\n  \n  if (!kpis.revenueByMarket[market]) {\n    kpis.revenueByMarket[market] = 0;\n  }\n  kpis.revenueByMarket[market] += revenue;\n});\n\nconsole.log('📈 KPIs calculés:');\nconsole.log(`- Total records: ${kpis.totalRecords}`);\nconsole.log(`- Sites uniques: ${kpis.uniqueSites}`);\nconsole.log(`- Revenus totaux: ${kpis.totalRevenue.toFixed(2)}`);\nconsole.log(`- Revenus moyens: ${kpis.averageRevenue.toFixed(2)}`);\n\nreturn {\n  success: true,\n  extractionTimestamp: new Date().toISOString(),\n  spreadsheetId: rawDataResult.spreadsheetId,\n  aiAnalysis: rawDataResult.aiAnalysis,\n  sheets: {\n    rawData: rawDataResult.sheetName,\n    sitesRef: sitesRefResult.sheetName\n  },\n  data: mergedData,\n  kpis: kpis,\n  summary: {\n    totalRecords: kpis.totalRecords,\n    uniqueSites: kpis.uniqueSites,\n    totalRevenue: kpis.totalRevenue,\n    averageRevenue: kpis.averageRevenue\n  }\n};"
+      },
+      "id": "merge-and-calculate",
+      "name": "Fusionner et Calculer KPIs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1540, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/api/sites/bulk",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwidXNlcm5hbWUiOiJ0ZXN0dXNlciIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1NDIyODYzMywiZXhwIjoxNzU0MzE1MDMzfQ.pfNm08VPU8nADBg1lmBhU1744AoHgbnB-NkCMH8TeD0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{JSON.stringify($json.data)}}"
+            },
+            {
+              "name": "metadata",
+              "value": "={{JSON.stringify({ source: 'Google Sheets', extractionDate: $json.extractionTimestamp, aiAnalysis: $json.aiAnalysis })}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "ignoreHttpStatusErrors": true
+        }
+      },
+      "id": "send-to-insightsphere",
+      "name": "Envoyer vers InsightSphere",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1740, 300]
+    }
+  ],
+  "connections": {
+    "Obtenir Infos Spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Extraire Infos Feuilles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire Infos Feuilles": {
+      "main": [
+        [
+          {
+            "node": "Préparer pour IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer pour IA": {
+      "main": [
+        [
+          {
+            "node": "IA - Analyse Feuilles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA - Analyse Feuilles": {
+      "main": [
+        [
+          {
+            "node": "Traiter Réponse IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traiter Réponse IA": {
+      "main": [
+        [
+          {
+            "node": "Extraire Données Brutes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extraire Référentiel Sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire Données Brutes": {
+      "main": [
+        [
+          {
+            "node": "Traiter Données Brutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraire Référentiel Sites": {
+      "main": [
+        [
+          {
+            "node": "Traiter Référentiel Sites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traiter Données Brutes": {
+      "main": [
+        [
+          {
+            "node": "Fusionner et Calculer KPIs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traiter Référentiel Sites": {
+      "main": [
+        [
+          {
+            "node": "Fusionner et Calculer KPIs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fusionner et Calculer KPIs": {
+      "main": [
+        [
+          {
+            "node": "Envoyer vers InsightSphere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2025-01-03T15:30:00.000Z",
+  "versionId": "1.0.0"
+}
